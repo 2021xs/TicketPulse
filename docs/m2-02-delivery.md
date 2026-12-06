@@ -34,7 +34,7 @@ flowchart LR
     D --> V[Web 看板]
 ~~~
 
-这是结构示意图，实际版本和运行状态在 [Kafka 环境证据](../artifacts/m2-02/kafka-runtime.json)。
+这是结构示意图，实际版本和运行状态在 [Kafka 环境证据](evidence/index.md#m2-02)。
 
 | 组件 | 实际版本或配置 | 本地入口 |
 | --- | --- | --- |
@@ -81,11 +81,11 @@ ES 文档 ID 仍等于工单 ID，严格 external version 只接受更高业务�
 
 ## 安全切换与数据保护
 
-切换前已保存 [完整源码基线](../artifacts/m2-02/pre-kafka-source.tar.gz)、[文件哈希](../artifacts/m2-02/baseline-source-manifest.json) 和 [业务状态](../artifacts/m2-02/pre-cutover-mysql.json)。基线包含 127 个源码文件，集合 SHA-256 为 5ba134405df5c08608d2ab38de21e71128a73bcd2490e062291590cc2b11d95d。M2-01 历史报告与证据未删除。
+切换前已保存 [完整源码基线](evidence/index.md#m2-02)、[文件哈希](evidence/index.md#m2-02) 和 [业务状态](evidence/index.md#m2-02)。基线包含 127 个源码文件，集合 SHA-256 为 5ba134405df5c08608d2ab38de21e71128a73bcd2490e062291590cc2b11d95d。M2-01 历史报告与证据未删除。
 
 本机迁移先停止项目自己的旧捕获/Web，安装 Kafka 与 008 控制表，然后在原 CDC 命名锁下执行 migrate-kafka。新检查点使用仍被保留的旧 Binlog 边界，再导入当前工单快照；后续从该边界消费增量，切换期间写入包含在重叠窗口中。再次执行迁移保留已有 Kafka 起点。未迁移的旧检查点、失效日志、源 UUID 不符或同名 Topic 被重建都明确阻止启动，不静默跳到当前日志头。
 
-[RUNTIME] 演示旧边界为 ticketpulse-bin.000001:23939814，旧检查点保持原值；当前 Kafka 检查点独立向前。隔离库测试在迁移前、快照期间和快照后分别通过真实 HTTP 写入，工单最新版本与完整历史均恢复。最终 [演示对账](../artifacts/m2-02/demo-reconciliation.json) 显示五张工单的 MySQL/ES/CK 投影一致，29 条历史事实一致，2 条评论和 5 条创建意图仍保留，两消费组积压为零。
+[RUNTIME] 演示旧边界为 ticketpulse-bin.000001:23939814，旧检查点保持原值；当前 Kafka 检查点独立向前。隔离库测试在迁移前、快照期间和快照后分别通过真实 HTTP 写入，工单最新版本与完整历史均恢复。最终 [演示对账](evidence/index.md#m2-02) 显示五张工单的 MySQL/ES/CK 投影一致，29 条历史事实一致，2 条评论和 5 条创建意图仍保留，两消费组积压为零。
 
 迁移前后比较覆盖工单 ID/编号/版本/状态/当前团队/负责人及历史、评论、幂等数量。全业务表的最终哈希另有保存；迁移前没有采集所有字段的完整行哈希，因此不把数量和关键列比较表述为逐字节全表比较。
 
@@ -126,7 +126,7 @@ python3 scripts/local_kafka.py sync -mode=replay -consumer=es -partition=0 -offs
 
 ## 真实验收结果与限制
 
-以下命令均真实执行，未跳过失败用例或替换 Gold。日志与执行元数据集中在 [verification-summary.json](../artifacts/m2-02/verification-summary.json)。
+以下命令均真实执行，未跳过失败用例或替换 Gold。日志与执行元数据集中在 [verification-summary.json](evidence/index.md#m2-02)。
 
 | 验收 | 结果 | 证据 |
 | --- | --- | --- |
@@ -151,9 +151,9 @@ python3 scripts/local_kafka.py sync -mode=replay -consumer=es -partition=0 -offs
 
 Search 保留关键词、工单号、状态/优先级/类别、团队/负责人、多选 AND/OR、时间区间、稳定排序与加密游标。候选只含 ID/版本/排序，返回字段来自当前 MySQL；版本不一致的候选也排除。准确总数仍明确 unavailable，扫描预算耗尽或 ES 超时/分片失败返回错误，不宣称部分结果完整。
 
-一次真实 HTTP 跨团队协作工单从创建到关闭走完 12 个版本：创建→认领→处理→IT 评论→跨团队→新团队认领→处理→设备评论→首次解决→重开→再次解决→关闭。保留两条独立评论和 12 条历史，首次解决时间未被第二次覆盖，详细原文在 [collaboration-demo.json](../artifacts/m2-02/collaboration-demo.json)。这张工单来自隔离验收库，未混入演示数据。
+一次真实 HTTP 跨团队协作工单从创建到关闭走完 12 个版本：创建→认领→处理→IT 评论→跨团队→新团队认领→处理→设备评论→首次解决→重开→再次解决→关闭。保留两条独立评论和 12 条历史，首次解决时间未被第二次覆盖，详细原文在 [collaboration-demo.json](evidence/index.md#m2-02)。这张工单来自隔离验收库，未混入演示数据。
 
-[RUNTIME] 小样本顺序测量为 8 次创建和 20 次查询：创建至可搜索中位 1049.45 ms、最大 1083.91 ms；查询中位 15.61 ms、最大 22.30 ms，ES refresh_interval=1s。记录见 [timing.json](../artifacts/m2-02/timing.json)。这只是本机同步与查询时延观察，不是吞吐或 NATS/Kafka 性能对照。
+[RUNTIME] 小样本顺序测量为 8 次创建和 20 次查询：创建至可搜索中位 1049.45 ms、最大 1083.91 ms；查询中位 15.61 ms、最大 22.30 ms，ES refresh_interval=1s。记录见 [timing.json](evidence/index.md#m2-02)。这只是本机同步与查询时延观察，不是吞吐或 NATS/Kafka 性能对照。
 
 [UNKNOWN] 多 broker 副本、节点故障、网络分区、在线分区扩容、大规模吞吐、磁盘满和断电恢复未执行。Kafka/CK 控制与物理重复记录尚无清理策略；目前无限保留会增长磁盘，后续需按 M4/M5 冻结保留和容量实验。多个消费者的单行心跳尚不代表逐实例监控。完整反向回滚和跨平台脚本也未验证。本机 M2-02 可靠替换目标已达到，生产级高可用和性能目标仍开放。
 
@@ -171,6 +171,6 @@ Search 保留关键词、工单号、状态/优先级/类别、团队/负责人�
 | scripts/local_kafka.py；configs/sync.env.example | 本地 KRaft 与运行参数 |
 | db/migrations/008_kafka_sync.sql | 006/007 后可重复新增 Kafka 控制表，旧业务/控制表不删改 |
 
-主实现相对 pre-kafka 基线新增 995 行、删除 471 行，测试与夹具新增 455 行、删除 110 行。完整文件、哈希与分类口径见 [changes-manifest.json](../artifacts/m2-02/changes-manifest.json)，可审阅的 [changes.patch](../artifacts/m2-02/changes.patch) 由源码归档比较生成，不将无 HEAD 的整个工作区误算为本轮新增。
+主实现相对 pre-kafka 基线新增 995 行、删除 471 行，测试与夹具新增 455 行、删除 110 行。完整文件、哈希与分类口径见 [changes-manifest.json](evidence/index.md#m2-02)，可审阅的 [changes.patch](evidence/index.md#m2-02) 由源码归档比较生成，不将无 HEAD 的整个工作区误算为本轮新增。
 
 同步消费继续使用显式错误分类和有限 Retry；Kafka 协议、分区、Offset 与迁移边界见本项目的源码和真实验收记录。

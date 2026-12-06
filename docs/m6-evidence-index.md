@@ -8,27 +8,27 @@
 
 | 范围 | 结果 | 实际入口 |
 | --- | --- | --- |
-| 规则/因果纯算法 | 5顶层测试PASS；有界四模式16结果 | [governance.log](../artifacts/m6-final/runs/20261203T120655.583547Z-m6/governance.log)、[算法JSON](../artifacts/m6-final/runs/20261203T120655.583547Z-m6/ticketpulse_m6_evidence_dir/algorithm-governance.json) |
-| M6可靠执行/配置/因果/故障 | 16PASS，SIGKILL子入口直接SKIP由父真实启动 | [M6日志](../artifacts/m6-final/runs/20261203T120655.583547Z-m6/m6.log)、[摘要](../artifacts/m6-final/runs/20261203T120655.583547Z-m6/summary.json) |
-| 安装来源丢失后拒绝重装 | 1PASS补验 | [元数据补验](../artifacts/m6-final/runs/metadata-final-20261203T120922Z/summary.json) |
-| 用户与Auto同时在途，最终回执冲突回滚 | 2PASS；两提交顺序、实际暂写后回滚 | [并发日志](../artifacts/m6-final/runs/concurrency-final-20261203T124506Z/concurrency.log)、[证据](../artifacts/m6-final/runs/concurrency-final-20261203T124506Z/evidence) |
-| Redis算法/多维/权重/取消/配置/OOM | 7顶层测试PASS | [flow.log](../artifacts/m6-final/runs/20261203T120655.583547Z-m6/flow.log)、[共享速率](../artifacts/m6-final/runs/20261203T120655.583547Z-m6/ticketpulse_m6_evidence_dir/distributed-rate.json) |
-| 原业务/投影MySQL回归 | 70PASS；8ES环境失败之后定向8PASS | [原完整日志](../artifacts/m6-final/runs/20261203T113111.350671Z-regression/mysql-regression.log)、[8项补跑](../artifacts/m6-final/runs/targeted-es-20261203T113646Z/failed-es.log) |
-| 原同步集成 | 11PASS | [同步日志](../artifacts/m6-final/runs/targeted-es-20261203T113646Z/sync-final.log) |
-| 原A→B→A及启用Auto往返 | 2PASS，原与候选差异0 | [往返日志](../artifacts/m6-final/runs/20261203T111916.848729Z-switch/roundtrip.log)、[摘要](../artifacts/m6-final/runs/20261203T111916.848729Z-switch/summary.json) |
-| 当前运行源码race/vet/module/Python | PASS | [静态摘要](../artifacts/m6-final/runs/20261203T122754.016691Z-static/summary.json) |
-| 额外全部集成标签编译/JS语法 | PASS | [标签/JS检查](../artifacts/m6-final/final-checks/20261203T123922.275505Z/summary.json) |
-| 最终新增补验和会话测试字段修正的全标签vet/构建/Python | PASS | [最终检查](../artifacts/m6-final/final-checks/20261203T124748.809287Z/summary.json) |
-| Chrome真实业务 | 3PASS；自动两效果、生命周期v8、Search/Gold/权限 | [浏览器结果](../artifacts/m6-final/project/20261203T114935.355412Z/browser/2026-12-03T11-56-31-521Z) |
-| 交互项目 | 五个业务进程启动/退出，6成功回执/0隔离 | [项目证据](../artifacts/m6-final/project/20261203T114935.355412Z) |
-| 所属组件恢复/缺失数据拒绝 | PASS；MySQLUUID/KafkaClusterID/6回执不变 | [恢复证明](../artifacts/m6-final/environment-resume/20261203T124100.514472Z/resume-proof.json) |
-| 最终定向停止 | 所有M6组件与API端口关闭，数据/证据保留 | [关闭证明](../artifacts/m6-final/final-closeout/20261203T125221.680537Z/final-state.json) |
+| 规则/因果纯算法 | 5顶层测试PASS；有界四模式16结果 | [governance.log](evidence/index.md#m6-final)、[算法JSON](evidence/index.md#m6-final) |
+| M6可靠执行/配置/因果/故障 | 16PASS，SIGKILL子入口直接SKIP由父真实启动 | [M6日志](evidence/index.md#m6-final)、[摘要](evidence/index.md#m6-final) |
+| 安装来源丢失后拒绝重装 | 1PASS补验 | [元数据补验](evidence/index.md#m6-final) |
+| 用户与Auto同时在途，最终回执冲突回滚 | 2PASS；两提交顺序、实际暂写后回滚 | [并发日志](evidence/index.md#m6-final)、[证据](evidence/index.md#m6-final) |
+| Redis算法/多维/权重/取消/配置/OOM | 7顶层测试PASS | [flow.log](evidence/index.md#m6-final)、[共享速率](evidence/index.md#m6-final) |
+| 原业务/投影MySQL回归 | 70PASS；8ES环境失败之后定向8PASS | [原完整日志](evidence/index.md#m6-final)、[8项补跑](evidence/index.md#m6-final) |
+| 原同步集成 | 11PASS | [同步日志](evidence/index.md#m6-final) |
+| 原A→B→A及启用Auto往返 | 2PASS，原与候选差异0 | [往返日志](evidence/index.md#m6-final)、[摘要](evidence/index.md#m6-final) |
+| 当前运行源码race/vet/module/Python | PASS | [静态摘要](evidence/index.md#m6-final) |
+| 额外全部集成标签编译/JS语法 | PASS | [标签/JS检查](evidence/index.md#m6-final) |
+| 最终新增补验和会话测试字段修正的全标签vet/构建/Python | PASS | [最终检查](evidence/index.md#m6-final) |
+| Chrome真实业务 | 3PASS；自动两效果、生命周期v8、Search/Gold/权限 | [浏览器结果](evidence/index.md#m6-final) |
+| 交互项目 | 五个业务进程启动/退出，6成功回执/0隔离 | [项目证据](evidence/index.md#m6-final) |
+| 所属组件恢复/缺失数据拒绝 | PASS；MySQLUUID/KafkaClusterID/6回执不变 | [恢复证明](evidence/index.md#m6-final) |
+| 最终定向停止 | 所有M6组件与API端口关闭，数据/证据保留 | [关闭证明](evidence/index.md#m6-final) |
 
 顶层测试计数不包括所有子案例，不应把这些不同范围简单相加成一个全项目覆盖率。原回归是“完整70通过+8环境失败后定向全部通过”，不是改写成首次78全部通过。
 
 ## 故障时间线与数据库/位点
 
-M6主证据目录为 [ticketpulse_m6_evidence_dir](../artifacts/m6-final/runs/20261203T120655.583547Z-m6/ticketpulse_m6_evidence_dir)。每份包含本次随机schema、时间、原History/回执及对应位点，以下是直接可检索的文件名。
+M6主证据目录为 [ticketpulse_m6_evidence_dir](evidence/index.md#m6-final)。每份包含本次随机schema、时间、原History/回执及对应位点，以下是直接可检索的文件名。
 
 | 问题 | 文件后缀 | 证明 |
 | --- | --- | --- |
@@ -49,7 +49,7 @@ M6主证据目录为 [ticketpulse_m6_evidence_dir](../artifacts/m6-final/runs/20
 
 ## 有界全链成本与解释
 
-[RUNTIME] 最终有效实验为 [20261203T121422.509104Z-experiment](../artifacts/m6-final/runs/20261203T121422.509104Z-experiment/summary.json)，每臂12用户根、50ms计划间隔、相同规则，各一次有效样本。disabled表示没有Auto消费者，但M6迁移/配置仍安装，不是旧源码零AutoDDL基线。race和general log开在三组，样本不能作为生产毫秒承诺。
+[RUNTIME] 最终有效实验为 [20261203T121422.509104Z-experiment](evidence/index.md#m6-final)，每臂12用户根、50ms计划间隔、相同规则，各一次有效样本。disabled表示没有Auto消费者，但M6迁移/配置仍安装，不是旧源码零AutoDDL基线。race和general log开在三组，样本不能作为生产毫秒承诺。
 
 | 文件 | 应读取内容 |
 | --- | --- |

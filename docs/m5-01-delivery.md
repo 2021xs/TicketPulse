@@ -18,7 +18,7 @@
 
 这些是随机逻辑资源与独立应用的测试环境，MySQL/Kafka/ES仍共享已有组件进程。它不是完全独占的容量实验。新 CK 的 query_log 和 query_thread_log 已实际启用，旧 CK18123配置哈希不变。初始与最终演示数据比对确认：MySQL所有基线表行数与摘要相同、ES文档及外部版本相同、CK全部物理历史行相同，五项演示服务可达。未停止共享演示服务，未暂存、提交或推送。
 
-资料：[硬件和预算](../artifacts/m5-01/environment/hardware.json)、[独立CK配置](../artifacts/m5-01/environment/independent-clickhouse/summary.json)、[最终演示保护检查](../artifacts/m5-01/environment/demo-preservation-baseline.json)。复现命令见 [reproduce.md](../artifacts/m5-01/reproduce.md)。
+资料：[硬件和预算](evidence/index.md#m5-01)、[独立CK配置](evidence/index.md#m5-01)、[最终演示保护检查](evidence/index.md#m5-01)。复现命令见 [reproduce.md](evidence/index.md#m5-01)。
 
 ## 数据来源、规模与准备
 
@@ -36,7 +36,7 @@ RUNTIME：1万SQL导入5.04秒；10万50.42秒。投影采用测试工具批量�
 
 10万负载后源为100,000工单、975,303历史、265,000评论、40,010首次解决、30,140重开。三组20秒生命周期测试各自经HTTP读取版本后执行认领/处理/解决/重开，总新增历史303条，均对应持久业务记录。
 
-RUNTIME/INFER：10万源三表实际分配约2.15 GB，单份恢复输入控制表约3.37 GB；线性扩大10倍，两者已约55.22 GB，尚不含Binlog、Undo、Kafka、ES、CK和临时文件，超过20 GiB新增磁盘预算。百万未跑，不能据此给百万性能数。依据见 [规模预算决定](../artifacts/m5-01/scale-budget-decision.json)。
+RUNTIME/INFER：10万源三表实际分配约2.15 GB，单份恢复输入控制表约3.37 GB；线性扩大10倍，两者已约55.22 GB，尚不含Binlog、Undo、Kafka、ES、CK和临时文件，超过20 GiB新增磁盘预算。百万未跑，不能据此给百万性能数。依据见 [规模预算决定](evidence/index.md#m5-01)。
 
 ## HTTP基准
 
@@ -77,7 +77,7 @@ RUNTIME/INFER：10万源三表实际分配约2.15 GB，单份恢复输入控制�
 
 一万混合读首轮使用共享CK1 GiB，10路产生1,965统计503，50路产生4,781统计503；保留为配置限制证据。第一次热点团队用例有15个403，是元数据未筛正确团队的无效实验，已修正后重测，不能用于容量结论。
 
-全部37组实际结果见 [http-summary.json](../artifacts/m5-01/http-summary.json)，原始输入、预热及正式JSONL位于http各子目录。不同时间段后台负载不同，报告不使用单个最高值当长期生产容量。
+全部37组实际结果见 [http-summary.json](evidence/index.md#m5-01)，原始输入、预热及正式JSONL位于http各子目录。不同时间段后台负载不同，报告不使用单个最高值当长期生产容量。
 
 ## 瓶颈证据和两项优化
 
@@ -85,7 +85,7 @@ RUNTIME/INFER：10万源三表实际分配约2.15 GB，单份恢复输入控制�
 
 CODE/RUNTIME：搜索先开启请求授权的RR只读事务，占用一条池连接，再调用同步状态读取，后者向同一个DB池申请连接。50路并发时池20条全部InUse、Idle0，堆栈显示多个SearchFreshness阻塞于DB.conn。连接必须等请求超时释放，形成连接资源等待循环。该现象在三次相同50路负载中复现，成功吞吐17.2～23.4 QPS，p95约5秒。
 
-修复只把同步状态查询放到开启授权事务之前。当前身份、团队、授权和业务版本复核仍在原RR事务，游标与返回内容合同保留。同种子、同数据、同池20、同核心读负载下，修复后三次50路均无错误/超时，p95 23.5～27.3 ms。新增单连接池并发测试直接验证此等待链，不依赖扩大连接池。全仓单元与race、真实M1/M2/M3回归通过。证据见 [连接池调查](../artifacts/m5-01/search-pool-investigation/summary.json)。
+修复只把同步状态查询放到开启授权事务之前。当前身份、团队、授权和业务版本复核仍在原RR事务，游标与返回内容合同保留。同种子、同数据、同池20、同核心读负载下，修复后三次50路均无错误/超时，p95 23.5～27.3 ms。新增单连接池并发测试直接验证此等待链，不依赖扩大连接池。全仓单元与race、真实M1/M2/M3回归通过。证据见 [连接池调查](evidence/index.md#m5-01)。
 
 ### M4快照批量写入
 
@@ -116,7 +116,7 @@ RUNTIME：原1 GiB CK单并发规范统计约72ms，扫描312,725行、12.94MB�
 
 CK数据最终恢复空间：975,303物理事件=975,303规范版本键；1,075,303物理状态含历史版本及当前回填，规范当前仍100,000张。Active Parts事件4、状态3，最后无活跃merge。这种物理状态行增加是正常版本链；重放重复与正常版本不同，统计按规范键选择，不拿物理行当工单数。
 
-原始观测见 [final-component-metrics.json](../artifacts/m5-01/final-component-metrics.json)、[MySQL文件资源](../artifacts/m5-01/mysql-open-file-limit.txt)、[10万统计单查询](../artifacts/m5-01/analytics-100000-direct/result.json)。
+原始观测见 [final-component-metrics.json](evidence/index.md#m5-01)、[MySQL文件资源](evidence/index.md#m5-01)、[10万统计单查询](evidence/index.md#m5-01)。
 
 ## M4十万恢复与故障时间线
 
@@ -132,7 +132,7 @@ CK数据最终恢复空间：975,303物理事件=975,303规范版本键；1,075,
 
 恢复期间三组生命周期负载均真实HTTP。第一次与200读叠加时p95 1,226ms、约3.65写TPS；低负载重新冻结时约5写TPS、p95 94.7ms；续跑期间约5写TPS、p95 9.70ms。样本条件不同，说明影响而非严格恢复开关A/B。新写已进入最终MySQL事实与投影，首次解决40,010、事件团队28,010/8,000/4,000，与独立查询一致。
 
-独立审计第一次因Python3.9对5位小数RFC3339解析限制产生格式摘要差异，逐行定位仅时间串表示不同；补齐微秒格式后重测，三类完整摘要相同，失败日志保留。审计直接流式SQL及ES/CK数据，不调用原Reconcile，不替代其任务状态或自动接续验收。证据见 [完整审计](../artifacts/m5-01/independent-complete-audit-100000.json)、[重建最终数据](../artifacts/m5-01/independent-100000-rebuild-final.json)、m4-100000-retry-kill及m4-100000-resume。
+独立审计第一次因Python3.9对5位小数RFC3339解析限制产生格式摘要差异，逐行定位仅时间串表示不同；补齐微秒格式后重测，三类完整摘要相同，失败日志保留。审计直接流式SQL及ES/CK数据，不调用原Reconcile，不替代其任务状态或自动接续验收。证据见 [完整审计](evidence/index.md#m5-01)、[重建最终数据](evidence/index.md#m5-01)、m4-100000-retry-kill及m4-100000-resume。
 
 INFER：10万下单长冻结事务已是明确资源成本，约216.8秒相比1万10～17秒明显增长；控制表和Binlog写放大不可忽略。不过端到端最先阻止验收的是对账历史扫描/排序和连接读超时，不能仅把所有瓶颈归给freeze。提高缓存或放宽超时需要在独立组件配置下重复验证；改变冻结一致性协议需另给方案并由用户决定，本轮未实施。
 

@@ -2,7 +2,7 @@
 
 本轮已把 MySQL 的已提交工单变更接到持久消息流、Elasticsearch 和 Web 搜索。M1 的业务写入、权限、历史和幂等仍由原 Service/Store 执行；搜索是异步投影，详情和访问授权继续来自 MySQL。开发基于分支 feat/m1-01-ticket-loop，没有暂存、提交或推送。
 
-M1 开发前基线已完整归档为 [75 文件源码压缩包](../artifacts/m2-01/m1-complete-source.tar.gz)，逐文件哈希与 Git 状态在 [基线清单](../artifacts/m2-01/baseline-source-manifest.json)。聚合 SHA-256 为 `5d41298d43ddce99eebb628d179d039f0ab9485253c8549efce8d01ab885c6e8`。旧业务 Service、状态规则、权限动作实现及原有测试未修改。
+M1 开发前基线已完整归档为 [75 文件源码压缩包](evidence/index.md#m2-01)，逐文件哈希与 Git 状态在 [基线清单](evidence/index.md#m2-01)。聚合 SHA-256 为 `5d41298d43ddce99eebb628d179d039f0ab9485253c8549efce8d01ab885c6e8`。旧业务 Service、状态规则、权限动作实现及原有测试未修改。
 
 主要结果与边界如下。CODE 表示源码核对，RUNTIME 表示真实运行确认，INFER 表示设计判断，UNKNOWN 表示本轮未验证。
 
@@ -115,7 +115,7 @@ make search-start
 
 验收命令、退出码、时间和原始日志见 artifacts/m2-01 的 JSON 与日志。M2 专项创建随机 MySQL 库和独立流/索引，结束仅清理自己创建的资源。原 5 张演示工单、29 条历史与 2 条评论保留。必要截图是搜索筛选结果、旧团队无结果、ES 服务异常和基本响应式页面。
 
-2026-11-08 的 [最终验证记录](../artifacts/m2-01/final-verification.json) 中 13 个 make 目标全部退出 0。完整结果如下。
+2026-11-08 的 [最终验证记录](evidence/index.md#m2-01) 中 13 个 make 目标全部退出 0。完整结果如下。
 
 | 验证 | RUNTIME 结果 |
 | --- | --- |
@@ -126,9 +126,9 @@ make search-start
 | 原生进程故障 smoke | ES 停止/恢复、MQ 停止/恢复、整个同步进程重启均通过；未发布事务前检查点不推进 |
 | M2 Chrome | 2 个场景通过，21.7s；真实登录/创建/搜索、筛选/分页/详情、旧权限、加载/错误及 ES 真停机恢复 |
 
-实时小样本性能见 [时延原始数据](../artifacts/m2-01/timing.json)：8 次顺序创建到 Search API 可见中位 1,027ms，范围 931–1,041ms；20 次顺序查询中位 15.7ms，最大 21.3ms。样本仅包含本机小数据、常规 1 秒索引刷新；不表示吞吐、压力结果或生产 SLA。状态里的历史快照 event_at→应用时间包含旧数据的年龄，不作为实时同步时延样本。
+实时小样本性能见 [时延原始数据](evidence/index.md#m2-01)：8 次顺序创建到 Search API 可见中位 1,027ms，范围 931–1,041ms；20 次顺序查询中位 15.7ms，最大 21.3ms。样本仅包含本机小数据、常规 1 秒索引刷新；不表示吞吐、压力结果或生产 SLA。状态里的历史快照 event_at→应用时间包含旧数据的年龄，不作为实时同步时延样本。
 
-[运行核对](../artifacts/m2-01/final-runtime.json) 确认原 5 个 ES 文档的版本、当前团队和状态与 MySQL 一致；两个验收夹具已清理。当前演示 Web 18080、同步进程、MySQL、NATS 与 ES 均运行。源码完整差异在 [changes.patch](../artifacts/m2-01/changes.patch)，逐文件前后哈希和行数在 [变更清单](../artifacts/m2-01/changes-manifest.json)：46 个新增/修改文件，无删除；实现 +2,683/-4 行，验收/测试 +1,437 行，按物理 Diff 行统计。文档、配置及依赖行数单独记在清单，不与实现混算。
+[运行核对](evidence/index.md#m2-01) 确认原 5 个 ES 文档的版本、当前团队和状态与 MySQL 一致；两个验收夹具已清理。当前演示 Web 18080、同步进程、MySQL、NATS 与 ES 均运行。源码完整差异在 [changes.patch](evidence/index.md#m2-01)，逐文件前后哈希和行数在 [变更清单](evidence/index.md#m2-01)：46 个新增/修改文件，无删除；实现 +2,683/-4 行，验收/测试 +1,437 行，按物理 Diff 行统计。文档、配置及依赖行数单独记在清单，不与实现混算。
 
 ~~~bash
 make test

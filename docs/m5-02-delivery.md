@@ -6,12 +6,12 @@
 
 | 分类 | 判断 | 直接证据 |
 | --- | --- | --- |
-| RUNTIME | 十万工单正式恢复通过；实际 SIGKILL 后续跑，任务 completed，报告 consistent，差异 0 | [正式恢复结果](../artifacts/m5-02/recovery/resume/status.json) |
-| RUNTIME | 最终新增写入后的再检查仍通过：100,212 工单、975,735 历史；独立全量内容核对也一致 | [最终任务](../artifacts/m5-02/recovery/final-status.json)、[独立核对](../artifacts/m5-02/independent-final-audit.json) |
-| RUNTIME | 原历史分页每页扫描 975,303 行，中间页排序 487,507 行；优化后索引范围读取 500 行，无排序 | [原计划](../artifacts/m5-02/sql/reasonable-original/middle.explain.txt)、[正式 SQL 计划](../artifacts/m5-02/sql/production-query-plans/middle.txt) |
-| RUNTIME | 同资源、同索引三轮比较，中间页中位数 308.188 → 24.905 ms，末页 568.617 → 17.478 ms；内容哈希一致 | [重复 A/B](../artifacts/m5-02/sql/repeated-ab/results.json)、[汇总](../artifacts/m5-02/sql/ab-summary.json) |
-| CODE | 保留原 RR 一致读视图、全组织内容检查、版本连续性、历史口径与四种状态；没有放宽超时或删减检查 | [完整 Diff](../artifacts/m5-02/full.diff) |
-| RUNTIME / UNKNOWN | 搜索补充实验未复现 SEARCH_UNAVAILABLE；旧请求缺少底层错误链，唯一原因仍未知 | [搜索证据](../artifacts/m5-02/search/summary.json) |
+| RUNTIME | 十万工单正式恢复通过；实际 SIGKILL 后续跑，任务 completed，报告 consistent，差异 0 | [正式恢复结果](evidence/index.md#m5-02) |
+| RUNTIME | 最终新增写入后的再检查仍通过：100,212 工单、975,735 历史；独立全量内容核对也一致 | [最终任务](evidence/index.md#m5-02)、[独立核对](evidence/index.md#m5-02) |
+| RUNTIME | 原历史分页每页扫描 975,303 行，中间页排序 487,507 行；优化后索引范围读取 500 行，无排序 | [原计划](evidence/index.md#m5-02)、[正式 SQL 计划](evidence/index.md#m5-02) |
+| RUNTIME | 同资源、同索引三轮比较，中间页中位数 308.188 → 24.905 ms，末页 568.617 → 17.478 ms；内容哈希一致 | [重复 A/B](evidence/index.md#m5-02)、[汇总](evidence/index.md#m5-02) |
+| CODE | 保留原 RR 一致读视图、全组织内容检查、版本连续性、历史口径与四种状态；没有放宽超时或删减检查 | [完整 Diff](evidence/index.md#m5-02) |
+| RUNTIME / UNKNOWN | 搜索补充实验未复现 SEARCH_UNAVAILABLE；旧请求缺少底层错误链，唯一原因仍未知 | [搜索证据](evidence/index.md#m5-02) |
 
 CODE 表示源码可直接确认；RUNTIME 表示本机真实组件实验；INFER 表示证据支持的解释或建议；UNKNOWN 表示尚未取得足够证据。表中的性能只适用于本次本机数据与配置，不能外推生产集群容量。
 
@@ -23,14 +23,14 @@ CODE 表示源码可直接确认；RUNTIME 表示本机真实组件实验；INFE
 
 | 组件 | 本轮资源 | 隔离条件 |
 | --- | --- | --- |
-| MySQL 8.4.5 | 33307；ticketpulse_test_m502_d0396684dc | 独立 datadir、socket、进程所有权标记；UUID 55ca2c86-dbf9-11f1-96eb-bbdb1aec55e4 |
+| MySQL 8.4.5 | 33307；ticketpulse_test_m502_ISOLATED | 独立 datadir、socket、进程所有权标记；UUID [UUID已脱敏] |
 | CDC | 复制连接 33307；server ID 350207 | 独立捕获检查点；数据库 server ID 502 |
 | Kafka 4.4.0 | 19092；该随机库命名的 Topic，三分区 | 独立 Topic、消费组和任务 Offset；共享服务未停止 |
 | ES 8.17.5 | 19200；随机测试及 recovery100k 候选索引 | 只向该库的独立索引写入 |
 | ClickHouse | 18124；随机测试及 recovery100k 候选空间 | 独立于原 18123；4 GiB 服务预算、512 MiB 单查询预算、2 查询线程 |
 | 测试应用 | 18085 | 本轮独立实例；真实 HTTP、认证、MySQL 权限复核 |
 
-主机沿用 M5-01 的 Apple M5 Pro、18 个逻辑 CPU、48 GiB 内存、macOS arm64；硬件资料见 [M5-01 硬件](../artifacts/m5-01/environment/hardware.json)。本轮没有百万档或持续极限负载。单次正式 HTTP 采样为 10～20 秒，恢复脚本单次进程限 1,200 秒，对账等待沿用 M5-01 的 5 分钟，MySQL 驱动读超时仍为 10 秒，应用连接池仍为 20。冻结和回填期间采集活跃事务及 History list length，原始序列保存在进度文件；没有据此声称已测得完整 Undo 字节曲线。
+主机沿用 M5-01 的 Apple M5 Pro、18 个逻辑 CPU、48 GiB 内存、macOS arm64；硬件资料见 [M5-01 硬件](evidence/index.md#m5-01)。本轮没有百万档或持续极限负载。单次正式 HTTP 采样为 10～20 秒，恢复脚本单次进程限 1,200 秒，对账等待沿用 M5-01 的 5 分钟，MySQL 驱动读超时仍为 10 秒，应用连接池仍为 20。冻结和回填期间采集活跃事务及 History list length，原始序列保存在进度文件；没有据此声称已测得完整 Undo 字节曲线。
 
 资源对比先在独立实例执行原 SQL，再重启自己的实例换配置。三组使用同一份静止业务数据。
 
@@ -42,13 +42,13 @@ CODE 表示源码可直接确认；RUNTIME 表示本机真实组件实验；INFE
 | 实际 open_files_limit | 65,536 | 65,536 |
 | ROW / FULL Binlog | 保持 | 保持 |
 
-两档都显式提高了进程文件句柄上限，原资源档没有复现 M5-01 的低句柄条件。资源结果是整组配置的对比，主要解释内存缓存改善；不能分别归功于每个参数，也不能宣称本轮定位了旧句柄耗尽的全部影响。实际启动命令、有效值和隔离身份见 [原资源](../artifacts/m5-02/environment/baseline-mysql.json)、[合理资源](../artifacts/m5-02/environment/reasonable-mysql.json)、[复制说明](../artifacts/m5-02/environment/source-clone.json)。复制说明的计数采样发生在冻结期 HTTP 写入后，975,413 不是初始历史量。
+两档都显式提高了进程文件句柄上限，原资源档没有复现 M5-01 的低句柄条件。资源结果是整组配置的对比，主要解释内存缓存改善；不能分别归功于每个参数，也不能宣称本轮定位了旧句柄耗尽的全部影响。实际启动命令、有效值和隔离身份见 [原资源](evidence/index.md#m5-02)、[合理资源](evidence/index.md#m5-02)、[复制说明](evidence/index.md#m5-02)。复制说明的计数采样发生在冻结期 HTTP 写入后，975,413 不是初始历史量。
 
 ## 为什么独立审计能成功，正式对账却超时
 
 CODE：正式对账先开启一份只读 RR 事务，完整读取源摘要，在同一视图中比较 ES、CK 当前状态及全部历史，并核对统计窗口。随后开启第二份 RR 事务重新读取源摘要，识别检查期间发生的写入。数据页按实际返回的最后一行推进组织、工单和版本游标。历史有三次完整扫描，分别服务源摘要、CK 内容比较和后置源摘要；这些是已有正确性检查，不因重复次数而直接判为冗余。
 
-RUNTIME：M5-01 失败证据显示，正式检查已记录当前工单 100,000，历史读取尚为 0，随后 MySQL 驱动报 socket i/o timeout / invalid connection。发生位置落在前置源历史扫描。旧证据没有保存那一次失败的精确 SQL 参数、计划及缓存状态，因此不能精确重演该次十秒超时，也不将本轮几秒的暖缓存样本冒充同一次失败。原证据见 [M5-01 恢复状态](../artifacts/m5-01/m4-100000-resume/final-status.json)。
+RUNTIME：M5-01 失败证据显示，正式检查已记录当前工单 100,000，历史读取尚为 0，随后 MySQL 驱动报 socket i/o timeout / invalid connection。发生位置落在前置源历史扫描。旧证据没有保存那一次失败的精确 SQL 参数、计划及缓存状态，因此不能精确重演该次十秒超时，也不将本轮几秒的暖缓存样本冒充同一次失败。原证据见 [M5-01 恢复状态](evidence/index.md#m5-01)。
 
 原历史 SQL 的筛选、排序如下，完整 SELECT、连接条件和实际参数保存在对应 .sql 文件中：
 
@@ -74,7 +74,7 @@ INFER：缺少按组织、工单、版本排列的历史索引，以及元组比
 | (1,99990,7) / 102 | 0.504837 | 0.224872 | 0.014369 |
 | (1,100000,999) / 0 | 0.496552 | 0.221032 | 0.011708 |
 
-资源配置降低了部分墙钟时间，但没有改变原 SQL 全表扫描及排序。新增复合索引以后，元组写法仍可能从索引头部过滤到游标；仅把 WHERE 展开而不指定索引，也曾选择连接后排序约 48.7 万行。为区分这些因素，本轮保存了 [备选计划](../artifacts/m5-02/sql/alternatives/)，最终保留展开的有序 Keyset 条件和匹配索引，不保留实验中的 STRAIGHT_JOIN。
+资源配置降低了部分墙钟时间，但没有改变原 SQL 全表扫描及排序。新增复合索引以后，元组写法仍可能从索引头部过滤到游标；仅把 WHERE 展开而不指定索引，也曾选择连接后排序约 48.7 万行。为区分这些因素，本轮保存了 [备选计划](evidence/index.md#m5-02)，最终保留展开的有序 Keyset 条件和匹配索引，不保留实验中的 STRAIGHT_JOIN。
 
 CODE：历史新增索引为 (organization_id,ticket_id,version)。现有工单索引 uk_tickets_org_id 足以支持当前状态分页，工单表没有新增索引。正式历史查询为：
 
@@ -102,7 +102,7 @@ RUNTIME：优化计划是真正的索引范围扫描，读满页 500 行即停�
 | 末页 | 568.617 | 17.478 | 32.53 |
 | 空尾页 | 568.479 | 15.584 | 36.48 |
 
-当前工单 SQL 也改为展开的有序游标条件并使用现有匹配索引。末页原计划从头读取的服务端实际时间约 59 ms，优化约 0.34 ms；空尾页优化约 0.008 ms。证据见 [当前状态计划](../artifacts/m5-02/sql/current-pages/)。该改动与历史修复属于同一分页问题，没有改变业务查询合同。
+当前工单 SQL 也改为展开的有序游标条件并使用现有匹配索引。末页原计划从头读取的服务端实际时间约 59 ms，优化约 0.34 ms；空尾页优化约 0.008 ms。证据见 [当前状态计划](evidence/index.md#m5-02)。该改动与历史修复属于同一分页问题，没有改变业务查询合同。
 
 ## 有限代码改动与迁移
 
@@ -135,11 +135,11 @@ CODE：主检查仍使用同一 RR 视图，源前后摘要、全组织覆盖、
 | 附带搜索写入后的正式再检查 | completed / consistent，差异 0 | 177.463 秒；仍是完整检查 |
 | 最终独立全量审计 | 三组内容哈希相同 | 38.782 秒 |
 
-时间线日志使用 UTC；原始采样、控制表日志、命令及退出码见 [timeline](../artifacts/m5-02/recovery/timeline.json)、[阶段汇总](../artifacts/m5-02/recovery/stage-summary.json)、[杀进程](../artifacts/m5-02/recovery/kill/)、[恢复](../artifacts/m5-02/recovery/resume/)。冻结 SHA256 为 50ad45eed5ce32519896b33f30cf608b239e4a9da6c99e7cd6500eac6faa4085，实际全部回填后才接续增量。报告中的 caller_confirmed 来自既有任务 catchup 回调，不是人工传入成功；三分区屏障详情保存在任务日志，不能用 Offset 总和替代连续水位。
+时间线日志使用 UTC；原始采样、控制表日志、命令及退出码见 [timeline](evidence/index.md#m5-02)、[阶段汇总](evidence/index.md#m5-02)、[杀进程](evidence/index.md#m5-02)、[恢复](evidence/index.md#m5-02)。冻结 SHA256 为 50ad45eed5ce32519896b33f30cf608b239e4a9da6c99e7cd6500eac6faa4085，实际全部回填后才接续增量。报告中的 caller_confirmed 来自既有任务 catchup 回调，不是人工传入成功；三分区屏障详情保存在任务日志，不能用 Offset 总和替代连续水位。
 
-冻结和恢复分别执行 20 秒、10 并发的限速读写，正式采样各 200 请求，其中各 100 写请求，约 5 TPS；错误及超时均为 0，p95 分别 8.446 / 5.430 ms。预热记录独立保存，两段全部业务版本新增 220 条历史。这个负载验证恢复期间的新版本接续，不作为高并发容量证明。输入、逐请求结果及认证后的实际操作见 [冻结期 HTTP](../artifacts/m5-02/http/during-freeze/)、[恢复期 HTTP](../artifacts/m5-02/http/during-resume/)。
+冻结和恢复分别执行 20 秒、10 并发的限速读写，正式采样各 200 请求，其中各 100 写请求，约 5 TPS；错误及超时均为 0，p95 分别 8.446 / 5.430 ms。预热记录独立保存，两段全部业务版本新增 220 条历史。这个负载验证恢复期间的新版本接续，不作为高并发容量证明。输入、逐请求结果及认证后的实际操作见 [冻结期 HTTP](evidence/index.md#m5-02)、[恢复期 HTTP](evidence/index.md#m5-02)。
 
-正式历史扫描每个阶段 1,953 页、975,523 行；源前扫描、CK 比较扫描、源后扫描的查询及 Scan 累计分别 18.433、18.184、27.238 秒，最大页分别 271.998、218.472、1,604.243 ms，全部没有页错误。当前工单累计 1,206 页、600,000 行约 1.530 秒。当前工单计数包含同一阶段的内容和统计独立遍历，所以汇总中游标重置不等于单次分页回退。正式首、中、倒数第二、末和空尾页的准确 SQL/参数及计划见 [生产查询计划](../artifacts/m5-02/sql/production-query-plans/)。页数、游标和累计页读取时间见 [逐页进度](../artifacts/m5-02/recovery/page-progress.jsonl)，累计读取成本见 [逐页汇总](../artifacts/m5-02/recovery/page-summary.json)、[成本合计](../artifacts/m5-02/recovery/page-cost-totals.json)。185.801 秒还包含 CK 内容分页、Go 历史校验和摘要等工作，不能全归为 MySQL 查询时间。
+正式历史扫描每个阶段 1,953 页、975,523 行；源前扫描、CK 比较扫描、源后扫描的查询及 Scan 累计分别 18.433、18.184、27.238 秒，最大页分别 271.998、218.472、1,604.243 ms，全部没有页错误。当前工单累计 1,206 页、600,000 行约 1.530 秒。当前工单计数包含同一阶段的内容和统计独立遍历，所以汇总中游标重置不等于单次分页回退。正式首、中、倒数第二、末和空尾页的准确 SQL/参数及计划见 [生产查询计划](evidence/index.md#m5-02)。页数、游标和累计页读取时间见 [逐页进度](evidence/index.md#m5-02)，累计读取成本见 [逐页汇总](evidence/index.md#m5-02)、[成本合计](evidence/index.md#m5-02)。185.801 秒还包含 CK 内容分页、Go 历史校验和摘要等工作，不能全归为 MySQL 查询时间。
 
 ## 独立全量核对与历史正确性
 
@@ -151,9 +151,9 @@ RUNTIME：第一次正式恢复完成时为 100,000 工单、975,523 历史，�
 | CK 全部业务事实 | 975,735 | 975,735 | 0af4ee99ce8e0867e7658c7257e7419b3cf65b3e6a0fbbffffb4695866c0c400 |
 | CK 最新当前状态 | 100,212 | 100,212 | 70d88c78796142035521d5b773a1828e648a95412bd6eac8b25e2bf8a54ee8c5 |
 
-独立审计覆盖 ES 全部投影字段、版本，CK 当前状态及每条历史的事件键、动作、发生时间、事件团队、前后团队和状态、负责人、初始团队与首次解决时间；SQL 原文在 [最终独立审计](../artifacts/m5-02/independent-final-audit.json)。它与正式报告的序列化口径不同，各系统的正式摘要字符串不要求彼此相同，正式结果来自字段比较；独立规范化哈希则按同一格式相等。
+独立审计覆盖 ES 全部投影字段、版本，CK 当前状态及每条历史的事件键、动作、发生时间、事件团队、前后团队和状态、负责人、初始团队与首次解决时间；SQL 原文在 [最终独立审计](evidence/index.md#m5-02)。它与正式报告的序列化口径不同，各系统的正式摘要字符串不要求彼此相同，正式结果来自字段比较；独立规范化哈希则按同一格式相等。
 
-CK 最终物理历史 976,235，规范事实 975,735，正好多出 500 条相同重放；物理状态 1,075,735 属于正常各历史版本状态及重放，不是 100,212 个当前对象的重复业务计数。独立审计按组织、工单、版本读取每一物理行，对相同键比较全部业务字段，只对完全相同重复行计一次，任意冲突即失败。正式冲突键为 0，首次解决和重开均与 MySQL 相同；独立首次解决团队计数为 28,010 / 8,000 / 4,000，与 CK 一致，见 [团队核对](../artifacts/m5-02/independent-first-resolution-team.json)。历史来源仍是已持久化业务事实，没有由当前状态反推历史。
+CK 最终物理历史 976,235，规范事实 975,735，正好多出 500 条相同重放；物理状态 1,075,735 属于正常各历史版本状态及重放，不是 100,212 个当前对象的重复业务计数。独立审计按组织、工单、版本读取每一物理行，对相同键比较全部业务字段，只对完全相同重复行计一次，任意冲突即失败。正式冲突键为 0，首次解决和重开均与 MySQL 相同；独立首次解决团队计数为 28,010 / 8,000 / 4,000，与 CK 一致，见 [团队核对](evidence/index.md#m5-02)。历史来源仍是已持久化业务事实，没有由当前状态反推历史。
 
 ## 故障及回归
 
@@ -165,7 +165,7 @@ go test -race -tags=integration,m2,m3,m4 -count=1 -v ./internal/mysqlstore ./int
 
 RUNTIME：共 84 PASS、0 FAIL，其中原 M4 十个故障场景全部通过，整体墙钟 136.025 秒。覆盖隔离目标恢复、并发版本与续跑、Kafka 保留损失、真实 CLI 强杀、投影已写而游标未提交、延迟/超时/损坏、持续写入与 Topic 身份变化、已完成目标被删除、冻结重叠区间过期，以及跨组织内容不能被统计参数隐藏。M1 事务/权限/HTTP/登录，M2 真实 CDC/独立组/部分发布，M3 十工单 PRD 固定样本与首次解决团队口径均在原回归中通过。测试子进程使用本轮 race 构建，未用跳过测试代替真实组件。
 
-日志见 [integration.log](../artifacts/m5-02/regression/integration.log)、[逐用例汇总](../artifacts/m5-02/regression/test-summary.json)、[进程结果](../artifacts/m5-02/regression/result.json)。全项目单测、重点 race 和 vet 通过，见 [最终单测](../artifacts/m5-02/final-unit.log)、[race](../artifacts/m5-02/unit-race.log)、[最终 vet](../artifacts/m5-02/final-vet.log)。本轮没有新增业务 UI，不声称重新完成全部 Chrome 页面验收。
+日志见 [integration.log](evidence/index.md#m5-02)、[逐用例汇总](evidence/index.md#m5-02)、[进程结果](evidence/index.md#m5-02)。全项目单测、重点 race 和 vet 通过，见 [最终单测](evidence/index.md#m5-02)、[race](evidence/index.md#m5-02)、[最终 vet](evidence/index.md#m5-02)。本轮没有新增业务 UI，不声称重新完成全部 Chrome 页面验收。
 
 ## SEARCH_UNAVAILABLE 附带调查
 
@@ -173,19 +173,19 @@ RUNTIME：主目标通过后，独立应用开启诊断日志，并用只读 ES 
 
 CODE：MySQL 权限与新鲜度复核失败返回原错误，映射为 INTERNAL_ERROR / REQUEST_TIMEOUT；授权结果不足可返回短页；候选预算耗尽为 SEARCH_TOO_BROAD；ES deadline 为 SEARCH_TIMEOUT。ES 非 deadline 的传输、非成功 HTTP、响应解码、分片失败或候选缺失/非法字段会进入 SEARCH_UNAVAILABLE。现有候选入口将这些具体底层原因合并，旧 M5-01 应用也没有记录逐请求完整错误链。因此不能把旧 SEARCH_UNAVAILABLE 归为 MySQL 权限、候选预算或 ES 容量极限。
 
-UNKNOWN：旧故障本轮未复现，无法从调用栈恢复当时唯一原因。本轮保留 [原始请求](../artifacts/m5-02/search/)、[分类与结果](../artifacts/m5-02/search/summary.json)，未实施搜索重构或声称修复。下一步宜先保留服务器内部错误分类及原因，保持外部 API 合同；CK 50 并发内存问题留待独立专题。
+UNKNOWN：旧故障本轮未复现，无法从调用栈恢复当时唯一原因。本轮保留 [原始请求](evidence/index.md#m5-02)、[分类与结果](evidence/index.md#m5-02)，未实施搜索重构或声称修复。下一步宜先保留服务器内部错误分类及原因，保持外部 API 合同；CK 50 并发内存问题留待独立专题。
 
 ## 失败实验、边界与下一步
 
-初次克隆后的结构初始化因 SQL 拼接换行错误失败，修正命令后完成；原日志保留。初次独立审计直接把 CK 物理行当业务事实，因 500 条相同重放得出不相等；后续一次全量规范聚合遇到 CK HTTP 500。最终改用独立有序流式比较每一物理行，检查冲突并规范去重，且正式任务自身已先取得 consistent。失败输出见 [复制日志](../artifacts/m5-02/source-clone.log)、[物理审计](../artifacts/m5-02/independent-physical-audit.json)、[聚合失败](../artifacts/m5-02/independent-full-audit-canonical.log)。
+初次克隆后的结构初始化因 SQL 拼接换行错误失败，修正命令后完成；原日志保留。初次独立审计直接把 CK 物理行当业务事实，因 500 条相同重放得出不相等；后续一次全量规范聚合遇到 CK HTTP 500。最终改用独立有序流式比较每一物理行，检查冲突并规范去重，且正式任务自身已先取得 consistent。失败输出见 [复制日志](evidence/index.md#m5-02)、[物理审计](evidence/index.md#m5-02)、[聚合失败](evidence/index.md#m5-02)。
 
-复用旧 CK 启动脚本曾覆写旧 startup.json，本轮已按原 SHA256 精确恢复原字节，新记录迁入本轮目录。新增 m502_ck 包装入口将未来复现证据写入本轮带时间目录，避免再次覆盖旧记录。保存说明见 [证据恢复说明](../artifacts/m5-02/environment/previous-evidence-note.json)。最终检查 1,191 份旧证据，变化为 0；演示 MySQL 所有基线业务表、ES 文档及 external version、CK 所有物理行均与基线一致。
+复用旧 CK 启动脚本曾覆写旧 startup.json，本轮已按原 SHA256 精确恢复原字节，新记录迁入本轮目录。新增 m502_ck 包装入口将未来复现证据写入本轮带时间目录，避免再次覆盖旧记录。保存说明见 [证据恢复说明](evidence/index.md#m5-02)。最终检查 1,191 份旧证据，变化为 0；演示 MySQL 所有基线业务表、ES 文档及 external version、CK 所有物理行均与基线一致。
 
 INFER：查询成本已经下降，但冻结长事务仍约 141 秒，单任务冻结控制表实际 data_length 为 3,329,228,800 字节（约 3.10 GiB）；历史表数据约 1.75 GB、全部索引约 139 MB。完整对账仍约三分钟，下一轮应先分析剩余 CK 分页、Go 校验和摘要的耗时分布，再决定范围有限的优化。冻结协议改造需要提出等价 RR/水位保证和证据，等待用户决定；本轮保持协议。
 
 UNKNOWN：新增索引的持续写入开销、更大规模恢复、持续高并发下对账预算、旧搜索唯一根因、多节点 HA 和生产在线 DDL 尚未验证。断点本身没有改变 Kafka 重叠保留的要求：冻结后的必需区间已丢失、目标身份变化、源事实破坏或索引迁移部分失败仍需人工核验及新建任务，不能忽略失败继续标记完成。
 
-本轮测试应用、独立 MySQL、CK 18124 和诊断代理均已停止；数据、候选、Topic、冻结输入和日志保留。原演示服务仍可达。保护核对见 [演示完整性](../artifacts/m5-02/environment/demo-preservation-baseline.json)、[旧证据完整性](../artifacts/m5-02/previous-evidence-preservation.json)、[最终端口](../artifacts/m5-02/environment/final-ports.json)。未暂存、提交或推送。
+本轮测试应用、独立 MySQL、CK 18124 和诊断代理均已停止；数据、候选、Topic、冻结输入和日志保留。原演示服务仍可达。保护核对见 [演示完整性](evidence/index.md#m5-02)、[旧证据完整性](evidence/index.md#m5-02)、[最终端口](evidence/index.md#m5-02)。未暂存、提交或推送。
 
 ## 交付索引与四个最终回答
 
@@ -196,4 +196,4 @@ UNKNOWN：新增索引的持续写入开销、更大规模恢复、持续高并�
 | 正式恢复是否通过？ | 通过。十万冻结、ES/CK 回填、Kafka 接续、实际 SIGKILL 续跑后 completed / consistent，差异 0；额外写入后再检查和独立全量核对仍通过。 |
 | 是否真正降低查询成本？ | 是。相同资源、相同索引的重复 A/B 及实际扫描计数证明末段从头扫描消失；中间页墙钟中位数约降 12.37 倍，末页约降 32.53 倍，内容哈希一致。没有把资源增配收益全部算成代码收益。 |
 
-复现入口为 [reproduce.md](../artifacts/m5-02/reproduce.md)。完整源码改动见 [full.diff](../artifacts/m5-02/full.diff)，逐文件尺寸及前后哈希见 [file-manifest.json](../artifacts/m5-02/file-manifest.json)；Diff 从只读归档应用到临时目录后逐字节复核见 [diff-verification.json](../artifacts/m5-02/diff-verification.json)。全部证据清单见 [artifact-manifest.json](../artifacts/m5-02/artifact-manifest.json)，结构化结论、失败实验及未解决问题见 [conclusions.json](../artifacts/m5-02/conclusions.json)、[failures.json](../artifacts/m5-02/failures.json)、[remaining-risks.json](../artifacts/m5-02/remaining-risks.json)。最终任务、保护条件、端口和未暂存检查见 [closeout.json](../artifacts/m5-02/closeout.json)。
+复现入口为 [reproduce.md](evidence/index.md#m5-02)。完整源码改动见 [full.diff](evidence/index.md#m5-02)，逐文件尺寸及前后哈希见 [file-manifest.json](evidence/index.md#m5-02)；Diff 从只读归档应用到临时目录后逐字节复核见 [diff-verification.json](evidence/index.md#m5-02)。全部证据清单见 [artifact-manifest.json](evidence/index.md#m5-02)，结构化结论、失败实验及未解决问题见 [conclusions.json](evidence/index.md#m5-02)、[failures.json](evidence/index.md#m5-02)、[remaining-risks.json](evidence/index.md#m5-02)。最终任务、保护条件、端口和未暂存检查见 [closeout.json](evidence/index.md#m5-02)。

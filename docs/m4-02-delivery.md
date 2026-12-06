@@ -2,11 +2,11 @@
 
 本轮验证 Kafka 消息层的多副本、Leader 切换、消费者重平衡与恢复。结论为 **PROCESS_FAILOVER_VERIFIED**：同一台 Mac 上的 Kafka 4.4 三个独立进程通过了真实故障矩阵，已确认消息完整保留，恢复后 MySQL、ES 和 CK 一致。主机、磁盘、网络及其他 TicketPulse 组件的生产高可用不在这一结论内。
 
-调查以本轮开始时的 live repository 为准。源码基线有 219 个文件，保存在 [基线归档](../artifacts/m4-02/pre-m4-02-source.tar.gz) 与 [哈希清单](../artifacts/m4-02/baseline-source-manifest.json)。仓库没有已有提交，普通 git diff 无法表示这些未跟踪文件的增量，因此交付 [完整 Diff](../artifacts/m4-02/full.diff) 以该归档为基准，并实际应用到临时目录逐字节核对。
+调查以本轮开始时的 live repository 为准。源码基线有 219 个文件，保存在 [基线归档](evidence/index.md#m4-02) 与 [哈希清单](evidence/index.md#m4-02)。仓库没有已有提交，普通 git diff 无法表示这些未跟踪文件的增量，因此交付 [完整 Diff](evidence/index.md#m4-02) 以该归档为基准，并实际应用到临时目录逐字节核对。
 
 ## 验收结果
 
-以下数字来自 [原始结果汇总](../artifacts/m4-02/matrix-summary.json)；每项均可沿原始时间线和分区记录复核。
+以下数字来自 [原始结果汇总](evidence/index.md#m4-02)；每项均可沿原始时间线和分区记录复核。
 
 | 判断 | 实测依据 |
 | --- | --- |
@@ -18,7 +18,7 @@
 | 下游重放保留原业务合同 | ES 新版本 12 未被未提交的 11 覆盖；CK 同版本物理行 1→2、规范事实仍为 1；迟到旧版本后当前版本为 14 |
 | M4 保持独立分区进度 | Broker 故障后同一重建任务恢复为 completed/consistent，三分区确认相同源标记，两个实时消费组的提交位置没有被重建改动 |
 
-完整 A–J 矩阵由五个真实集成测试覆盖，最终全部通过，见 [矩阵原始日志](../artifacts/m4-02/matrix/verified/faults.log) 和 [测试清单](../artifacts/m4-02/matrix/verified/test-summary.json)。最终配置读取修正另有 [定向验收](../artifacts/m4-02/matrix/final-readiness-contract/faults.log)。M1/M2/M3/M4/M5 相关集成回归为 89 PASS、0 FAIL，单元、race、vet、Python 测试也均通过。
+完整 A–J 矩阵由五个真实集成测试覆盖，最终全部通过，见 [矩阵原始日志](evidence/index.md#m4-02) 和 [测试清单](evidence/index.md#m4-02)。最终配置读取修正另有 [定向验收](evidence/index.md#m4-02)。M1/M2/M3/M4/M5 相关集成回归为 89 PASS、0 FAIL，单元、race、vet、Python 测试也均通过。
 
 ## 真实消息链路与源码依据
 
@@ -38,7 +38,7 @@ flowchart LR
     R --> N[隔离 ES/CK 候选与全量对账]
 ```
 
-源码副本包含行号：[原实现](../artifacts/m4-02/source/original/internal/syncpipe/queue.go)、[最终 Kafka 实现](../artifacts/m4-02/source/final/internal/syncpipe/queue.go)、[CDC](../artifacts/m4-02/source/final/internal/syncpipe/capture.go)、[ES 消费](../artifacts/m4-02/source/final/internal/syncpipe/consumer.go)、[CK 消费](../artifacts/m4-02/source/final/internal/syncpipe/analytics_consumer.go)。下表说明判定时真正使用的合同。
+源码副本包含行号：[原实现](evidence/index.md#m4-02)、[最终 Kafka 实现](evidence/index.md#m4-02)、[CDC](evidence/index.md#m4-02)、[ES 消费](evidence/index.md#m4-02)、[CK 消费](evidence/index.md#m4-02)。下表说明判定时真正使用的合同。
 
 | 环节 | 当前实现与约束 | 源码 |
 | --- | --- | --- |
@@ -65,15 +65,15 @@ ES 使用严格 external version，旧版和同版不能覆盖新版。CK 允许
 
 配置范围为副本数 1–64、最小 ISR 1–副本数。启动逐分区核对实际副本数，并核对 Topic 最小 ISR、保留策略和禁用不干净选举。新 Topic 创建确认可能早于 Broker 元数据/配置传播，因此两阶段都只对“Topic 尚未可见”做有界等待；真实分区、副本和配置不匹配仍立即拒绝。不会自动重分区、重分配副本或修改已有 Topic 的持久性。
 
-两节点硬杀发现原同步生产调用存在实际等待问题。虽然外层 context 为 12 秒、记录期限为 10 秒，franz-go 在已发出请求且幂等结果不明时会延后记录超时，以保护序列；原 `ProduceSync` 等待 callback，超过 25 秒仍没有向 CDC 返回。失败原始证据保留在 [修正前日志](../artifacts/m4-02/matrix/boundary-corrected/faults.log) 和 [时间线](../artifacts/m4-02/matrix/boundary-corrected/faults/TestM402ReplicaFaultMatrixAtoEAndH/timeline.jsonl)。
+两节点硬杀发现原同步生产调用存在实际等待问题。虽然外层 context 为 12 秒、记录期限为 10 秒，franz-go 在已发出请求且幂等结果不明时会延后记录超时，以保护序列；原 `ProduceSync` 等待 callback，超过 25 秒仍没有向 CDC 返回。失败原始证据保留在 [修正前日志](evidence/index.md#m4-02) 和 [时间线](evidence/index.md#m4-02)。
 
-最终发布使用原客户端的异步回调，只把“实际确认完成”和“调用截止”分开等待。截止后返回未确认，不终止幂等序列、不宣称消息未写入、不保存检查点；回调可以迟到，缓冲通道不会阻塞。恢复时重读原检查点，旧请求与重放都可能成为物理消息，ES/CK 继续依赖原业务版本保护。 [修正后的结果](../artifacts/m4-02/matrix/verified/faults/TestM402ReplicaFaultMatrixAtoEAndH/D-result.json) 证明整个部分确认事务停在原检查点。
+最终发布使用原客户端的异步回调，只把“实际确认完成”和“调用截止”分开等待。截止后返回未确认，不终止幂等序列、不宣称消息未写入、不保存检查点；回调可以迟到，缓冲通道不会阻塞。恢复时重读原检查点，旧请求与重放都可能成为物理消息，ES/CK 继续依赖原业务版本保护。 [修正后的结果](evidence/index.md#m4-02) 证明整个部分确认事务停在原检查点。
 
 测试只增加精确的独立 MySQL socket 白名单、私有 CLI 二进制路径，以及隔离故障执行器。原 ES 进度失败回归现在先停捕获、排空每个分区，再停直接消费者；故障触发器仅拦截目标工单版本的处置写入，避免周期水位先触发同一个测试故障。生产消费逻辑、重建协议和下游模型未因这个测试调整而改变。
 
 ## 隔离环境与复制配置
 
-Mac 为 arm64、48 GiB 内存、18 个逻辑 CPU。三个 Kafka 4.4.0 进程各自具有数据目录、元数据目录、日志和端口，Java 堆为 128–512 MiB。Kafka/JDK 复用校验过的发行包，只读使用，见 [发行包哈希](../artifacts/m4-02/environment/distributions.json)。
+Mac 为 arm64、48 GiB 内存、18 个逻辑 CPU。三个 Kafka 4.4.0 进程各自具有数据目录、元数据目录、日志和端口，Java 堆为 128–512 MiB。Kafka/JDK 复用校验过的发行包，只读使用，见 [发行包哈希](evidence/index.md#m4-02)。
 
 | 组件 | 私有端口 | 私有资源/身份 |
 | --- | --- | --- |
@@ -85,13 +85,13 @@ Mac 为 arm64、48 GiB 内存、18 个逻辑 CPU。三个 Kafka 4.4.0 进程各�
 | CK 26.10.2.103 | 18127 / 19005 | 独立数据目录，4 GiB 服务内存限制 |
 | HTTP | httptest 的本机随机端口 | 使用真实路由、认证、事务和业务服务；没有修改 18080 演示应用 |
 
-集群 UUID 为 `n74SC1N8QqW8KcQ8EK7tFw`。KRaft 使用三个动态 voting controller，format 时指定相同的 initial controllers 与各自目录身份。原始配置分别保存在 [401](../artifacts/m4-02/environment/kafka/node-401/server.properties)、[402](../artifacts/m4-02/environment/kafka/node-402/server.properties)、[403](../artifacts/m4-02/environment/kafka/node-403/server.properties)。[Quorum 状态](../artifacts/m4-02/matrix/verified/faults/TestM402ReplicaFaultMatrixAtoEAndH/A-baseline-quorum.json) 与 [复制位置](../artifacts/m4-02/environment/kafka/quorum-replication-after-matrix.txt) 记录实际投票成员和元数据高水位。
+集群 UUID 为 `n74SC1N8QqW8KcQ8EK7tFw`。KRaft 使用三个动态 voting controller，format 时指定相同的 initial controllers 与各自目录身份。原始配置分别保存在 [401](evidence/index.md#m4-02)、[402](evidence/index.md#m4-02)、[403](evidence/index.md#m4-02)。[Quorum 状态](evidence/index.md#m4-02) 与 [复制位置](evidence/index.md#m4-02) 记录实际投票成员和元数据高水位。
 
-业务 Topic 为三分区、RF3/minISR2。内部 `__consumer_offsets` 也是三分区、RF3，每分区实测 ISR3，minISR2、compact、禁用不干净选举；见 [内部 Topic 元数据](../artifacts/m4-02/matrix/verified/faults/TestM402ReplicaFaultMatrixAtoEAndH/offsets-topic-metadata.json) 和 [实际 Topic 配置](../artifacts/m4-02/matrix/verified/faults/TestM402ReplicaFaultMatrixAtoEAndH/A-baseline.json)。事务状态日志配置 RF3/minISR2；本链路采用幂等生产者，未开启 Kafka 事务，不宣称执行过事务 Topic 故障验收。
+业务 Topic 为三分区、RF3/minISR2。内部 `__consumer_offsets` 也是三分区、RF3，每分区实测 ISR3，minISR2、compact、禁用不干净选举；见 [内部 Topic 元数据](evidence/index.md#m4-02) 和 [实际 Topic 配置](evidence/index.md#m4-02)。事务状态日志配置 RF3/minISR2；本链路采用幂等生产者，未开启 Kafka 事务，不宣称执行过事务 Topic 故障验收。
 
-Kafka 4.4 的 Offset 提交可靠性不能只靠配置文本证明。配置文件写了 `offsets.commit.required.acks=-1`，DescribeConfigs 将它作为 sensitive static entry 返回 null，本轮不把这项 null 当已核实生效。对固定发行包的 [协调器字节码](../artifacts/m4-02/environment/kafka/bytecode/CoordinatorRuntime$CoordinatorContext.txt) 与 [高水位完成处理](../artifacts/m4-02/environment/kafka/bytecode/CoordinatorRuntime$HighWatermarkListener.txt) 另外确认：写入使用 -1，操作加入 deferred queue，复制高水位推进后才 completeUpTo。实际组 Offset 在 Broker 故障恢复后也保持正确。
+Kafka 4.4 的 Offset 提交可靠性不能只靠配置文本证明。配置文件写了 `offsets.commit.required.acks=-1`，DescribeConfigs 将它作为 sensitive static entry 返回 null，本轮不把这项 null 当已核实生效。对固定发行包的 [协调器字节码](evidence/index.md#m4-02) 与 [高水位完成处理](evidence/index.md#m4-02) 另外确认：写入使用 -1，操作加入 deferred queue，复制高水位推进后才 completeUpTo。实际组 Offset 在 Broker 故障恢复后也保持正确。
 
-安全预算为私有运行目录 8 GiB、Kafka 总 RSS 6 GiB、可用磁盘至少 20 GiB。共保存 511 个两秒间隔采样点，观测峰值为私有目录 2.03 GiB、Kafka RSS 1.27 GiB；`ps` CPU 合计最高 473.4%，其口径为每进程移动平均，100% 约一个逻辑 CPU。没有达到停止预算。原始 [资源采样](../artifacts/m4-02/resources) 和 [汇总](../artifacts/m4-02/resource-summary.json) 保留。首个采样器在 CK 临时目录删除竞争时退出，15:37:56Z–15:46:13Z 有明确缺口，因此峰值仅是已采样时点的峰值；各执行阶段也单独记录资源预算。
+安全预算为私有运行目录 8 GiB、Kafka 总 RSS 6 GiB、可用磁盘至少 20 GiB。共保存 511 个两秒间隔采样点，观测峰值为私有目录 2.03 GiB、Kafka RSS 1.27 GiB；`ps` CPU 合计最高 473.4%，其口径为每进程移动平均，100% 约一个逻辑 CPU。没有达到停止预算。原始 [资源采样](evidence/index.md#m4-02) 和 [汇总](evidence/index.md#m4-02) 保留。首个采样器在 CK 临时目录删除竞争时退出，15:37:56Z–15:46:13Z 有明确缺口，因此峰值仅是已采样时点的峰值；各执行阶段也单独记录资源预算。
 
 ## 故障矩阵与恢复时间线
 
@@ -99,19 +99,19 @@ Kafka 4.4 的 Offset 提交可靠性不能只靠配置文本证明。配置文�
 
 | 场景 | 真实注入与观察 | 证据入口 |
 | --- | --- | --- |
-| A | 十工单 Gold 加真实 HTTP 创建/认领/处理/解决，三个分区双消费组追平 | [初始状态](../artifacts/m4-02/matrix/verified/faults/TestM402ReplicaFaultMatrixAtoEAndH/A-baseline.json) |
-| B | ACK 后 SIGKILL 该分区 Leader 402；新 Leader 403，继续写入，所有分区 ISR2，双组零积压 | [结果](../artifacts/m4-02/matrix/verified/faults/TestM402ReplicaFaultMatrixAtoEAndH/B-result.json) |
-| C | 停止选定分区 Follower 402，其 Leader 403 保持；继续五套真实 HTTP 创建/动作，7.62 秒完成该批写入和追平 | [Follower 状态](../artifacts/m4-02/matrix/verified/faults/TestM402ReplicaFaultMatrixAtoEAndH/C-follower-dead.json) |
-| D | 同一 MySQL 事务更新两个工单；第一个 v2 ACK 后 SIGKILL 401/402；第二个未确认，检查点不动；故障期间 HTTP 创建仍返回 201 | [检查点与错误](../artifacts/m4-02/matrix/verified/faults/TestM402ReplicaFaultMatrixAtoEAndH/D-result.json) |
-| D 对照 | 独立 RF2/minISR2 Topic，杀一个 Follower，保持两个 Controller 可用；ISR1 导致真实 Broker 拒绝 | [Broker 拒绝日志](../artifacts/m4-02/matrix/verified/faults/TestM402MinISRWithControllerQuorumAvailable/broker-minisr-errors.json) |
-| E | 原目录/节点恢复，CDC CLI 从旧检查点重启，积压追平；两条业务 v2 最终有四条物理 Kafka 消息 | [事务重放](../artifacts/m4-02/matrix/verified/faults/TestM402ReplicaFaultMatrixAtoEAndH/partial-transaction-replay.json) |
-| F | MySQL trigger 阻断 ES v11 写成功后的处置更新；Offset 留在该记录之前；先写入真实 v12 再恢复消费者，v11 被判 duplicate_or_old | [结果](../artifacts/m4-02/matrix/verified/faults/TestM402DownstreamWriteBeforeOffsetAndVersionReplayFG/F-result.json) |
-| G | CK 两表 v13 已写后处置失败；Offset 未过该记录；写 v14、恢复、注入旧版/重复事件，物理 v13 1→2，规范为 1、当前 14 | [结果](../artifacts/m4-02/matrix/verified/faults/TestM402DownstreamWriteBeforeOffsetAndVersionReplayFG/G-result.json) |
-| H | Broker 恢复期间增加 ES/CK 各第二个真实 CLI 实例，两个组 Stable 且均为两成员；逐条分区处置记录核对无遗漏 | [两成员与 Offset](../artifacts/m4-02/matrix/verified/faults/TestM402ReplicaFaultMatrixAtoEAndH/H-two-members-recovered.json) |
-| I | 仅删除并重建自己的随机 Topic，同名新 UUID；CDC/ES/CK 启动与 M4 接续全部拒绝，检查点相等 | [身份拒绝](../artifacts/m4-02/matrix/verified/faults/TestM402TopicIdentityChangeRejectedI/I-result.json) |
-| J | M4 冻结快照后继续 HTTP 写入；真实增量 ACK 后杀 Leader；保存 catchup 失败，恢复同任务和标记，完成全字段对账 | [重建结果](../artifacts/m4-02/matrix/verified/faults/TestM402RebuildIncrementAndMarkersAfterBrokerFaultJ/J-result.json) |
+| A | 十工单 Gold 加真实 HTTP 创建/认领/处理/解决，三个分区双消费组追平 | [初始状态](evidence/index.md#m4-02) |
+| B | ACK 后 SIGKILL 该分区 Leader 402；新 Leader 403，继续写入，所有分区 ISR2，双组零积压 | [结果](evidence/index.md#m4-02) |
+| C | 停止选定分区 Follower 402，其 Leader 403 保持；继续五套真实 HTTP 创建/动作，7.62 秒完成该批写入和追平 | [Follower 状态](evidence/index.md#m4-02) |
+| D | 同一 MySQL 事务更新两个工单；第一个 v2 ACK 后 SIGKILL 401/402；第二个未确认，检查点不动；故障期间 HTTP 创建仍返回 201 | [检查点与错误](evidence/index.md#m4-02) |
+| D 对照 | 独立 RF2/minISR2 Topic，杀一个 Follower，保持两个 Controller 可用；ISR1 导致真实 Broker 拒绝 | [Broker 拒绝日志](evidence/index.md#m4-02) |
+| E | 原目录/节点恢复，CDC CLI 从旧检查点重启，积压追平；两条业务 v2 最终有四条物理 Kafka 消息 | [事务重放](evidence/index.md#m4-02) |
+| F | MySQL trigger 阻断 ES v11 写成功后的处置更新；Offset 留在该记录之前；先写入真实 v12 再恢复消费者，v11 被判 duplicate_or_old | [结果](evidence/index.md#m4-02) |
+| G | CK 两表 v13 已写后处置失败；Offset 未过该记录；写 v14、恢复、注入旧版/重复事件，物理 v13 1→2，规范为 1、当前 14 | [结果](evidence/index.md#m4-02) |
+| H | Broker 恢复期间增加 ES/CK 各第二个真实 CLI 实例，两个组 Stable 且均为两成员；逐条分区处置记录核对无遗漏 | [两成员与 Offset](evidence/index.md#m4-02) |
+| I | 仅删除并重建自己的随机 Topic，同名新 UUID；CDC/ES/CK 启动与 M4 接续全部拒绝，检查点相等 | [身份拒绝](evidence/index.md#m4-02) |
+| J | M4 冻结快照后继续 HTTP 写入；真实增量 ACK 后杀 Leader；保存 catchup 失败，恢复同任务和标记，完成全字段对账 | [重建结果](evidence/index.md#m4-02) |
 
-主时间线见 [JSONL](../artifacts/m4-02/matrix/verified/faults/TestM402ReplicaFaultMatrixAtoEAndH/timeline.jsonl)。时间都以 UTC 保留，下面用同一原始时钟计算；不是跨机器同步时钟测量，也不是恢复 SLA。
+主时间线见 [JSONL](evidence/index.md#m4-02)。时间都以 UTC 保留，下面用同一原始时钟计算；不是跨机器同步时钟测量，也不是恢复 SLA。
 
 | 时刻 / 耗时 | 事件 |
 | --- | --- |
@@ -140,21 +140,21 @@ J 的冻结批次为 56 条，恢复后的源为 11 张工单、52 条历史。�
 | E 最终 | 28 | 120 | 122 | 0 |
 | F/G 最终 | 10 | 50 | 56 | 0 |
 
-E 最终 ES/CK 提交位置均为 98/82/100，三个分区积压为 0，见 [最终原始状态](../artifacts/m4-02/matrix/verified/faults/TestM402ReplicaFaultMatrixAtoEAndH/E-final.json)。[原始消息](../artifacts/m4-02/matrix/verified/faults/TestM402ReplicaFaultMatrixAtoEAndH/E-final-kafka-records.json) 是对账时冻结的 277 条记录切片；持续 CDC 水位使稍后的末尾增加，不把这两次观察混成同一快照。[ACK 核对](../artifacts/m4-02/matrix/verified/faults/TestM402ReplicaFaultMatrixAtoEAndH/E-final-ack-integrity.json) 验证观察点之前的 176 条 ACK 内容与原 Offset 完整相等；CLI 消费/重启生产的其他记录由完整原始日志、处置表及源对账另行覆盖。
+E 最终 ES/CK 提交位置均为 98/82/100，三个分区积压为 0，见 [最终原始状态](evidence/index.md#m4-02)。[原始消息](evidence/index.md#m4-02) 是对账时冻结的 277 条记录切片；持续 CDC 水位使稍后的末尾增加，不把这两次观察混成同一快照。[ACK 核对](evidence/index.md#m4-02) 验证观察点之前的 176 条 ACK 内容与原 Offset 完整相等；CLI 消费/重启生产的其他记录由完整原始日志、处置表及源对账另行覆盖。
 
 十工单 Gold 一直保留：窗口为北京时间 2026-11-01 至 2026-11-04，新增 10、首次解决 6、平均 60600 秒、当前积压 5。额外 HTTP 工单在 November 13 创建并全部解决，因此不改变这个冻结窗口和最终积压。历史转派、重开及再次解决来自原 Gold 历史；另通过真实 Kafka 注入旧版本和重复消息验证归并。
 
-五份导出数据由 [独立审计脚本](../scripts/m402_audit.py) 再次检查：[审计结果](../artifacts/m4-02/correctness/independent-export-audit.json)。它从原始 MySQL 行与历史 JSON 构造预期，比较 ES 全投影字段、CK 当前整行、每个历史键全部业务字段与冲突种类，再分别从 MySQL 历史及 CK 规范行手工计算窗口指标。未调用正式统计 SQL、投影函数或程序对账结果生成预期。M4 J 另有 [全量源/目标原始导出](../artifacts/m4-02/matrix/verified/m4/TestM402RebuildIncrementAndMarkersAfterBrokerFaultJ-m402-broker-increment-recovered.json)。
+五份导出数据由 [独立审计脚本](../scripts/m402_audit.py) 再次检查：[审计结果](evidence/index.md#m4-02)。它从原始 MySQL 行与历史 JSON 构造预期，比较 ES 全投影字段、CK 当前整行、每个历史键全部业务字段与冲突种类，再分别从 MySQL 历史及 CK 规范行手工计算窗口指标。未调用正式统计 SQL、投影函数或程序对账结果生成预期。M4 J 另有 [全量源/目标原始导出](evidence/index.md#m4-02)。
 
 ## 回归、失败记录与保全
 
-[最终回归](../artifacts/m4-02/regression/verified/result.json) 包括原业务事务、权限、登录/CSRF、搜索、Kafka 部分发布、重平衡、CK Gold/冲突、M4 完整恢复以及 M5-03/04 回归。集成日志为 [89 PASS / 0 FAIL](../artifacts/m4-02/regression/verified/test-summary.json)；[单元](../artifacts/m4-02/regression/verified/unit.log)、[race](../artifacts/m4-02/regression/verified/race.log)、[vet](../artifacts/m4-02/regression/verified/vet.log)、[Python](../artifacts/m4-02/regression/verified/python.log) 均退出 0。Kafka 一轮不是重新执行此前十万级容量实验，既有 M5 性能证据全部保留。
+[最终回归](evidence/index.md#m4-02) 包括原业务事务、权限、登录/CSRF、搜索、Kafka 部分发布、重平衡、CK Gold/冲突、M4 完整恢复以及 M5-03/04 回归。集成日志为 [89 PASS / 0 FAIL](evidence/index.md#m4-02)；[单元](evidence/index.md#m4-02)、[race](evidence/index.md#m4-02)、[vet](evidence/index.md#m4-02)、[Python](evidence/index.md#m4-02) 均退出 0。Kafka 一轮不是重新执行此前十万级容量实验，既有 M5 性能证据全部保留。
 
-失败没有删除或重写：[每次尝试](../artifacts/m4-02/failure-attempts.json)、[原因记录](../artifacts/m4-02/attempt-analysis.json)、[首次回归](../artifacts/m4-02/regression/final/integration.log)、[定向修正复验](../artifacts/m4-02/regression/targeted-readiness-progress/integration.log)。其中包含不恰当的水位 ID 判定、真实幂等生产等待超时、新 Topic 元数据/配置传播窗口、原 ES 触发器的周期水位竞争，以及测试启动器 PID 识别问题。它们分别由具体证据修正，没有重构搜索、CK 模型或 M4 协议。
+失败没有删除或重写：[每次尝试](evidence/index.md#m4-02)、[原因记录](evidence/index.md#m4-02)、[首次回归](evidence/index.md#m4-02)、[定向修正复验](evidence/index.md#m4-02)。其中包含不恰当的水位 ID 判定、真实幂等生产等待超时、新 Topic 元数据/配置传播窗口、原 ES 触发器的周期水位竞争，以及测试启动器 PID 识别问题。它们分别由具体证据修正，没有重构搜索、CK 模型或 M4 协议。
 
-Kafka 原始日志保存为 [57 个无损压缩文件](../artifacts/m4-02/broker-logs/manifest.json)，共约 31.46 MB 原始字节，SHA-256 核对压缩还原一致。最终停止时 combined 节点优雅退出超过 20 秒，最后一个私有节点 403 被有界 SIGKILL 清理；[收尾记录](../artifacts/m4-02/environment/kafka/final-teardown.json) 和首次退出失败日志保留。该动作发生在验收结束之后，仅清理独立进程。
+Kafka 原始日志保存为 [57 个无损压缩文件](evidence/index.md#m4-02)，共约 31.46 MB 原始字节，SHA-256 核对压缩还原一致。最终停止时 combined 节点优雅退出超过 20 秒，最后一个私有节点 403 被有界 SIGKILL 清理；[收尾记录](evidence/index.md#m4-02) 和首次退出失败日志保留。该动作发生在验收结束之后，仅清理独立进程。
 
-原演示 Kafka 19092、MySQL 33306、ES 19200、CK 18123 和应用 18080 一直保留。最终 [演示数据保全](../artifacts/m4-02/environment/demo-preservation-baseline.json) 对全部业务表、ES 文档及外部版本、CK 物理行逐项与原 M4 基线相等；[演示 Topic 状态](../artifacts/m4-02/environment/demo-kafka-topics-preserved.txt) 与 [源 Topic 身份](../artifacts/m4-02/environment/demo-kafka-source-identity-during.json) 另行保留。全部 4522 个旧 evidence 文件逐一验证哈希，见 [保全清单](../artifacts/m4-02/previous-evidence-preservation.json)。本轮没有停止共享演示服务、暂存、提交或推送。
+原演示 Kafka 19092、MySQL 33306、ES 19200、CK 18123 和应用 18080 一直保留。最终 [演示数据保全](evidence/index.md#m4-02) 对全部业务表、ES 文档及外部版本、CK 物理行逐项与原 M4 基线相等；[演示 Topic 状态](evidence/index.md#m4-02) 与 [源 Topic 身份](evidence/index.md#m4-02) 另行保留。全部 4522 个旧 evidence 文件逐一验证哈希，见 [保全清单](evidence/index.md#m4-02)。本轮没有停止共享演示服务、暂存、提交或推送。
 
 ## 复现与人工恢复
 
@@ -176,7 +176,7 @@ python3 scripts/m402_environment.py stop
 
 主链路恢复由原 CLI 监督器从持久 CDC 检查点和 Kafka committed Offset 重启。遇到 Topic UUID、源 UUID、缺失 Binlog/保留区间或 M4 分区位置不匹配，应保留失败原因并审阅迁移/新建恢复任务，不能删除检查点让程序从空日志继续。M4 Broker 恢复后显式重复同任务 run；本轮没有改变这种人工恢复合同。
 
-测试执行器在进程启动/停止时验证私有目录和固定 JDK，拒绝操作不属于本轮的监听进程。脚本不会执行原演示的 setup、stop 或 cleanup 命令。完整变更文件和哈希见 [文件清单](../artifacts/m4-02/file-manifest.json)，Diff 还原见 [验证结果](../artifacts/m4-02/diff-verification.json)，最终所有收尾检查见 [closeout](../artifacts/m4-02/closeout.json)。
+测试执行器在进程启动/停止时验证私有目录和固定 JDK，拒绝操作不属于本轮的监听进程。脚本不会执行原演示的 setup、stop 或 cleanup 命令。完整变更文件和哈希见 [文件清单](evidence/index.md#m4-02)，Diff 还原见 [验证结果](evidence/index.md#m4-02)，最终所有收尾检查见 [closeout](evidence/index.md#m4-02)。
 
 ## 距离生产高可用的边界
 

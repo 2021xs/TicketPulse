@@ -1,0 +1,168 @@
+{
+  "weights": [
+    0.25,
+    0.2,
+    0.2,
+    0.2,
+    0.15
+  ],
+  "scale": "each dimension 0..10; weighted result 0..100",
+  "rows": [
+    {
+      "name": "Auto冻结配置与原子回执",
+      "principle": 9,
+      "business": 9,
+      "completeness": 9,
+      "evidence": 9,
+      "tradeoff": 9,
+      "score": 90.0,
+      "recommendation": "核心，同库副作用边界",
+      "label": "INFER",
+      "rank": 1
+    },
+    {
+      "name": "MySQL事务/版本/业务幂等",
+      "principle": 8.5,
+      "business": 9,
+      "completeness": 9,
+      "evidence": 8.5,
+      "tradeoff": 9,
+      "score": 87.75,
+      "recommendation": "核心，写出事务与锁顺序",
+      "label": "INFER",
+      "rank": 2
+    },
+    {
+      "name": "持久因果、防循环与延展",
+      "principle": 8.5,
+      "business": 8.5,
+      "completeness": 9,
+      "evidence": 9,
+      "tradeoff": 9,
+      "score": 87.75,
+      "recommendation": "核心，单父同Ticket范围",
+      "label": "INFER",
+      "rank": 3
+    },
+    {
+      "name": "ClickHouse事实与规范聚合",
+      "principle": 8.5,
+      "business": 8.5,
+      "completeness": 9,
+      "evidence": 9,
+      "tradeoff": 8.5,
+      "score": 87.0,
+      "recommendation": "核心SQL故事，保留50失败",
+      "label": "INFER",
+      "rank": 4
+    },
+    {
+      "name": "性能定位与等价实验",
+      "principle": 8.5,
+      "business": 9,
+      "completeness": 8.5,
+      "evidence": 8.5,
+      "tradeoff": 9,
+      "score": 86.75,
+      "recommendation": "核心方法，负向样本不可删",
+      "label": "INFER",
+      "rank": 5
+    },
+    {
+      "name": "ES当前授权/版本/分页",
+      "principle": 8,
+      "business": 9,
+      "completeness": 8,
+      "evidence": 9,
+      "tradeoff": 9,
+      "score": 85.5,
+      "recommendation": "核心/备用，低密度分页限制",
+      "label": "INFER",
+      "rank": 6
+    },
+    {
+      "name": "Binlog CDC与Checkpoint",
+      "principle": 9,
+      "business": 8,
+      "completeness": 8,
+      "evidence": 9,
+      "tradeoff": 8.5,
+      "score": 85.25,
+      "recommendation": "核心适配层，非自研协议",
+      "label": "INFER",
+      "rank": 7
+    },
+    {
+      "name": "Snapshot+Tail与Watermark",
+      "principle": 9,
+      "business": 7.5,
+      "completeness": 8,
+      "evidence": 9,
+      "tradeoff": 8.5,
+      "score": 84.25,
+      "recommendation": "备用恢复故事，有写放大",
+      "label": "INFER",
+      "rank": 8
+    },
+    {
+      "name": "Kafka确认/消费/背压",
+      "principle": 8.5,
+      "business": 8,
+      "completeness": 8.5,
+      "evidence": 8.5,
+      "tradeoff": 8.5,
+      "score": 84.0,
+      "recommendation": "核心链路的一部分，默认RF1",
+      "label": "INFER",
+      "rank": 9
+    },
+    {
+      "name": "Redis双维度加权Lua/GCRA",
+      "principle": 8.5,
+      "business": 7.5,
+      "completeness": 8,
+      "evidence": 8,
+      "tradeoff": 8.5,
+      "score": 81.0,
+      "recommendation": "备用，HTTP保护收益未知",
+      "label": "INFER",
+      "rank": 10
+    },
+    {
+      "name": "Go并发与工程实践",
+      "principle": 7.5,
+      "business": 8,
+      "completeness": 8,
+      "evidence": 7.5,
+      "tradeoff": 8,
+      "score": 77.75,
+      "recommendation": "底座，勿单讲术语",
+      "label": "INFER",
+      "rank": 11
+    },
+    {
+      "name": "A/B受控读切换恢复",
+      "principle": 9,
+      "business": 5,
+      "completeness": 6.5,
+      "evidence": 8,
+      "tradeoff": 6,
+      "score": 70.5,
+      "recommendation": "备用高风险，同机非热切换",
+      "label": "INFER",
+      "rank": 12
+    },
+    {
+      "name": "部署/诊断/恢复工程",
+      "principle": 7,
+      "business": 7.5,
+      "completeness": 6,
+      "evidence": 7.5,
+      "tradeoff": 6.5,
+      "score": 69.25,
+      "recommendation": "证据底座，平台能力有限",
+      "label": "INFER",
+      "rank": 13
+    }
+  ]
+}

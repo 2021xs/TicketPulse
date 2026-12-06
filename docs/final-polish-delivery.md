@@ -1,5 +1,7 @@
 # TicketPulse Final Polish：最终缺陷修复与封存交付
 
+> 本文保留2026-12-06验收结束时的历史记录。其后完整382项实现已封存于 `v1.0.0-final`；本次只公开脱敏报告与截图。公开阅读版及真实图库见[Final Polish](reviews/final-polish/Final-Polish-Delivery.md)，原日志和运行数据[本地保留](evidence/index.md#final-polish)。
+
 最终状态：**FEATURE_COMPLETE — FINAL_POLISH_VERIFIED**。
 
 2026-12-06，依据Final Review和用户明确授权完成有限体验修复及CDC源身份防护。分支仍为feat/m6-final-automation，HEAD仍为b881aaf04b5d3964a6054ed6dac2e00055718e60；没有提交、推送或创建新架构方向。改动前373项最终源码与产品冻结清单全部匹配，原未提交实现和实验资产保留。
@@ -34,7 +36,7 @@ CODE是源码事实；RUNTIME是真实组件/Chrome观察；INFER是有边界的
 
 没有新增MySQL表或索引、Kafka任务Topic、Redis业务幂等、复杂看板、统计口径、GTID/主从切换或新组件。评论、转派循环、单Action、当前权限、expected_version、完整规则冻结、原子回执、2000候选预算和历史DEFER均保留。
 
-本轮增量Diff以[原始工作区快照](../artifacts/final-polish-20261206/baseline/source.tar.gz)为基准，不以HEAD计算本轮变更。[polish.diff](../artifacts/final-polish-20261206/polish.diff)和[文件变更清单](../artifacts/final-polish-20261206/changes.json)包含未跟踪的M6文件增量，HEAD至全部工作区Diff另存用于最终完整提交准备。
+本轮增量Diff以[原始工作区快照](evidence/index.md#final-polish)为基准，不以HEAD计算本轮变更。[polish.diff](evidence/index.md#final-polish)和[文件变更清单](evidence/index.md#final-polish)包含未跟踪的M6文件增量，HEAD至全部工作区Diff另存用于最终完整提交准备。
 
 ## 3. 三角色真实Chrome验收
 
@@ -54,16 +56,16 @@ CODE是源码事实；RUNTIME是真实组件/Chrome观察；INFER是有边界的
 
 受控网络只用于在途UI验收，已恢复；它不是性能实验。过期草稿案例实际由会话检查主动发现到期，未宣称复现所有在途401组合。纯源码还按会话/路由/原form实例保护异步失败；独立评审复核通过。
 
-前后截图、对应DOM及逐步骤时间在[screenshots](../artifacts/final-polish-20261206/screenshots/)与[runtime/ui-steps.json](../artifacts/final-polish-20261206/runtime/ui-steps.json)。控制跨度包含工具与DOM采集，不是API延迟；没有把语义点击计为物理鼠标次数。部分初轮截图在首个polish构建采集，受影响编辑器、统计、记录与故障路径在最终构建重新核验。
+前后截图、对应DOM及逐步骤时间在[screenshots](reviews/final-polish/screenshots.md)与[runtime/ui-steps.json](evidence/index.md#final-polish)。控制跨度包含工具与DOM采集，不是API延迟；没有把语义点击计为物理鼠标次数。部分初轮截图在首个polish构建采集，受影响编辑器、统计、记录与故障路径在最终构建重新核验。
 
 ## 4. 后端门禁与原始证据
 
 | 范围 | 最终结果 | 原始入口 |
 | --- | --- | --- |
-| 默认/受管/重启/Bootstrap/迁移源 | 5顶层PASS，含真实A/B与CLI子案例，无FAIL | [cdc.json](../artifacts/final-polish-20261206/checks/cdc.json) |
-| 受影响后端回归 | 23顶层PASS，无FAIL；版本/权限/原子通知/冻结/回执/因果/Kafka接续/重放/Gold兼容 | [regression.json](../artifacts/final-polish-20261206/checks/regression.json) |
-| 当前产品包race | PASS，实际产品包范围，未误扫历史Go快照 | [final-race.log](../artifacts/final-polish-20261206/checks/final-race.log) |
-| vet / module | PASS，全部产品包vet/公开依赖验证 | [final-vet.log](../artifacts/final-polish-20261206/checks/final-vet.log)、[module-verify.log](../artifacts/final-polish-20261206/checks/module-verify.log) |
+| 默认/受管/重启/Bootstrap/迁移源 | 5顶层PASS，含真实A/B与CLI子案例，无FAIL | [cdc.json](evidence/index.md#final-polish) |
+| 受影响后端回归 | 23顶层PASS，无FAIL；版本/权限/原子通知/冻结/回执/因果/Kafka接续/重放/Gold兼容 | [regression.json](evidence/index.md#final-polish) |
+| 当前产品包race | PASS，实际产品包范围，未误扫历史Go快照 | [final-race.log](evidence/index.md#final-polish) |
+| vet / module | PASS，全部产品包vet/公开依赖验证 | [final-vet.log](evidence/index.md#final-polish)、[module-verify.log](evidence/index.md#final-polish) |
 | 前端纯语义 | 3 PASS：合法/损坏内部返回、字面模板、样本超限不改合同；JS语法通过 | experience.test.js；最终静态摘要 |
 | 独立复核 | code/security/typescript/performance复核及修复后报告保留；无未解决HIGH/CRITICAL | checks/*review-final.md；综合CR见本包 |
 
@@ -82,7 +84,7 @@ CODE是源码事实；RUNTIME是真实组件/Chrome观察；INFER是有边界的
 
 ## 6. 源码、冻结与本地版本方案
 
-[CODE/RUNTIME] 更新后的[source-manifest.json](../artifacts/final-polish-20261206/source-manifest.json)与[final-source.tar.gz](../artifacts/final-polish-20261206/final-source.tar.gz)封存完整公开工作区，包含原未提交M6实现。旧373项基线、历史实验和原报告不覆盖；[完整性记录](../artifacts/final-polish-20261206/final-integrity.json)记录非本轮文件哈希、资产stat、DDL数量、分支/HEAD和运行收尾。
+[CODE/RUNTIME] 更新后的[source-manifest.json](evidence/source-manifest-v1.0.0-final.json)与[final-source.tar.gz](evidence/index.md#final-polish)封存完整公开工作区，包含原未提交M6实现。旧373项基线、历史实验和原报告不覆盖；[完整性记录](evidence/index.md#final-polish)记录非本轮文件哈希、资产stat、DDL数量、分支/HEAD和运行收尾。
 
 建议由用户最终执行：先按最终manifest检查暂存范围，不包含artifacts/.local/bin/node_modules/凭据；把全部未提交M6及本轮修复作为一次完整本地提交，消息可用“feat: freeze TicketPulse M1–M6 with verified final polish”，再创建带说明的本地v1.0.0-final标签。不得只git commit -am遗漏未跟踪M6，也不得只归档HEAD。完整可审查命令方案在本包commit-plan.md，**本轮没有执行提交或标签**。
 

@@ -25,11 +25,11 @@
 
 ## A. 当前代码与版本证据
 
-[CODE] 分支为 `feat/m1-01-ticket-loop`，`git rev-parse --verify HEAD` 失败，没有有效 HEAD；`git ls-files` 为空，项目文件均未跟踪。没有用 git diff 为空判断改动。按 M4-03B 的最终源码清单逐文件检查：调查开始时的 262 个源码、配置与文档文件全部匹配，没有新增、删除或内容变化。比对基线是 [final-source-manifest.json](../artifacts/m4-03b/final-source-manifest.json)，记录时间为 2026-11-14T10:49:44.796516Z。本轮新增报告后为263个文件，业务源码仍为同一基线。
+[CODE] 分支为 `feat/m1-01-ticket-loop`，`git rev-parse --verify HEAD` 失败，没有有效 HEAD；`git ls-files` 为空，项目文件均未跟踪。没有用 git diff 为空判断改动。按 M4-03B 的最终源码清单逐文件检查：调查开始时的 262 个源码、配置与文档文件全部匹配，没有新增、删除或内容变化。比对基线是 [final-source-manifest.json](evidence/index.md#m4-03b)，记录时间为 2026-11-14T10:49:44.796516Z。本轮新增报告后为263个文件，业务源码仍为同一基线。
 
-[RUNTIME] 重新读取 B 的原始日志确认21项交接专项 PASS、7项基础专项 PASS、MySQL78项与 syncpipe11项相关回归 PASS；子进程专用辅助测试只在父运行中 SKIP。四类运行的175个可执行源码文件都与 B 最终快照匹配。核对 [test-summary.json](../artifacts/m4-03b/test-summary.json)、[closeout.json](../artifacts/m4-03b/closeout.json)、[专项日志](../artifacts/m4-03b/runs/20261114T104130.415828Z-focused/integration.log) 及对应基础／回归日志；没有重新运行这些实验。B 的951个已登记证据文件也逐一复核哈希，零变更。
+[RUNTIME] 重新读取 B 的原始日志确认21项交接专项 PASS、7项基础专项 PASS、MySQL78项与 syncpipe11项相关回归 PASS；子进程专用辅助测试只在父运行中 SKIP。四类运行的175个可执行源码文件都与 B 最终快照匹配。核对 [test-summary.json](evidence/index.md#m4-03b)、[closeout.json](evidence/index.md#m4-03b)、[专项日志](evidence/index.md#m4-03b) 及对应基础／回归日志；没有重新运行这些实验。B 的951个已登记证据文件也逐一复核哈希，零变更。
 
-[CODE] 本轮收尾还按 [previous-evidence-manifest.json](../artifacts/m4-03b/previous-evidence-manifest.json) 重新核验5,499个更早历史资产的大小与SHA-256，全部一致；这只是本地文件完整性核验，不是新的业务或服务运行验收。
+[CODE] 本轮收尾还按 [previous-evidence-manifest.json](evidence/index.md#m4-03b) 重新核验5,499个更早历史资产的大小与SHA-256，全部一致；这只是本地文件完整性核验，不是新的业务或服务运行验收。
 
 已安装迁移必须区分实例与时间，源码文件存在不能证明某个数据库已安装：
 
@@ -37,8 +37,8 @@
 | --- | --- | --- |
 | [CODE] [db/embed.go](../db/embed.go#L35)、[EnsureHandoffSchema](../internal/projection/handoff.go#L145) | 011/012 可显式安装；012先执行011，再建七张交接／候选状态表 | API普通启动不自动迁移；本轮未执行该函数 |
 | [RUNTIME] B夹具源码 [m403bNew](../internal/mysqlstore/m403b_handoff_integration_test.go#L91)、专项日志 | 在当次新建的随机库安装011/012后运行交接，实际成功 | 夹具结束清理各自随机库；不表示当前还有同名测试库 |
-| [RUNTIME] [演示保留证据](../artifacts/m4-03b/preservation/1794653375905073000/demo.json) | 2026-11-14T10:49:35Z，演示库011四张表、012七张表均为0 | 这是历史元数据观察；本轮未连接原演示库，不声称今天的安装状态 |
-| [RUNTIME] [B私有服务收尾](../artifacts/m4-03b/environment-closeout/20261114T104927.473458Z/stop.json) | B私有服务已经停止，数据目录保留 | 未为核对DDL而启动这些服务 |
+| [RUNTIME] [演示保留证据](evidence/index.md#m4-03b) | 2026-11-14T10:49:35Z，演示库011四张表、012七张表均为0 | 这是历史元数据观察；本轮未连接原演示库，不声称今天的安装状态 |
+| [RUNTIME] [B私有服务收尾](evidence/index.md#m4-03b) | B私有服务已经停止，数据目录保留 | 未为核对DDL而启动这些服务 |
 | [UNKNOWN] 下一轮实际推广实例 | 仍需核对源UUID、schema、实际DDL、版本／交接行、进程及端点 | 只能在用户指定的独立实例执行身份核验 |
 
 当前没有通用 migration-version 账本。012 在011的控制日志留下安装记录，缺表时由 [HandoffInstalled](../internal/projection/handoff.go#L168) 检查该记录和现存控制表，防止误退回 legacy。这可复用于新读控制元数据的保守拒绝，但不能替代实际DDL核验。
@@ -243,7 +243,7 @@ API_READY→RESUMED必须把闸门开启、操作完成、恢复日志放在一�
 
 ## F. 旧目标继续追平与回滚条件
 
-[RUNTIME] B主链保留原ACTIVE和候选同时消费，显式Resume后真实HTTP评论使两套ES／CK都到工单v11，候选全量10工单／47历史仍consistent；原版本保留断言见 [m403b测试:316](../internal/mysqlstore/m403b_handoff_integration_test.go#L316)，HTTP写入及双目标v11断言见 [335](../internal/mysqlstore/m403b_handoff_integration_test.go#L335)、[345](../internal/mysqlstore/m403b_handoff_integration_test.go#L345)，结果见 [after-resume.json](../artifacts/m4-03b/runs/20261114T104130.415828Z-focused/verification/TestM403BOfflineNewGroupsExactPositionsAndGold/after-resume.json)。这证明“两套不同目标可以并行追平”的一次隔离场景，未证明真实推广后的旧组生命周期。
+[RUNTIME] B主链保留原ACTIVE和候选同时消费，显式Resume后真实HTTP评论使两套ES／CK都到工单v11，候选全量10工单／47历史仍consistent；原版本保留断言见 [m403b测试:316](../internal/mysqlstore/m403b_handoff_integration_test.go#L316)，HTTP写入及双目标v11断言见 [335](../internal/mysqlstore/m403b_handoff_integration_test.go#L335)、[345](../internal/mysqlstore/m403b_handoff_integration_test.go#L345)，结果见 [after-resume.json](evidence/index.md#m4-03b)。这证明“两套不同目标可以并行追平”的一次隔离场景，未证明真实推广后的旧组生命周期。
 
 [CODE] 两组在不同索引／CK空间写入；候选lease以component+endpoint+namespace计算物理key（[writer.go:22](../internal/projection/writer.go#L22)）。候选组从Handoff固定，legacy组为topic.es.v1/ck.v1（[queue.go:296](../internal/syncpipe/queue.go#L296)）。状态以VersionID分流，省略handoff写同一候选会被拒绝（[rejectUnmanagedCandidate:130](../internal/syncpipe/target_consumer.go#L130)）。API读选择本身不需要改变这些写入归属。
 

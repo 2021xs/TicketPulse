@@ -1,5 +1,7 @@
 # CDC实际源身份校验：RCA、最小修复与双实例证据
 
+> 本文保留2026-12-06验收结束时的历史记录。其后完整382项实现已封存于 `v1.0.0-final`；本次只公开脱敏报告与截图。公开阅读版及真实图库见[Final Polish](reviews/final-polish/Final-Polish-Delivery.md)，原日志和运行数据[本地保留](evidence/index.md#final-polish)。
+
 最终结论：[CODE/RUNTIME] 默认捕获、受管捕获与Kafka迁移的实际TCP源UUID预检已与可选投影Check解耦，并在Bootstrap、Checkpoint持久化及快照发布之前完成。真实双实例异源请求被拒绝，原Checkpoint/旧迁移边界及Kafka末端不变。没有复现或声称发生过异源数据污染。
 
 ## 1. 原始事实与风险
@@ -53,7 +55,7 @@ managed.Check → 原完成Checkpoint → 共用VerifySource
 
 ## 4. 真实双实例验证
 
-[RUNTIME] A为本项目已核验MySQL33318，UUID796b8e2e-ef03-11f1-885a-acbba3001569；B为本轮单独初始化的MySQL33319，UUID3c7db112-f0da-11f1-a7d6-bd03d72d5a3e。B有独立datadir、socket、marker及PID，固定回环地址；没有复制业务库或把错误事件注入旧演示。归属见[原始身份](../artifacts/final-polish-20261206/runtime/source-ownership.json)。
+[RUNTIME] A为本项目已核验MySQL33318，UUID[源UUID-A已脱敏]；B为本轮单独初始化的MySQL33319，UUID[源UUID-B已脱敏]。B有独立datadir、socket、marker及PID，固定回环地址；没有复制业务库或把错误事件注入旧演示。归属见[原始身份](evidence/index.md#final-polish)。
 
 | 场景 | 实际结果 | 证据入口 |
 | --- | --- | --- |
@@ -71,7 +73,7 @@ managed.Check → 原完成Checkpoint → 共用VerifySource
 
 上述不是Mock UUID比较。默认/受管/CLI均连接真实B查询实际UUID；受管案例通过真实登记的managed.Check，未用一个空回调代替完整投影控制。正常消息、末端与CP使用真实MySQL/Kafka。最终CDC顶层5项通过（其中包含各阶段子案例），后端定向回归23项通过；不能把子案例与顶层计数重复相加。
 
-最终命令、日志、每个随机schema和结构化CP/Offset在[CDC检查摘要](../artifacts/final-polish-20261206/checks/cdc.json)及[回归摘要](../artifacts/final-polish-20261206/checks/regression.json)，摘要指向各自时间戳目录。原始第一轮和失败日志保留。
+最终命令、日志、每个随机schema和结构化CP/Offset在[CDC检查摘要](evidence/index.md#final-polish)及[回归摘要](evidence/index.md#final-polish)，摘要指向各自时间戳目录。原始第一轮和失败日志保留。
 
 ## 5. 直接回归及修复过程
 

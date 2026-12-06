@@ -2,7 +2,7 @@
 
 DEMO-02：**PASS**。三处前端问题已修复，独立真实服务上的 Chrome 定向验证最终 13 项通过。维护响应和断网由浏览器夹具注入，单独标注；本轮没有重新执行 A→B→A，也没有向保留服务发布改动。
 
-源码基线为 `feat/m1-01-ticket-loop`，没有有效 HEAD，文件未跟踪。实施前记录的 200 个源码文件中，只有 `web/app.js` 内容变化（增加 20 行、删除 7 行）；新增三个定向测试文件及本报告。内容清单、原文件和可重建差异见本轮[证据索引](../artifacts/demo-02/20261116T131513.965539Z/evidence-index.json)。
+源码基线为 `feat/m1-01-ticket-loop`，没有有效 HEAD，文件未跟踪。实施前记录的 200 个源码文件中，只有 `web/app.js` 内容变化（增加 20 行、删除 7 行）；新增三个定向测试文件及本报告。内容清单、原文件和可重建差异见本轮[证据索引](evidence/index.md#demo-02)。
 
 ## 三处根因与修改
 
@@ -24,7 +24,7 @@ DEMO-02：**PASS**。三处前端问题已修复，独立真实服务上的 Chro
 npx playwright test -c tests/browser/demo02.config.js
 ```
 
-API 使用私有 `127.0.0.1:18102`；MySQL 33317、Kafka 19112（控制端口 19113）、ES 19211、CK 18134。随机数据空间为 `ticketpulse_test_demo02_5312ed734f7bbbdc`，Topic、索引和 CK 空间均由该私有源派生。源和进程身份见 [environment.json](../artifacts/demo-02/20261116T131513.965539Z/environment.json)。只安装新库基线与 006/007/008，没有安装或调用 M4 读切换控制。
+API 使用私有 `127.0.0.1:18102`；MySQL 33317、Kafka 19112（控制端口 19113）、ES 19211、CK 18134。随机数据空间为 `ticketpulse_test_demo02_ISOLATED`，Topic、索引和 CK 空间均由该私有源派生。源和进程身份见 [environment.json](evidence/index.md#demo-02)。只安装新库基线与 006/007/008，没有安装或调用 M4 读切换控制。
 
 | 验证 | 结果与证据类型 |
 |---|---|
@@ -39,13 +39,13 @@ API 使用私有 `127.0.0.1:18102`；MySQL 33317、Kafka 19112（控制端口 19
 | 登录与会话 | PASS；页面无静态密码，真实错误凭据 401、正确凭据 200；Cookie 为 HttpOnly、SameSite=Strict、Path=/，刷新不改变 Cookie/会话到期时间，退出后查询身份为 401。 |
 | 写请求回归 | PASS；模拟 POST 断网仍保留结果未知提示；随后真实创建、评论、认领、处理、解决、关闭成功，工单 124 为 v6，6 条历史和 1 条评论。 |
 
-原始 [浏览器报告](../artifacts/demo-02/20261116T131513.965539Z/browser/2026-11-16T13-31-18-506Z/report.json) 与 [执行日志](../artifacts/demo-02/20261116T131513.965539Z/browser-final-133117.log) 可核对每项结果。请求 JSON 和截图位于 [最终 results 目录](../artifacts/demo-02/20261116T131513.965539Z/browser/2026-11-16T13-31-19-340Z/results/)；配置被 Playwright 重载后，报告和实际截图目录时间戳不同，索引记录了真实路径。
+原始 [浏览器报告](evidence/index.md#demo-02) 与 [执行日志](evidence/index.md#demo-02) 可核对每项结果。请求 JSON 和截图位于 [最终 results 目录](evidence/index.md#demo-02)；配置被 Playwright 重载后，报告和实际截图目录时间戳不同，索引记录了真实路径。
 
 已检查的用户可见截图：
 
-- [旧游标 409](../artifacts/demo-02/20261116T131513.965539Z/browser/2026-11-16T13-31-19-340Z/results/demo02-Search-normal-pages-cd243-in-every-filter-and-sorting/real-409.png) 与 [重新搜索的第一页](../artifacts/demo-02/20261116T131513.965539Z/browser/2026-11-16T13-31-19-340Z/results/demo02-Search-normal-pages-cd243-in-every-filter-and-sorting/fresh-first-page.png)。
-- [模拟维护提示](../artifacts/demo-02/20261116T131513.965539Z/browser/2026-11-16T13-31-19-340Z/results/demo02-Analytics-explicit--9dff5-te-copy-simulated-response-/simulated-maintenance.png) 与 [浏览器离线提示](../artifacts/demo-02/20261116T131513.965539Z/browser/2026-11-16T13-31-19-340Z/results/demo02-Analytics-browser-n-3b464-tral-copy-and-real-recovery/browser-offline.png)。
-- [无密码提示的登录页](../artifacts/demo-02/20261116T131513.965539Z/browser/2026-11-16T13-31-19-340Z/results/demo02-Login-no-static-pas-96696-ixed-session-remain-correct/login-no-password.png)。密码输入区域已遮盖；请求证据不保存登录体、Cookie、CSRF 或游标密钥。
+- [旧游标 409](evidence/index.md#demo-02) 与 [重新搜索的第一页](evidence/index.md#demo-02)。
+- [模拟维护提示](evidence/index.md#demo-02) 与 [浏览器离线提示](evidence/index.md#demo-02)。
+- [无密码提示的登录页](evidence/index.md#demo-02)。密码输入区域已遮盖；请求证据不保存登录体、Cookie、CSRF 或游标密钥。
 
 ## 定向回归与失败记录
 
@@ -56,14 +56,14 @@ API 使用私有 `127.0.0.1:18102`；MySQL 33317、Kafka 19112（控制端口 19
 | `go test ./internal/analytics ./internal/httpapi -count=1` | PASS，两个包的单元回归；不冒充数据库集成测试。 |
 | Python 夹具 `ast.parse` | PASS。 |
 
-[RUNTIME] 真实生命周期完成后，额外只读检查私有源：35 张工单、81 条历史、2 条评论。35 张工单的 ID/版本/状态在 MySQL、ES、CK 一致，ES 外部版本相同，CK 规范历史键数为 81；投递状态只有成功或旧版本跳过，三个同步 worker 均运行。详见 [源数据检查](../artifacts/demo-02/20261116T131513.965539Z/final-private-source.json) 和 [传播复核](../artifacts/demo-02/20261116T131513.965539Z/final-private-propagation.json)。这是字段及数量复核，未宣称完整内容 Reconcile。未重跑 M4 全套故障和十万工单实验。
+[RUNTIME] 真实生命周期完成后，额外只读检查私有源：35 张工单、81 条历史、2 条评论。35 张工单的 ID/版本/状态在 MySQL、ES、CK 一致，ES 外部版本相同，CK 规范历史键数为 81；投递状态只有成功或旧版本跳过，三个同步 worker 均运行。详见 [源数据检查](evidence/index.md#demo-02) 和 [传播复核](evidence/index.md#demo-02)。这是字段及数量复核，未宣称完整内容 Reconcile。未重跑 M4 全套故障和十万工单实验。
 
-前两次失败尝试全部保留：第一次 11 项通过，暂停 Playwright 路由的超时注入被浏览器识别为网络错误，超时断言失败；第二次定向重跑重复创建搜索样本，数量断言失败。夹具改为真实延迟 HTTP 响应、持久复用样本，先定向 2 项通过，再完整 13 项通过。早先样本仍在私有库，没有清理。最终 35 张包含 Gold 10 张、两批搜索样本各 12 张及最后的生命周期工单。全部报告与读检查中的两次查询修正记录见 [failure-index.json](../artifacts/demo-02/20261116T131513.965539Z/failure-index.json)。
+前两次失败尝试全部保留：第一次 11 项通过，暂停 Playwright 路由的超时注入被浏览器识别为网络错误，超时断言失败；第二次定向重跑重复创建搜索样本，数量断言失败。夹具改为真实延迟 HTTP 响应、持久复用样本，先定向 2 项通过，再完整 13 项通过。早先样本仍在私有库，没有清理。最终 35 张包含 Gold 10 张、两批搜索样本各 12 张及最后的生命周期工单。全部报告与读检查中的两次查询修正记录见 [failure-index.json](evidence/index.md#demo-02)。
 
 ## 环境保留与结论边界
 
-[RUNTIME] 私有 API、三个同步进程、MySQL/Kafka/ES/CK 均核验身份后定向 SIGTERM，实际退出已观察，8 个私有端口关闭；数据目录和所有日志保留，见 [停止记录](../artifacts/demo-02/20261116T131513.965539Z/stopped.json) 与 [收尾观察](../artifacts/demo-02/20261116T131513.965539Z/protection-closeout.json)。
+[RUNTIME] 私有 API、三个同步进程、MySQL/Kafka/ES/CK 均核验身份后定向 SIGTERM，实际退出已观察，8 个私有端口关闭；数据目录和所有日志保留，见 [停止记录](evidence/index.md#demo-02) 与 [收尾观察](evidence/index.md#demo-02)。
 
-保留服务 18080 在实施前后均返回 200；60555、18101 在实施前即无法连接，收尾结果相同。本轮未重启或修复它们。基线 30 个历史进程中，收尾 29 个身份相同，候选消费者 PID 19476 已退出；[UNKNOWN] 退出原因未核实，本轮没有向该进程发送信号，不能宣称全部历史进程始终存活。没有连接保留业务数据源执行迁移、写入、Offset 调整或 M4 控制操作。
+保留服务 18080 在实施前后均返回 200；60555、18101 在实施前即无法连接，收尾结果相同。本轮未重启或修复它们。基线 30 个历史进程中，收尾 29 个身份相同，候选消费者 PID[已脱敏] 已退出；[UNKNOWN] 退出原因未核实，本轮没有向该进程发送信号，不能宣称全部历史进程始终存活。没有连接保留业务数据源执行迁移、写入、Offset 调整或 M4 控制操作。
 
 三项修复没有新的任务阻塞。普通搜索、分页、权限、Gold 和登录会话有本轮定向证据，后端及控制协议内容哈希未变。[INFER] 这些证据支持演示体验修复完成；原有 M4 能力的完整验收仍引用 DEMO-01/M4 历史材料。改动仅在工作区和新私有测试二进制验证，未部署到保留服务，未暂存、提交或推送。

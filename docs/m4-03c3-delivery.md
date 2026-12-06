@@ -2,7 +2,7 @@
 
 本报告回答：已经推广到候选 B 后，能否重新证明旧投影 A 完整、可靠停止 B API，并在可恢复的持久协议下切回 A。验收范围是 macOS 同机、操作者独占的进程清单和私有 MySQL/Kafka/ES/CK 实例。
 
-[RUNTIME] 最终状态为 M4-03C3_PASS。真实结果为 C3 10项、C2 14项、C1 12项、M4-03A/B 7/21项、M1–M5 89项通过；Go race、go vet与3项Python unittest通过。最终保留环境真实完成 A1→B2→A3，A3 API及两套消费者持续运行。完整Diff逐字节恢复、9,334个历史文件哈希和原演示保留核验全部通过；见 [test-summary.json](../artifacts/m4-03c3/test-summary.json) 和 [closeout.json](../artifacts/m4-03c3/closeout.json)。
+[RUNTIME] 最终状态为 M4-03C3_PASS。真实结果为 C3 10项、C2 14项、C1 12项、M4-03A/B 7/21项、M1–M5 89项通过；Go race、go vet与3项Python unittest通过。最终保留环境真实完成 A1→B2→A3，A3 API及两套消费者持续运行。完整Diff逐字节恢复、9,334个历史文件哈希和原演示保留核验全部通过；见 [test-summary.json](evidence/index.md#m4-03c3) 和 [closeout.json](evidence/index.md#m4-03c3)。
 
 证据标记：[CODE] 当前源码；[RUNTIME] 已真实执行；[INFER] 设计取舍与边界；[UNKNOWN] 尚未验证。源码以本轮基线和最终内容哈希为准，历史报告只用于定位。
 
@@ -16,7 +16,7 @@
 
 ## 1. 基线、改动范围与兼容
 
-[CODE] 分支为 `feat/m1-01-ticket-loop`，没有有效 HEAD，index 为空。本轮基线包含 288 个文件，与 M4-03C2 最终源码逐字节一致。实施前源码清单、归档和核对分别在 [baseline-source-manifest.json](../artifacts/m4-03c3/baseline-source-manifest.json)、[baseline-source.tar.gz](../artifacts/m4-03c3/baseline-source.tar.gz)、[preflight-source.json](../artifacts/m4-03c3/preflight-source.json)。既存文件全未跟踪，没有用空 Git Diff 判断改动。
+[CODE] 分支为 `feat/m1-01-ticket-loop`，没有有效 HEAD，index 为空。本轮基线包含 288 个文件，与 M4-03C2 最终源码逐字节一致。实施前源码清单、归档和核对分别在 [baseline-source-manifest.json](evidence/index.md#m4-03c3)、[baseline-source.tar.gz](evidence/index.md#m4-03c3)、[preflight-source.json](evidence/index.md#m4-03c3)。既存文件全未跟踪，没有用空 Git Diff 判断改动。
 
 最终源码300个文件，本轮新增12个、修改22个、删除0个，共34处文件变更。测试驱动和交付文档计入源码清单；历史artifacts和私有运行目录单独保存，不混入源码归档。
 
@@ -36,7 +36,7 @@
 | 既有集成测试夹具 | C3 私有实例准入、可选资源保留、实际 worker 端点；原断言保留 |
 | [m403c3_environment.py](../scripts/m403c3_environment.py)、[suite.py](../scripts/m403c3_suite.py)、[live.py](../scripts/m403c3_live.py)、[preservation.py](../scripts/m403c3_preservation.py)、[package.py](../scripts/m403c3_package.py) | 私有实例与预算、测试互斥、保留环境、演示核验、完整源码交付 |
 
-[CODE] 011–014 原迁移、不可变 Contract、候选 Handoff、候选 writer 归属、CDC、M4 重建与 Reconcile、Search 业务过滤、MySQL 授权、M3 统计 SQL 保持基线字节。API 统一读选择和修订号游标接线沿用 C2，未改变工单详情的数据源。具体未变文件在 [frozen-contract-preservation.json](../artifacts/m4-03c3/frozen-contract-preservation.json)，全部改动及准确 symbol/行号在 [file-manifest.json](../artifacts/m4-03c3/file-manifest.json)、[final-source-facts.json](../artifacts/m4-03c3/final-source-facts.json)。
+[CODE] 011–014 原迁移、不可变 Contract、候选 Handoff、候选 writer 归属、CDC、M4 重建与 Reconcile、Search 业务过滤、MySQL 授权、M3 统计 SQL 保持基线字节。API 统一读选择和修订号游标接线沿用 C2，未改变工单详情的数据源。具体未变文件在 [frozen-contract-preservation.json](evidence/index.md#m4-03c3)，全部改动及准确 symbol/行号在 [file-manifest.json](evidence/index.md#m4-03c3)、[final-source-facts.json](evidence/index.md#m4-03c3)。
 
 015 只增加两个可空反向关联字段和一张旧消费者观察表，没有更改业务表或源检查点。安装要求 014 已显式完成；原未安装环境继续走兼容路径。安装来源丢失、字段只存在一半、表缺失都会拒绝读控制和恢复。字段完整的未知安装结果可显式重试，字段不完整则要求明确修复，不会悄悄退回旧行为。
 
@@ -57,14 +57,14 @@
 
 [RUNTIME] 故障路径完成 A1→B2→A3；A3 启动失败后显式恢复 B4，两个目标仍一致。也验证了取消这一显式恢复后普通 Resume 被拒绝。证据见故障矩阵中“已提交失败的显式恢复”，没有手工覆盖读选择或阶段字段。
 
-[RUNTIME] 最终保留环境的两次实际提交和就绪恢复轨迹如下，时间均为UTC。原操作、执行证明、API boot、观察心跳及22条读控制审计的原始读回在 [live-operation-timeline.json](../artifacts/m4-03c3/live-operation-timeline.json)。
+[RUNTIME] 最终保留环境的两次实际提交和就绪恢复轨迹如下，时间均为UTC。原操作、执行证明、API boot、观察心跳及22条读控制审计的原始读回在 [live-operation-timeline.json](evidence/index.md#m4-03c3)。
 
 | 操作 | 实际选择提交 | 新API就绪观察 | 显式恢复业务 |
 | --- | --- | --- | --- |
 | forward，A1→B2 | 2026-11-15 17:04:53.936673 | 17:04:54.254593 | 17:04:56.341741 |
 | rollback，B2→A3 | 2026-11-15 17:05:00.304217 | 17:05:00.849564 | 17:05:03.648827 |
 
-A1 boot `62750111d6b2359b245d731ad168c93f` / PID19504、B2 boot `aed6f0dfde3bb5098959407c5aaad536` / PID19556均在下一次选择提交前实际退出；A3 boot `be64025a1e048a19183e8423f6b3099c` / PID19672存活。登记阶段仍为A ACTIVE、B PREPARED。
+A1 boot `[运行标识已脱敏]` / PID[已脱敏]、B2 boot `[运行标识已脱敏]` / PID[已脱敏]均在下一次选择提交前实际退出；A3 boot `[运行标识已脱敏]` / PID[已脱敏]存活。登记阶段仍为A ACTIVE、B PREPARED。
 
 ## 3. 旧 A 必须获得本次新鲜证明
 
@@ -76,7 +76,7 @@ A 解析原 legacy 两个 Group ID 与旧 delivery/watermark/heartbeat，B 解�
 
 [RUNTIME] 主回滚证明覆盖 11 工单、49 条规范历史，提交时源内容相同；业务恢复后两套投影覆盖 12 工单、51 条规范历史，完整 Reconcile difference_count=0、冲突=0。首次解决仍为 6、重开仍为 2。物理 CK 状态行数允许不同，验收使用规范事实、当前最大有效版本及独立 MySQL 指标，未以物理行数相等代替正确性。
 
-主流程本次 marker 为 `db5108592b72110f7d4e5ba2be401186`，冻结为 `dbc51e8c77736416fdb0497299043049` / revision 5，操作 `rollback`，from read revision 2。完整证明、原始位置和对账分别见 [fresh-rollback-proof.json](../artifacts/m4-03c3/fresh-rollback-proof.json)、[legacy-raw-fetch-offsets.json](../artifacts/m4-03c3/legacy-raw-fetch-offsets.json)、[full-reconcile.json](../artifacts/m4-03c3/full-reconcile.json)。
+主流程本次 marker 为 `db5108592b72110f7d4e5ba2be401186`，冻结为 `dbc51e8c77736416fdb0497299043049` / revision 5，操作 `rollback`，from read revision 2。完整证明、原始位置和对账分别见 [fresh-rollback-proof.json](evidence/index.md#m4-03c3)、[legacy-raw-fetch-offsets.json](evidence/index.md#m4-03c3)、[full-reconcile.json](evidence/index.md#m4-03c3)。
 
 | 分区 | 精确标记消息 Offset | A-ES committed | A-CK committed | 保留范围 |
 | --- | --- | --- | --- | --- |
@@ -84,7 +84,7 @@ A 解析原 legacy 两个 Group ID 与旧 delivery/watermark/heartbeat，B 解�
 | 1 | 34 | 36 | 36 | [0,36] |
 | 2 | 28 | 30 | 30 | [0,30] |
 
-原始 JSON 向量与摘要见 [proof-vector.json](../artifacts/m4-03c3/proof-vector.json)。提交重验的证明摘要为 `2226cacb484a2ba16dced512671c24e1fa8de20bb81ffd477afa431a5307840c`，完整报告摘要为 `8bcac362a134903d71a47db0f5bcd6330cd49cb16b1110aaed51348bf7c58152`。这些值来自最终专项真实输出。
+原始 JSON 向量与摘要见 [proof-vector.json](evidence/index.md#m4-03c3)。提交重验的证明摘要为 `2226cacb484a2ba16dced512671c24e1fa8de20bb81ffd477afa431a5307840c`，完整报告摘要为 `8bcac362a134903d71a47db0f5bcd6330cd49cb16b1110aaed51348bf7c58152`。这些值来自最终专项真实输出。
 
 ## 4. legacy 写入者观察的保证与限制
 
@@ -106,7 +106,7 @@ A 解析原 legacy 两个 Group ID 与旧 delivery/watermark/heartbeat，B 解�
 
 [RUNTIME] 真实 B 在途 Search 已通过准入并到达私有透明 ES 代理时，PLANNED 不将它误当排空；进程未退出时提交拒绝。真实 SIGKILL 后观察 PID 退出，才能提交 A。C2 双监听端口、新旧二进制、正常 Shutdown、超时强制关闭和真实重启入口专项重新运行。原不了解选择器的 API 必须被受控实际停止，不能靠新增表约束。
 
-就绪观察读取实际 `/readyz`、主管只读目标诊断、Search、Analytics 和当前普通用户授权探针。Search 首屏与独立 MySQL 授权页比较字段、版本、ID、排序和分页；Analytics 与独立 MySQL 指标和完整对账比较。历史 API_READY 不能代替当前存活，新 boot 要重新观察；Resume 再次验证当前进程和真实请求，OPEN 与 RESUMED 同事务提交。证据见 [api-drain.json](../artifacts/m4-03c3/api-drain.json)、[api-ready.json](../artifacts/m4-03c3/api-ready.json)、[api-resumed.json](../artifacts/m4-03c3/api-resumed.json)。
+就绪观察读取实际 `/readyz`、主管只读目标诊断、Search、Analytics 和当前普通用户授权探针。Search 首屏与独立 MySQL 授权页比较字段、版本、ID、排序和分页；Analytics 与独立 MySQL 指标和完整对账比较。历史 API_READY 不能代替当前存活，新 boot 要重新观察；Resume 再次验证当前进程和真实请求，OPEN 与 RESUMED 同事务提交。证据见 [api-drain.json](evidence/index.md#m4-03c3)、[api-ready.json](evidence/index.md#m4-03c3)、[api-resumed.json](evidence/index.md#m4-03c3)。
 
 ## 6. 权限、游标与真实业务
 
@@ -114,11 +114,11 @@ A 解析原 legacy 两个 Group ID 与旧 delivery/watermark/heartbeat，B 解�
 
 新旧游标使用同一个密钥、用户和查询。有效 A1 游标在 A3 返回409，B2 游标在 A3 返回409，新的 A3 游标可以继续分页；人为构造的真正过期游标仍返回400。原游标目标错误代码为 `SEARCH_CURSOR_TARGET_CHANGED`，日志保存了实际代码和请求关联 ID，没有记录游标密文或凭据。Contract 指纹没有改动。原排序、search_after、lookahead、page_size+1、2000 候选预算保留。
 
-[RUNTIME] 从真实 Kafka 历史读取同一工单4的首次与再次解决消息，将原字节各重发两次。四个消费组实际越过重放位置，两套完整规范事实、首次解决与 Gold 保持一致，回滚仍成功。见 [replay-idempotence.json](../artifacts/m4-03c3/replay-idempotence.json)。
+[RUNTIME] 从真实 Kafka 历史读取同一工单4的首次与再次解决消息，将原字节各重发两次。四个消费组实际越过重放位置，两套完整规范事实、首次解决与 Gold 保持一致，回滚仍成功。见 [replay-idempotence.json](evidence/index.md#m4-03c3)。
 
 ## 7. 失败矩阵、崩溃恢复与失败尝试
 
-故障仅注入 C3 新随机业务资源，不改演示或历史资源。[fault-matrix.json](../artifacts/m4-03c3/fault-matrix.json) 对应用户16项要求；[refusal-matrix.json](../artifacts/m4-03c3/refusal-matrix.json) 列出14项拒绝和原始错误；[sigkill-state-timeline.json](../artifacts/m4-03c3/sigkill-state-timeline.json) 保存实际被杀进程、冻结、选择和操作。
+故障仅注入 C3 新随机业务资源，不改演示或历史资源。[fault-matrix.json](evidence/index.md#m4-03c3) 对应用户16项要求；[refusal-matrix.json](evidence/index.md#m4-03c3) 列出14项拒绝和原始错误；[sigkill-state-timeline.json](evidence/index.md#m4-03c3) 保存实际被杀进程、冻结、选择和操作。
 
 | 故障组 | 真实观测与恢复 |
 | --- | --- |
@@ -132,11 +132,11 @@ A 解析原 legacy 两个 Group ID 与旧 delivery/watermark/heartbeat，B 解�
 | 已提交失败的显式逆向恢复 | 保留前操作与冻结，新验证和新提交B4；取消恢复的重试不打开前置操作 |
 | 并发推广/回滚、重复操作、破坏反向引用 | 一个合法意图成功；重复保持一次修订；损坏审计拒绝读回 |
 
-四次失败运行完整保留，见 [failed-attempt-index.json](../artifacts/m4-03c3/failed-attempt-index.json)。首次 Gold 断言未计新待处理积压，修正独立预期后恢复；并发夹具未重试非等待控制锁、透明代理端点配置与实际 writer 不一致，随后修正测试入口；CLI 两次意图用了相同证据文件名，改为按操作留存。没有因失败降低目标、权限、位置或排空要求。每次尝试均保留日志及当时源码清单。
+四次失败运行完整保留，见 [failed-attempt-index.json](evidence/index.md#m4-03c3)。首次 Gold 断言未计新待处理积压，修正独立预期后恢复；并发夹具未重试非等待控制锁、透明代理端点配置与实际 writer 不一致，随后修正测试入口；CLI 两次意图用了相同证据文件名，改为按操作留存。没有因失败降低目标、权限、位置或排空要求。每次尝试均保留日志及当时源码清单。
 
 ## 8. 环境、命令与回归
 
-[RUNTIME] 私有基础实例是 MySQL8.4.5:33315、Kafka4.4.0:19108（Controller19109）、ES8.17.5:19209、CK:18132（4GiB tracker）。MySQL UUID `1d137b7a-e10a-11f1-acf3-adab4f8ac84c`，Kafka cluster `3ZmDMgg1T_qwWGFTKvGnfA`。每次测试前核对这些实际进程/数据目录/端口和目标资源；测试资源为新随机 schema/Topic/index/CK，不复用演示或 B 旧轮随机资源。预算为本轮磁盘8GiB、owned RSS8GiB、最低空闲20GiB，到界立即停止。C3只用一 Broker，本轮不重复 M4-02 多副本故障专题。
+[RUNTIME] 私有基础实例是 MySQL8.4.5:33315、Kafka4.4.0:19108（Controller19109）、ES8.17.5:19209、CK:18132（4GiB tracker）。MySQL UUID `[UUID已脱敏]`，Kafka cluster `[集群标识已脱敏]`。每次测试前核对这些实际进程/数据目录/端口和目标资源；测试资源为新随机 schema/Topic/index/CK，不复用演示或 B 旧轮随机资源。预算为本轮磁盘8GiB、owned RSS8GiB、最低空闲20GiB，到界立即停止。C3只用一 Broker，本轮不重复 M4-02 多副本故障专题。
 
 以下命令只针对脚本严格识别的 C3 私有环境；不可替换为演示 DSN 或端口。每次运行的新目录保存环境身份、源码哈希、原始日志、退出码和资源采样。
 
@@ -163,7 +163,7 @@ python3 scripts/m403c3_package.py
 | M1–M5 | MySQL78项+syncpipe11项；PASS |
 | Go race / go vet / Python unittest | PASS / PASS / 3项PASS |
 
-测试最终路径、数量和资源上界在 [test-summary.json](../artifacts/m4-03c3/test-summary.json)，不把服务保留夹具的持续运行计为完成测试。所有真实专项使用 race 构建。333次预算采样最大owned RSS4,994,727,936字节、最大本轮磁盘7,515,995,773字节、最低空闲237,546,549,248字节，均在既定预算内。以前 M5 十万容量数据、M4-02 三Broker故障证据仅作历史复用，未声称本轮重新验证了性能或物理故障域。
+测试最终路径、数量和资源上界在 [test-summary.json](evidence/index.md#m4-03c3)，不把服务保留夹具的持续运行计为完成测试。所有真实专项使用 race 构建。333次预算采样最大owned RSS4,994,727,936字节、最大本轮磁盘7,515,995,773字节、最低空闲237,546,549,248字节，均在既定预算内。以前 M5 十万容量数据、M4-02 三Broker故障证据仅作历史复用，未声称本轮重新验证了性能或物理故障域。
 
 维护 CLI 示例使用明确操作 ID 和前置操作引用；凭据从现有控制环境读取，不打印：
 
@@ -186,17 +186,17 @@ ticketpulse-control -mode=read-switch-resume -operation=rollback -freeze-id=<exa
 
 ## 9. 保留环境、演示与历史资产
 
-本轮完成后保留 A/B 投影、四个消费组、全部历史和共享 CDC；不实现或执行退休。最终创建的独立往返环境使用专属不可变可执行目录及常驻受控 launcher，A3 API、共享CDC、A/B四个消费者和基础实例保持运行。独立观察另行读取进程、真实HTTP、组状态与两套完整对账，保留身份在 [retained-live-summary.json](../artifacts/m4-03c3/retained-live-summary.json)。这一常驻夹具没有自动重启或自动回滚；若未来进程停止，必须重新观察，旧快照不能永久证明活着。
+本轮完成后保留 A/B 投影、四个消费组、全部历史和共享 CDC；不实现或执行退休。最终创建的独立往返环境使用专属不可变可执行目录及常驻受控 launcher，A3 API、共享CDC、A/B四个消费者和基础实例保持运行。独立观察另行读取进程、真实HTTP、组状态与两套完整对账，保留身份在 [retained-live-summary.json](evidence/index.md#m4-03c3)。这一常驻夹具没有自动重启或自动回滚；若未来进程停止，必须重新观察，旧快照不能永久证明活着。
 
-[RUNTIME] 保留服务为 `http://127.0.0.1:60555`，新schema为 `ticketpulse_test_5bd83f5da483461f`，Topic UUID `kiQ1YU1OTCuKu4g9cLMiLg==`。A与B各自的实际索引、CK空间和UUID随保留身份保存。原A两组、B版本化两组均有3分区和Stable单成员；分组观察在不同时间执行，周期源标记会继续推进，不能把这些异时截图当同一个Kafka结束边界。独立两套Reconcile仍为12工单/51规范历史、差异0、冲突0，API统计窗口Gold保持，当前积压按两张新待处理工单变为7。原ES freshness的caught_up仍按旧合同为null，没有为回滚伪造true。
+[RUNTIME] 保留服务为 `http://127.0.0.1:60555`，新schema为 `ticketpulse_test_ISOLATED`，Topic UUID `[Topic标识已脱敏]`。A与B各自的实际索引、CK空间和UUID随保留身份保存。原A两组、B版本化两组均有3分区和Stable单成员；分组观察在不同时间执行，周期源标记会继续推进，不能把这些异时截图当同一个Kafka结束边界。独立两套Reconcile仍为12工单/51规范历史、差异0、冲突0，API统计窗口Gold保持，当前积压按两张新待处理工单变为7。原ES freshness的caught_up仍按旧合同为null，没有为回滚伪造true。
 
-保留API的真实就绪与恢复证明另存 [live-api-ready.json](../artifacts/m4-03c3/live-api-ready.json)、[live-api-resumed.json](../artifacts/m4-03c3/live-api-resumed.json)。可以重复只读运行 `python3 scripts/m403c3_live.py observe`；不要修改或重编保留可执行目录，不用历史就绪记录代替重新观察。
+保留API的真实就绪与恢复证明另存 [live-api-ready.json](evidence/index.md#m4-03c3)、[live-api-resumed.json](evidence/index.md#m4-03c3)。可以重复只读运行 `python3 scripts/m403c3_live.py observe`；不要修改或重编保留可执行目录，不用历史就绪记录代替重新观察。
 
-[RUNTIME] 演示数据按既有 M4 基线只读核对：MySQL逐字段、ES字段/外部版本/UUID、CK全部物理事实；011–015未安装，原端口可访问。原进程与C2记录身份一致，见 [demo-process-preservation.json](../artifacts/m4-03c3/demo-process-preservation.json)；源检查点和旧组可因周期标记自然前进，但无重置，见 [demo-progress-preservation.json](../artifacts/m4-03c3/demo-progress-preservation.json)。
+[RUNTIME] 演示数据按既有 M4 基线只读核对：MySQL逐字段、ES字段/外部版本/UUID、CK全部物理事实；011–015未安装，原端口可访问。原进程与C2记录身份一致，见 [demo-process-preservation.json](evidence/index.md#m4-03c3)；源检查点和旧组可因周期标记自然前进，但无重置，见 [demo-progress-preservation.json](evidence/index.md#m4-03c3)。
 
-9,334个历史证据文件、3,403,253,488字节按基线SHA-256逐文件重验。报告、所有旧脚本及资产也在完整源码基线中核对。历史文件未清理或改写，结果见 [previous-evidence-preservation.json](../artifacts/m4-03c3/previous-evidence-preservation.json)。测试资源与进程保留不等于生产部署。
+9,334个历史证据文件、3,403,253,488字节按基线SHA-256逐文件重验。报告、所有旧脚本及资产也在完整源码基线中核对。历史文件未清理或改写，结果见 [previous-evidence-preservation.json](evidence/index.md#m4-03c3)。测试资源与进程保留不等于生产部署。
 
-[CODE][RUNTIME] 完整 Diff 覆盖未跟踪仓库的实际前后字节，旧/新变更字节另存source/original及source/final。将基线展开到新临时目录，检查并应用Diff，逐文件与最终源码比较；再核对源码归档还原一致。结果在 [diff-verification.json](../artifacts/m4-03c3/diff-verification.json)、[full.diff](../artifacts/m4-03c3/full.diff)、[final-source.tar.gz](../artifacts/m4-03c3/final-source.tar.gz)、[artifact-manifest.json](../artifacts/m4-03c3/artifact-manifest.json)。没有暂存、提交、推送。
+[CODE][RUNTIME] 完整 Diff 覆盖未跟踪仓库的实际前后字节，旧/新变更字节另存source/original及source/final。将基线展开到新临时目录，检查并应用Diff，逐文件与最终源码比较；再核对源码归档还原一致。结果在 [diff-verification.json](evidence/index.md#m4-03c3)、[full.diff](evidence/index.md#m4-03c3)、[final-source.tar.gz](evidence/index.md#m4-03c3)、[artifact-manifest.json](evidence/index.md#m4-03c3)。没有暂存、提交、推送。
 
 ## 10. 预定目标与剩余边界
 
@@ -238,4 +238,4 @@ COMMITTED前的失败没有自动逃生：若目的A不健康，操作者可以�
 | 取消后健康恢复 | [read_cancel_resume.go](../internal/syncpipe/read_cancel_resume.go#L16)，ResumeCancelledReadSwitch:16 |
 | 读准入与普通Resume守卫 | [projection/read_api.go](../internal/projection/read_api.go#L110)，CheckReadAdmission:110；CheckAPI:159；[read_control.go](../internal/projection/read_control.go#L304)，CheckReadResume:304 |
 
-最终验收记录：[closeout.json](../artifacts/m4-03c3/closeout.json)。
+最终验收记录：[closeout.json](evidence/index.md#m4-03c3)。

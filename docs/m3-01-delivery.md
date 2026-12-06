@@ -92,7 +92,7 @@ current_status IN ('pending','in_progress')
 
 总首次解决为 6，平均 60600 秒（16 小时 50 分）；总当前未关闭为 8，与待处理积压 5 明确区分。团队 B 当前积压通过 Search 下钻核对的 ID 恰为 3、4、6、8。历史新增或首次解决不提供当前团队 Search 作为精确对应明细。
 
-真实值、团队过滤、事件事实和最新快照保存在 [smoke-analytics-result.json](../artifacts/m3-01/smoke-analytics-result.json)，集成日志为 [integration-analytics.log](../artifacts/m3-01/integration-analytics.log)。原五张演示工单没有被固定样本覆盖。
+真实值、团队过滤、事件事实和最新快照保存在 [smoke-analytics-result.json](evidence/index.md#m3-01)，集成日志为 [integration-analytics.log](evidence/index.md#m3-01)。原五张演示工单没有被固定样本覆盖。
 
 ## 初始化、确认与故障恢复
 
@@ -126,7 +126,7 @@ GET /api/v1/analytics?start=2026-11-01&end=2026-11-04&team_id=10&team_id=20
 
 Web 复用现有样式和登录，提供四张指标卡、趋势 SVG 与可读取日值表、团队积压、日期/团队筛选、刷新时间及水位。加载、零值、组织无数据、服务失败、同步落后分别呈现，团队文本安全转义。只有当前积压链接到当前团队和 pending/in_progress 搜索；历史指标没有误导下钻。ES/CK 可短暂不一致，页面明确说明当前 Search 明细在未追平时可能少于看板积压。
 
-[RUNTIME] 本机 Chrome 两项看板测试通过：真实登录、Gold 指标、筛选、积压四张工单、服务停止、消费暂停、角色变化、特殊字符和基本响应式。最新截图可打开 [analytics-desktop-prd.png](../artifacts/m3-01/analytics-desktop-prd.png)，失败/滞后截图与 [浏览器结果](../artifacts/m3-01/browser-test-result.json) 同目录保存。这些是浏览器执行，未用 HTTP 测试替代。
+[RUNTIME] 本机 Chrome 两项看板测试通过：真实登录、Gold 指标、筛选、积压四张工单、服务停止、消费暂停、角色变化、特殊字符和基本响应式。最新截图可打开 [analytics-desktop-prd.png](evidence/index.md#m3-01)，失败/滞后截图与 [浏览器结果](evidence/index.md#m3-01) 同目录保存。这些是浏览器执行，未用 HTTP 测试替代。
 
 ## 运行、验证与文件入口
 
@@ -144,7 +144,7 @@ python3 scripts/local_analytics.py snapshot
 python3 scripts/local_analytics.py replay -partition=0 -offset=123
 ~~~
 
-看板地址 http://127.0.0.1:18080/analytics；本地 supervisor/admin 密码为 TicketPulse!2026。示例隔离位置应替换为实际记录。配置来源 [sync.env.example](../configs/sync.env.example)；脚本安装校验 CK 发行包并只操作项目自有数据目录，已有数据不删除。测试夹具只清理自己随机数据库、Topic、ES 索引和 CK 空间。
+看板地址 http://127.0.0.1:18080/analytics；本地 supervisor/admin 密码为 （本地合成测试密码，不公开展示）。示例隔离位置应替换为实际记录。配置来源 [sync.env.example](../configs/sync.env.example)；脚本安装校验 CK 发行包并只操作项目自有数据目录，已有数据不删除。测试夹具只清理自己随机数据库、Topic、ES 索引和 CK 空间。
 
 | 验证命令 | 真实结果 |
 | --- | --- |
@@ -157,7 +157,7 @@ python3 scripts/local_analytics.py replay -partition=0 -offset=123
 | make smoke-analytics | Gold、独立消费及原生 CK 停止/恢复通过 |
 | make browser / browser-search / browser-analytics | Chrome 4 / 2 / 2 项通过，无跳过 |
 
-[验证汇总](../artifacts/m2-02/verification-summary.json) 链接到各次真实命令、环境与日志。源码和测试已经修复测试发现的两类实际问题：CK 未知字段曾默认跳过，现已显式拒绝并列出 INSERT 字段；原生停止不能只等待端口关闭，现等到自有进程退出和数据目录释放。没有改动样本预期来获得通过。
+[验证汇总](evidence/index.md#m2-02) 链接到各次真实命令、环境与日志。源码和测试已经修复测试发现的两类实际问题：CK 未知字段曾默认跳过，现已显式拒绝并列出 INSERT 字段；原生停止不能只等待端口关闭，现等到自有进程退出和数据目录释放。没有改动样本预期来获得通过。
 
 | 源码/迁移 | 职责 |
 | --- | --- |
@@ -171,6 +171,6 @@ python3 scripts/local_analytics.py replay -partition=0 -offset=123
 | tests/analytics、internal/mysqlstore/analytics_integration_test.go | 独立输入/Gold与真实故障 |
 | scripts/local_analytics.py、analytics_*、tests/browser/analytics.spec.js | 原生 CK、隔离夹具、HTTP/Chrome |
 
-M3 开始前的 M2 基线为 103 个文件，集合 SHA-256 8f750f71c6c41825ce178aa967a856f91c92404d28082bf8a9a487f6a949c9bc，恢复归档为 [m2-complete-source.tar.gz](../artifacts/m3-01/m2-complete-source.tar.gz)。本目录 [changes.patch](../artifacts/m3-01/changes.patch) 包含 M3 加追加 Kafka 迁移的最终累计差异，另有 before-Kafka 单独差异，避免把 Kafka 改动都算作分析实现。最终文件哈希/代码量见 [changes-manifest.json](../artifacts/m3-01/changes-manifest.json)；原演示当前与历史对账见 [demo-reconciliation.json](../artifacts/m3-01/demo-reconciliation.json)。
+M3 开始前的 M2 基线为 103 个文件，集合 SHA-256 8f750f71c6c41825ce178aa967a856f91c92404d28082bf8a9a487f6a949c9bc，恢复归档为 [m2-complete-source.tar.gz](evidence/index.md#m3-01)。本目录 [changes.patch](evidence/index.md#m3-01) 包含 M3 加追加 Kafka 迁移的最终累计差异，另有 before-Kafka 单独差异，避免把 Kafka 改动都算作分析实现。最终文件哈希/代码量见 [changes-manifest.json](evidence/index.md#m3-01)；原演示当前与历史对账见 [demo-reconciliation.json](evidence/index.md#m3-01)。
 
 [INFER] 这一实现满足 PRD 的 M3 三指标、历史/当前归属、最低可靠性与 Web 验收范围。[UNKNOWN] 大数据下聚合成本、重复物理行清理、超大初始化、在线重分区、多节点 CK/Kafka 高可用、断电恢复和跨平台脚本尚未验证。初始化目前顺序发布，查询每次归并全部相关业务版本，未做物化预聚合或性能宣传；这些留到 M4/M5。数据库/集群更换需要明确重建流程，不能沿用旧进度却删除投影空间。

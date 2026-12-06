@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="1000" viewBox="0 0 1320 1000">
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="#64748b"/></marker></defs>
+<rect width="1320" height="1000" fill="#f8fafc"/>
+<style>text{font-family:Arial,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#172033}.title{font-size:24px;font-weight:700}.small{font-size:14px}.label{font-size:16px;font-weight:600}.edge{fill:none;stroke:#64748b;stroke-width:2;marker-end:url(#arrow)}</style>
+<text x="40" y="42" class="title">TicketPulse：全局数据流与恢复边界</text>
+<text x="40" y="68" class="small">CODE职责示意 · 默认同机演示 · 非性能图，非HA承诺</text>
+<rect x="40" y="100" width="215" height="90" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+<text x="56" y="128" class="label">Chrome 三角色</text>
+<text x="56" y="151" class="small">提单人 / 工程师 / 主管</text>
+<rect x="295" y="100" width="330" height="90" rx="10" fill="#ede9fe" stroke="#cbd5e1"/>
+<text x="311" y="128" class="label">API + 内嵌Web</text>
+<text x="311" y="151" class="small">Cookie/CSRF · 当前身份 · 10s请求</text>
+<rect x="670" y="100" width="590" height="105" rx="10" fill="#ede9fe" stroke="#cbd5e1"/>
+<text x="686" y="128" class="label">MySQL业务权威</text>
+<text x="686" y="151" class="small">Ticket / 同版History / 创建意图 / 原规则集合</text>
+<text x="686" y="174" class="small">效果与回执同事务 · notifications终端无工单CDC</text>
+<path d="M255 145 H295" class="edge"/>
+<path d="M625 145 H670" class="edge"/>
+<rect x="670" y="250" width="280" height="90" rx="10" fill="#dbeafe" stroke="#cbd5e1"/>
+<text x="686" y="278" class="label">Binlog CDC</text>
+<text x="686" y="301" class="small">XID后组装 · 单捕获</text>
+<text x="686" y="324" class="small">全事务发布确认后Checkpoint</text>
+<rect x="990" y="250" width="270" height="90" rx="10" fill="#dbeafe" stroke="#cbd5e1"/>
+<text x="1006" y="278" class="label">Kafka 既有业务Topic</text>
+<text x="1006" y="301" class="small">Ticket ID分区 · 默认3分区</text>
+<text x="1006" y="324" class="small">运输至少一次 · 默认RF1</text>
+<path d="M810 205 V250" class="edge"/>
+<path d="M950 295 H990" class="edge"/>
+<rect x="40" y="390" width="325" height="120" rx="10" fill="#dcfce7" stroke="#cbd5e1"/>
+<text x="56" y="418" class="label">ES独立组</text>
+<text x="56" y="441" class="small">strict external业务版本</text>
+<text x="56" y="464" class="small">候选经MySQL当前权限/版本</text>
+<text x="56" y="487" class="small">不返回原始ES总数</text>
+<rect x="415" y="390" width="325" height="120" rx="10" fill="#dcfce7" stroke="#cbd5e1"/>
+<text x="431" y="418" class="label">CK独立组</text>
+<text x="431" y="441" class="small">事实 / 状态两表追加</text>
+<text x="431" y="464" class="small">first/latest + 同键冲突检查</text>
+<text x="431" y="487" class="small">不依赖物理merge唯一性</text>
+<rect x="805" y="390" width="455" height="120" rx="10" fill="#ffedd5" stroke="#cbd5e1"/>
+<text x="821" y="418" class="label">Auto独立组</text>
+<text x="821" y="441" class="small">准确原集合 → 回执快读 → 因果/取消</text>
+<text x="821" y="464" class="small">每输入最多一个效果 · 无任务Topic</text>
+<text x="821" y="487" class="small">暂错留Offset，预算耗尽人工恢复</text>
+<path d="M1125 340 V363 H203 V390" class="edge"/>
+<path d="M1125 363 H578 V390" class="edge"/>
+<path d="M1125 363 V390" class="edge"/>
+<rect x="805" y="560" width="215" height="85" rx="10" fill="#ffedd5" stroke="#cbd5e1"/>
+<text x="821" y="588" class="label">Redis双额度</text>
+<text x="821" y="611" class="small">全局+组织 · 加权Lua</text>
+<text x="821" y="634" class="small">默认token / GCRA对照</text>
+<rect x="1055" y="560" width="205" height="85" rx="10" fill="#ffedd5" stroke="#cbd5e1"/>
+<text x="1071" y="588" class="label">本地事务在途</text>
+<text x="1071" y="611" class="small">默认2 · 事务2s</text>
+<text x="1071" y="634" class="small">额度等待在事务外</text>
+<path d="M1033 510 V535 H912 V560" class="edge"/>
+<path d="M1020 602 H1055" class="edge"/>
+<path d="M1260 602 H1295 V152 H1260" class="edge"/>
+<text x="970" y="682" class="small">assign/comment：新History反馈</text>
+<rect x="40" y="560" width="700" height="85" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+<text x="56" y="588" class="label">API组合读取</text>
+<text x="56" y="611" class="small">搜索：ES候选 + 当前MySQLsummary；统计：CK规范事实</text>
+<text x="56" y="634" class="small">详情与基础列表仍来自MySQL；每请求快照不是跨页全局快照</text>
+<path d="M203 510 V560" class="edge"/>
+<path d="M578 510 V560" class="edge"/>
+<rect x="40" y="745" width="400" height="135" rx="10" fill="#dbeafe" stroke="#cbd5e1"/>
+<text x="56" y="773" class="label">按需重建：Snapshot + Tail</text>
+<text x="56" y="796" class="small">RR固定完整items（复制与长事务成本）</text>
+<text x="56" y="819" class="small">任务独立next_offset，不挪在线组位置</text>
+<text x="56" y="842" class="small">源barrier必须每分区确认 → 全量对账</text>
+<rect x="485" y="745" width="400" height="135" rx="10" fill="#dbeafe" stroke="#cbd5e1"/>
+<text x="501" y="773" class="label">A/B独立投影与读选择</text>
+<text x="501" y="796" class="small">目标UUID / 合作writer owner / epoch</text>
+<text x="501" y="819" class="small">冻结 → 排空 → 原子读修订 → 新boot</text>
+<text x="501" y="842" class="small">1→2→3；已提交失败显式反向恢复</text>
+<rect x="930" y="745" width="330" height="135" rx="10" fill="#fee2e2" stroke="#cbd5e1"/>
+<text x="946" y="773" class="label">严格范围限制</text>
+<text x="946" y="796" class="small">同机维护窗口与可枚举进程</text>
+<text x="946" y="819" class="small">无后端请求级fencing / 热切换</text>
+<text x="946" y="842" class="small">无跨故障域HA或自动回滚</text>
+<path d="M440 812 H485" class="edge"/>
+<path d="M885 812 H930" class="edge"/>
+<text x="40" y="930" class="small">控制面：Checkpoint、Delivery、Watermark、items、handoff、read selection、boot各有语义，也都增加MySQL/Binlog/保留成本。</text>
+<text x="40" y="959" class="small">共享额度只限制尝试节奏；目前没有证据证明拥塞下普通HTTP保护收益。通知终端分支减少反馈，不等于取消其他业务版本成本。</text><path d="M680 205 V225 H20 V812 H40" class="edge" stroke-dasharray="6 5"/><path d="M1125 340 H1280 V710 H300 V745" class="edge" stroke-dasharray="6 5"/><text x="820" y="704" class="small">Kafka增量Tail → 独立重建</text></svg>

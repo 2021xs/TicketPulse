@@ -2,13 +2,13 @@
 
 本轮完成持久目标合同、业务冻结与事务排空、启动／就绪身份检查和搜索游标版本绑定。**M4-03A 基础机制验收通过**：七个专项真实集成测试全部通过，既有业务与同步回归为 78 个顶层测试通过，syncpipe 的 11 个测试通过；单元 race、vet 和三项 Python 测试通过。验收只覆盖基础机制，真实 ES／CK 推广和 Kafka 消费位置交接仍未实现或验证。
 
-最终专项日志为 [focused/integration.log](../artifacts/m4-03a/runs/20261114T060013.586926Z-focused/integration.log)，既有回归日志为 [regression/integration.log](../artifacts/m4-03a/runs/20261114T055746.201138Z-regression/integration.log) 和 [syncpipe-integration.log](../artifacts/m4-03a/runs/20261114T055746.201138Z-regression/syncpipe-integration.log)。可核验的 [验收汇总](../artifacts/m4-03a/test-summary.json) 从这些原始日志和 JSON 证据生成；[收尾检查](../artifacts/m4-03a/closeout.json) 另外核对源码、旧资产、演示数据和运行端口。
+最终专项日志为 [focused/integration.log](evidence/index.md#m4-03a)，既有回归日志为 [regression/integration.log](evidence/index.md#m4-03a) 和 [syncpipe-integration.log](evidence/index.md#m4-03a)。可核验的 [验收汇总](evidence/index.md#m4-03a) 从这些原始日志和 JSON 证据生成；[收尾检查](evidence/index.md#m4-03a) 另外核对源码、旧资产、演示数据和运行端口。
 
 ## 源码基线与实际范围
 
-实施前 live repository 位于分支 feat/m1-01-ticket-loop，没有有效 HEAD，所有项目文件未跟踪，暂存区为空。没有用旧报告的行号定位修改。先保存了 230 个源码／配置／文档文件的内容，再追踪当前入口和事务。文件版本见 [实施前哈希清单](../artifacts/m4-03a/baseline-source-manifest.json) 和 [原始源码归档](../artifacts/m4-03a/pre-m4-03a-source.tar.gz)。本轮共新增 16 个、修改 24 个文件，没有删除源码；完整清单与前后哈希见 [file-manifest.json](../artifacts/m4-03a/file-manifest.json)。
+实施前 live repository 位于分支 feat/m1-01-ticket-loop，没有有效 HEAD，所有项目文件未跟踪，暂存区为空。没有用旧报告的行号定位修改。先保存了 230 个源码／配置／文档文件的内容，再追踪当前入口和事务。文件版本见 [实施前哈希清单](evidence/index.md#m4-03a) 和 [原始源码归档](evidence/index.md#m4-03a)。本轮共新增 16 个、修改 24 个文件，没有删除源码；完整清单与前后哈希见 [file-manifest.json](evidence/index.md#m4-03a)。
 
-最终源码共 246 个文件，见 [最终哈希清单](../artifacts/m4-03a/final-source-manifest.json) 和 [最终源码归档](../artifacts/m4-03a/final-source.tar.gz)。[完整 Diff](../artifacts/m4-03a/full.diff) 以实施前归档为基准，已经在临时目录实际应用并逐字节比较，见 [Diff 核验](../artifacts/m4-03a/diff-verification.json)。改动文件的原文和最终副本分别保存在 artifacts/m4-03a/source/original 和 source/final。
+最终源码共 246 个文件，见 [最终哈希清单](evidence/index.md#m4-03a) 和 [最终源码归档](evidence/index.md#m4-03a)。[完整 Diff](evidence/index.md#m4-03a) 以实施前归档为基准，已经在临时目录实际应用并逐字节比较，见 [Diff 核验](evidence/index.md#m4-03a)。改动文件的原文和最终副本分别保存在 artifacts/m4-03a/source/original 和 source/final。
 
 源码事实和实测证据分开标注：[CODE] 代表当前实现，[RUNTIME] 代表本轮执行结果，[INFER] 代表设计边界，[UNKNOWN] 代表尚未验证。
 
@@ -79,7 +79,7 @@
 | 完成的双目标 M4 候选 → PREPARED | 持久冻结；取得原 M4 任务锁；原任务 completed；冻结快照哈希正确；当前 UUID 和位置仍有效；重新全量对账一致 | 不可以 |
 | PREPARED → ACTIVE | 本轮无入口 | 不支持，等待 M4-03B |
 
-[RUNTIME] 测试先完成 M4 Gold 重建并保存 consistent，再创建新工单。旧报告仍为 consistent，但本轮 prepare 拒绝陈旧候选；同一候选经原 M4 真实追平后，新的准备报告覆盖 11 张工单、47 条历史、6 次首次解决，差异为 0。准备前后候选位置均为 0/1/2 分区的 10/8/8，标准组位置没有迁移。活动 follow 持有原任务锁时准备也被拒绝，候选不能绕过 prepare 用 enroll-existing 变成 ACTIVE。证据见 [prepared.json](../artifacts/m4-03a/runs/20261114T060013.586926Z-focused/verification/TestM403APreparedRequiresFreshFrozenContentAndPreservesOffsets/prepared.json)。
+[RUNTIME] 测试先完成 M4 Gold 重建并保存 consistent，再创建新工单。旧报告仍为 consistent，但本轮 prepare 拒绝陈旧候选；同一候选经原 M4 真实追平后，新的准备报告覆盖 11 张工单、47 条历史、6 次首次解决，差异为 0。准备前后候选位置均为 0/1/2 分区的 10/8/8，标准组位置没有迁移。活动 follow 持有原任务锁时准备也被拒绝，候选不能绕过 prepare 用 enroll-existing 变成 ACTIVE。证据见 [prepared.json](evidence/index.md#m4-03a)。
 
 [INFER] PREPARED 是“这个冻结修订和观察时刻，候选身份及内容已核验”的持久证据。恢复业务、重启 follow 或新增消息后，该记录不会自动成为当前有效切换授权。旧记录保留供审计，新冻结需要新的版本 ID 和新检查。候选到标准组的交接始终标为 handoff_verified=false。
 
@@ -98,11 +98,11 @@
 | 06:00:33.169851 | 闸门记录写入 FROZEN |
 | 06:00:33.170665 | 冻结提交并读回确认 |
 
-12 个并发创建全部明确拒绝；冻结确认后再发 20 个写请求，全部拒绝；历史没有超过冻结边界的新增，已在途评论恰好保存一条评论和对应新版本历史。显式恢复后可创建下一张工单。完整锁观察与时间见 [drain-race.json](../artifacts/m4-03a/runs/20261114T060013.586926Z-focused/verification/TestM403AFreezeDrainsActualTransactionAndConcurrentCreates/drain-race.json)。这证明本轮并发场景的排空边界，不是长期容量或高并发延迟承诺。
+12 个并发创建全部明确拒绝；冻结确认后再发 20 个写请求，全部拒绝；历史没有超过冻结边界的新增，已在途评论恰好保存一条评论和对应新版本历史。显式恢复后可创建下一张工单。完整锁观察与时间见 [drain-race.json](evidence/index.md#m4-03a)。这证明本轮并发场景的排空边界，不是长期容量或高并发延迟承诺。
 
-[RUNTIME] 冻结期间创建／创建重试、认领、开始、解决、关闭、重开、负责人转派、团队转派、管理重开、人工关闭和评论均被拒绝，业务行计数不变。详情、基础列表、存活／就绪、登录和退出可用。恢复后评论为 v2，两条历史、一条评论。已见闸门的 Store 在表丢失后拒绝写入，不会降级为旧模式。见 [coverage.json](../artifacts/m4-03a/runs/20261114T060013.586926Z-focused/verification/TestM403ALegacyGateAndFrozenBusinessCoverage/coverage.json)。
+[RUNTIME] 冻结期间创建／创建重试、认领、开始、解决、关闭、重开、负责人转派、团队转派、管理重开、人工关闭和评论均被拒绝，业务行计数不变。详情、基础列表、存活／就绪、登录和退出可用。恢复后评论为 v2，两条历史、一条评论。已见闸门的 Store 在表丢失后拒绝写入，不会降级为旧模式。见 [coverage.json](evidence/index.md#m4-03a)。
 
-[RUNTIME] CDC 和内部标记不参与业务闸门。冻结时一个 MySQL 源标记到达两组的全部六个分区水位，捕获检查点向前推进，MySQL／ES／CK 仍全量 consistent。原始位置见 [internal-progress.json](../artifacts/m4-03a/runs/20261114T060013.586926Z-focused/verification/TestM403AFrozenCDCMarkersAndCheckpointsContinue/internal-progress.json)。
+[RUNTIME] CDC 和内部标记不参与业务闸门。冻结时一个 MySQL 源标记到达两组的全部六个分区水位，捕获检查点向前推进，MySQL／ES／CK 仍全量 consistent。原始位置见 [internal-progress.json](evidence/index.md#m4-03a)。
 
 [INFER] 安装与部署必须先隔离全部业务写入者，安装 011，再启动参与闸门的新应用；启用必需检查后才能使用冻结确认。旧模式容许未安装 011 的库，这保留原环境兼容，但不能在迁移安装期间约束已经越过缺表检查的事务。旧二进制、人工直连 SQL 和仓库外部写入者必须由部署流程排除。登录会话是明确豁免的身份数据，不改变工单投影；没有公开账号或团队管理写接口。
 
@@ -112,9 +112,9 @@
 
 [CODE] 受管理消费者只使用已有标准组和已有目标：禁止自动创建 Topic／索引／空间，禁止 bootstrap、snapshot、replay、cleanup 和迁移类 CLI 模式。每个有界消费批次前检查，捕获在已提交事务发布前检查；身份不一致是监督器的明确终止错误。CDC 启动还使用实际捕获 TCP 地址和捕获账号查询服务器 UUID，不能仅用同步状态库的 UUID 替代。
 
-[RUNTIME] 正确 ACTIVE 合同的真实 API 进程可返回 ready。错误 ES／CK 名称的真实 API 和消费者 CLI 都在监听或组加入前退出。ES 同名重建、CK 表在保留原表后新建同名表、报告哈希被破坏、状态组件指向 ES、分区集合改变以及身份端点不可访问均使就绪返回 503。CK 原表恢复后身份可以再次通过。见 [target-and-cursor.json](../artifacts/m4-03a/runs/20261114T060013.586926Z-focused/verification/TestM403AActiveIdentityReadinessAndSameKeyCursor/target-and-cursor.json)。
+[RUNTIME] 正确 ACTIVE 合同的真实 API 进程可返回 ready。错误 ES／CK 名称的真实 API 和消费者 CLI 都在监听或组加入前退出。ES 同名重建、CK 表在保留原表后新建同名表、报告哈希被破坏、状态组件指向 ES、分区集合改变以及身份端点不可访问均使就绪返回 503。CK 原表恢复后身份可以再次通过。见 [target-and-cursor.json](evidence/index.md#m4-03a)。
 
-[RUNTIME] 受管理 CDC、ES 和 CK 在原组／原目标上继续消费，显式恢复后的真实评论变成 v2，全量对账差异 0；再次冻结时内部水位仍推进。私有 CK UUID 变化后三个 worker 均返回身份错误，观测时刻距替换约 0.96 秒。见 [managed-workers.json](../artifacts/m4-03a/runs/20261114T060013.586926Z-focused/verification/TestM403AManagedExistingWorkersResumeAndLateIdentityLoss/managed-workers.json)。该时间包含测试顺序等待的观测，不能作为故障恢复 SLA。真实未知目标检查失败也验证了保守拒绝，没有读取其他投影作为替代。
+[RUNTIME] 受管理 CDC、ES 和 CK 在原组／原目标上继续消费，显式恢复后的真实评论变成 v2，全量对账差异 0；再次冻结时内部水位仍推进。私有 CK UUID 变化后三个 worker 均返回身份错误，观测时刻距替换约 0.96 秒。见 [managed-workers.json](evidence/index.md#m4-03a)。该时间包含测试顺序等待的观测，不能作为故障恢复 SLA。真实未知目标检查失败也验证了保守拒绝，没有读取其他投影作为替代。
 
 [UNKNOWN] 运行检查有检查与使用之间的窗口；它没有给任意外部删表／重建增加分布式锁。固定版本内管理检查不等于消费位置交接锁。已建立 Binlog 流之后替换其 TCP 服务、故障环境的网络／TLS 切换、长期 managed 运行性能仍未测试。
 
@@ -170,7 +170,7 @@ python3 scripts/m403a_package.py
 | 额外候选正确性 | 陈旧报告、活动 follow、候选登记绕过被拒绝；新的完整对账 PASS |
 | 额外登记崩溃 | 提交后 CLI SIGKILL 保留 PREPARED；提交前 KILL CONNECTION 不留版本／控制日志；PASS |
 
-冻结和登记的提交后硬杀，使用填满的 stdout 管道让真实 CLI 在数据库已提交而结果尚未写完时保持存活，再读取持久状态并发送 SIGKILL。应用硬杀使用真实独立 HTTP 进程；重启后业务仍被拒绝，显式恢复才可继续。见 [process-crash.json](../artifacts/m4-03a/runs/20261114T060013.586926Z-focused/verification/TestM403AFreezeSurvivesCLIKillApplicationKillAndResume/process-crash.json) 和 prepared.json，源码中没有“模拟成功”的测试分支。
+冻结和登记的提交后硬杀，使用填满的 stdout 管道让真实 CLI 在数据库已提交而结果尚未写完时保持存活，再读取持久状态并发送 SIGKILL。应用硬杀使用真实独立 HTTP 进程；重启后业务仍被拒绝，显式恢复才可继续。见 [process-crash.json](evidence/index.md#m4-03a) 和 prepared.json，源码中没有“模拟成功”的测试分支。
 
 原 M3 十工单 Gold 已在原有回归重新验证：新增 10、首次解决 6、平均 60600 秒、当前积压 5。M4 测试还复跑了真实 HTTP 重叠、已写投影但未保存进度、SIGKILL 重建恢复、同名 Topic 身份变化、Kafka 保留边界丢失、损坏目标、检查超时与重新跟随。M5-03 的重复／迟到版本／同键冲突和 M5-04 的成员变化／旧团队拒绝／分页回归均通过。M4-02 三 Broker 故障矩阵只读复用历史 PROCESS_FAILOVER_VERIFIED 证据，本轮未重跑其 Broker 注入；本轮相关 Kafka 配置和重平衡合同在普通回归中执行。
 
@@ -199,7 +199,7 @@ python3 scripts/m403a_package.py
 
 ## 保全与后续边界
 
-本轮新增 artifacts/m4-03a 目录，逐字节保全了实施前 5183 个历史证据文件，总量约 3.35 GB。核验见 [previous-evidence-preservation.json](../artifacts/m4-03a/previous-evidence-preservation.json)。演示只读内容核验还包括账号、会话、团队与成员关系，9 张 MySQL 表、ES 外部版本及全部 CK 物理行均与原 M4 基线一致；演示库中 011 的四张表数量为 0。没有冻结演示、停止演示进程、修改 alias、重置消费者组。仅停止本轮归属已核验的私有进程，保留其数据目录；暂存区为空，没有提交或推送。
+本轮新增 artifacts/m4-03a 目录，逐字节保全了实施前 5183 个历史证据文件，总量约 3.35 GB。核验见 [previous-evidence-preservation.json](evidence/index.md#m4-03a)。演示只读内容核验还包括账号、会话、团队与成员关系，9 张 MySQL 表、ES 外部版本及全部 CK 物理行均与原 M4 基线一致；演示库中 011 的四张表数量为 0。没有冻结演示、停止演示进程、修改 alias、重置消费者组。仅停止本轮归属已核验的私有进程，保留其数据目录；暂存区为空，没有提交或推送。
 
 [UNKNOWN] 本轮没有验证长期高并发冻结排空、十万级候选登记耗时、managed 元数据检查对搜索尾延迟的影响、MySQL 服务／主机硬故障、跨机／网络故障域、Docker／Linux、混合旧新写入进程的在线迁移，也没有再次执行 M4-02 的三 Broker 故障矩阵。现有四 GiB CK 配置用于正确性与身份实验，没有据此扩大 M5 性能结论。
 

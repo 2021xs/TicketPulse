@@ -4,7 +4,7 @@
 
 ## 登录、退出与当前用户（M1-04）
 
-`POST /api/v1/auth/login`，Content-Type 为 application/json，JSON 为 `{"username":"alice","password":"TicketPulse!2026"}`。账号规范化为小写并去掉两端空白，长度 1–64，允许字母/数字/_ . -；密码按原字节验证，长度 1–72 字节，数据库存 bcrypt cost 12 哈希。不存在、错误密码、停用账号统一返回 401 INVALID_CREDENTIALS，不泄露具体账号存在性。
+`POST /api/v1/auth/login`，Content-Type 为 application/json，JSON 为 `{"username":"alice","password":"（本地合成测试密码，不公开展示）"}`。账号规范化为小写并去掉两端空白，长度 1–64，允许字母/数字/_ . -；密码按原字节验证，长度 1–72 字节，数据库存 bcrypt cost 12 哈希。不存在、错误密码、停用账号统一返回 401 INVALID_CREDENTIALS，不泄露具体账号存在性。
 
 登录要求 Origin 与实际请求 scheme/host 完全一致，拒绝 Sec-Fetch-Site=cross-site；JSON 只允许账号和密码。成功返回 200、user、csrf_token、expires_at，并设置 ticketpulse_session Cookie：安全随机 32 字节、43 位 base64url；HttpOnly、SameSite=Strict、Path=/、绝对有效期 8 小时。数据库只存其 SHA-256。原 Cookie 在再次登录时轮换并撤销；不同浏览器各自登录的会话独立。HTTP 本地回环未启用 Secure，HTTPS 自动启用，亦可用 -secure-cookies 要求；不使用不可信 X-Forwarded-* 推断 Origin。
 

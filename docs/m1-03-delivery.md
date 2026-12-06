@@ -4,7 +4,7 @@
 
 实现范围来自 PRD v0.2 §3.5、§4.3、FR-03/04/05/06/07，以及本轮用户明确冻结的异常重新入队规则。代码位于原 TicketPulse 分支，未暂存、提交、推送或创建远端。运行依赖仍只有 MySQL；登录会话和 Web 页面尚未开发。
 
-下文 CODE 表示直接源码证据，RUNTIME 表示本次真实执行结果，INFER 表示下一步建议，UNKNOWN 表示未执行的边界。开发前保存了 43 个源码、文档和配置文件；集合哈希为 `0ed66b460e1c41c36fa0fd083864609315441ddbacba7ca4c5aa7c8e82b84ed9`，与 M1-02B 最终源码无差异。基线归档和逐文件哈希在 [本轮基线](../artifacts/m1-03/baseline-source-manifest.json)。
+下文 CODE 表示直接源码证据，RUNTIME 表示本次真实执行结果，INFER 表示下一步建议，UNKNOWN 表示未执行的边界。开发前保存了 43 个源码、文档和配置文件；集合哈希为 `0ed66b460e1c41c36fa0fd083864609315441ddbacba7ca4c5aa7c8e82b84ed9`，与 M1-02B 最终源码无差异。基线归档和逐文件哈希在 [本轮基线](evidence/index.md#m1-03)。
 
 CODE：新增五个写接口及一个列表入口。写接口沿用正整数 ticket_id、expected_version，JSON 额外身份字段被拒绝，调用者来自服务端 Bearer。成功响应均为 200 和提交后的工单，评论额外返回 comment。完整字段和错误合同见 [API 文档](api.md)。
 
@@ -63,9 +63,9 @@ CODE：调用链仍为 HTTP → Service → Store → MySQL。写动作共用 up
 | scripts/smoke_collaboration.py、Makefile | 复用原 HTTP 工具，新增一条可重复协作演示 |
 | README.md、AGENTS.md、docs/api.md、docs/design.md | 当前合同、状态机、迁移和下一步入口 |
 
-[完整 Diff](../artifacts/m1-03/changes.patch) 从本轮基线归档生成；[逐文件哈希及代码量](../artifacts/m1-03/changes-manifest.json) 区分所有旧新文件。实现与测试净增 **1,864 行**：Go 业务 734、Go 测试 929、SQL 61、Python smoke 140，包含空行和注释，文档/构建配置另计。没有新依赖，创建指纹、路由、种子、旧 smoke 和原 MySQL 隔离工具保留。
+[完整 Diff](evidence/index.md#m1-03) 从本轮基线归档生成；[逐文件哈希及代码量](evidence/index.md#m1-03) 区分所有旧新文件。实现与测试净增 **1,864 行**：Go 业务 734、Go 测试 929、SQL 61、Python smoke 140，包含空行和注释，文档/构建配置另计。没有新依赖，创建指纹、路由、种子、旧 smoke 和原 MySQL 隔离工具保留。
 
-RUNTIME：004 已应用到项目拥有的 MySQL 8.4.5 演示库。迁移前后逐列比对原有 4 张工单、16 条历史和 4 条幂等记录，所有旧值保持，新增评论表为空、旧历史原因/关联为 null。迁移必须在 003 已应用且 004 未应用时执行一次；DDL 按语句提交，部分失败后须核对结构，只继续未执行的语句。测试另外还原旧结构并执行真实迁移，旧历史 JSON 和请求键/hash 保留。结果见 [迁移证据](../artifacts/m1-03/migration-result.json)。
+RUNTIME：004 已应用到项目拥有的 MySQL 8.4.5 演示库。迁移前后逐列比对原有 4 张工单、16 条历史和 4 条幂等记录，所有旧值保持，新增评论表为空、旧历史原因/关联为 null。迁移必须在 003 已应用且 004 未应用时执行一次；DDL 按语句提交，部分失败后须核对结构，只继续未执行的语句。测试另外还原旧结构并执行真实迁移，旧历史 JSON 和请求键/hash 保留。结果见 [迁移证据](evidence/index.md#m1-03)。
 
 RUNTIME：make test、make integration、make vet、make build 和四个 smoke 均通过。集成命令含 `-race -tags=integration -count=1`，MySQL 包 50 个顶层测试通过，其中本轮新增 14 个；全包顶层共 59 个。测试库按场景独立创建、完成后删除，没有剩余随机测试库。
 
@@ -100,7 +100,7 @@ RUNTIME：工单 49 的完整演示如下。评论也增加版本，因此解决
 | 12 | 设备 Agent 4 | 再次解决 | 设备 20 / 4 | 待确认 |
 | 13 | 主管 5 | 人工关闭，原因“主管与员工核验后人工确认关闭” | 设备 20 / 4 | 已关闭 |
 
-HTTP 每步请求、评论正文、列表快照及失权拒绝在 [协作演示](../artifacts/m1-03/smoke-result.json)。[独立 SQL 回读](../artifacts/m1-03/database-result.json) 核对完整字段、前后历史链、两次解决说明、评论关联及初始/当前团队；时间按 UTC 微秒值比较，HTTP 允许省略小数末尾零。统计为一张工单、十三条历史、两条评论和一条创建幂等记录。make smoke-collaboration 重复执行不增加工单或历史。
+HTTP 每步请求、评论正文、列表快照及失权拒绝在 [协作演示](evidence/index.md#m1-03)。[独立 SQL 回读](evidence/index.md#m1-03) 核对完整字段、前后历史链、两次解决说明、评论关联及初始/当前团队；时间按 UTC 微秒值比较，HTTP 允许省略小数末尾零。统计为一张工单、十三条历史、两条评论和一条创建幂等记录。make smoke-collaboration 重复执行不增加工单或历史。
 
 UNKNOWN：没有扩展到 Commit 网络中断、断电恢复、专门锁超时/死锁注入、跨平台或故障压测；也没有新增动作 request_id 原结果重放。详情一次返回该工单全部评论/历史，尚未做长时间线分页。基础列表不是高级搜索，权限在请求快照核验，持续变更不承诺跨页快照。
 

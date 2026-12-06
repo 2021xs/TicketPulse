@@ -1,6 +1,6 @@
 # TicketPulse M4-03B：候选投影的消费位置交接
 
-M4-03B 在完全独立的 MySQL、Kafka 4.4、ES 和 CK 环境通过验收。候选从 M4 的分区位置接入两个新的标准 Kafka 消费组，完成新源标记确认、全量对账、故障重放和显式恢复业务。交接专项 21 项、M4-03A 基础专项 7 项、相关 M1–M5 回归 89 项通过，Go race、vet 和 Python 脚本测试通过。最终机器可核验结果见 [test-summary.json](../artifacts/m4-03b/test-summary.json) 和 [closeout.json](../artifacts/m4-03b/closeout.json)。
+M4-03B 在完全独立的 MySQL、Kafka 4.4、ES 和 CK 环境通过验收。候选从 M4 的分区位置接入两个新的标准 Kafka 消费组，完成新源标记确认、全量对账、故障重放和显式恢复业务。交接专项 21 项、M4-03A 基础专项 7 项、相关 M1–M5 回归 89 项通过，Go race、vet 和 Python 脚本测试通过。最终机器可核验结果见 [test-summary.json](evidence/index.md#m4-03b) 和 [closeout.json](evidence/index.md#m4-03b)。
 
 这个 PASS 的范围是候选消费接续。PREPARED 候选保持 PREPARED，API 仍读取原 ACTIVE；本轮没有读目标推广、ES alias 切换、CK 查询空间切换或旧消费组 Offset 迁移。写入者保护只针对同机、同一 MySQL 元数据库和参与合同的程序；ES/CK 尚没有请求级 fencing，不能据此宣称跨主机高可用。
 
@@ -8,9 +8,9 @@ M4-03B 在完全独立的 MySQL、Kafka 4.4、ES 和 CK 环境通过验收。候
 
 **源码版本与实际改动**
 
-实施前在 feat/m1-01-ticket-loop 分支，没有有效 HEAD，全部文件未跟踪、暂存区为空。2026-11-14T08:42:15.213062Z 保存了 246 个源码、文档和配置文件的内容及哈希，核对为 M4-03A 的最终基线。没有用 git diff 为空推断源码没有变化。原始内容见 [baseline-source-manifest.json](../artifacts/m4-03b/baseline-source-manifest.json)、[pre-m4-03b-source.tar.gz](../artifacts/m4-03b/pre-m4-03b-source.tar.gz) 和 [baseline-git-status.txt](../artifacts/m4-03b/baseline-git-status.txt)。
+实施前在 feat/m1-01-ticket-loop 分支，没有有效 HEAD，全部文件未跟踪、暂存区为空。2026-11-14T08:42:15.213062Z 保存了 246 个源码、文档和配置文件的内容及哈希，核对为 M4-03A 的最终基线。没有用 git diff 为空推断源码没有变化。原始内容见 [baseline-source-manifest.json](evidence/index.md#m4-03b)、[pre-m4-03b-source.tar.gz](evidence/index.md#m4-03b) 和 [baseline-git-status.txt](evidence/index.md#m4-03b)。
 
-最终新增 16 个、修改 20 个文件，没有删除源码。完整文件清单、前后大小和 SHA-256 见 [file-manifest.json](../artifacts/m4-03b/file-manifest.json)。下表覆盖全部 36 个改动文件；M4-03A/M4/M5 的历史交付文档与实验目录保留。
+最终新增 16 个、修改 20 个文件，没有删除源码。完整文件清单、前后大小和 SHA-256 见 [file-manifest.json](evidence/index.md#m4-03b)。下表覆盖全部 36 个改动文件；M4-03A/M4/M5 的历史交付文档与实验目录保留。
 
 | 文件 | 本轮职责与影响 |
 | --- | --- |
@@ -55,7 +55,7 @@ M4-03B 在完全独立的 MySQL、Kafka 4.4、ES 和 CK 环境通过验收。候
 
 franz-go 保持 v1.20.1，kadm 保持 v1.17.0，kmsg 保持 v1.12.0；没有升级客户端。[CODE] kadm.CommitOffsets 构造默认 OffsetCommitRequest、提交传入 At，并将每个分区错误放入 OffsetResponses；顶层 error 只覆盖请求失败。客户端源码位置已核对，本轮用真实 Broker 响应另外验证，项目依赖见 [go.mod](../go.mod)。
 
-[RUNTIME，历史] M4-02 的三进程 Kafka 4.4 副本／Leader 切换证据仍保存在 [matrix-summary.json](../artifacts/m4-02/matrix-summary.json)，状态为 PROCESS_FAILOVER_VERIFIED。本轮没有重新执行三 Broker 故障，不能将该历史结果扩大成新交接协议在多 Broker 故障期间也已验证。
+[RUNTIME，历史] M4-02 的三进程 Kafka 4.4 副本／Leader 切换证据仍保存在 [matrix-summary.json](evidence/index.md#m4-02)，状态为 PROCESS_FAILOVER_VERIFIED。本轮没有重新执行三 Broker 故障，不能将该历史结果扩大成新交接协议在多 Broker 故障期间也已验证。
 
 **增量结构、交接合同和阶段**
 
@@ -95,7 +95,7 @@ HandoffControl.Pin 第 150 行取得原 M4 job lock 和两个物理目标 lease�
 
 PINNED 提交同时保存最终报告、报告哈希、标记、分区位置及两个 sealed owner。这段过程没有先放开目标保护再执行封存的窗口。公开 M4 Run/Check/Follow 之后均拒绝同一目标；另一个 job 或省略 -handoff 的 legacy 消费者也不能凭别名越过物理目标 owner。封存只更新候选的控制记录，没有修改 CDC 检查点。
 
-[RUNTIME] [drained-and-pinned.json](../artifacts/m4-03b/runs/20261114T104130.415828Z-focused/verification/TestM403BFollowerDrainsPersistentIntent/drained-and-pinned.json) 保存现有 follower 收到持久意图后的排空与最终封存。SIGKILL 专项在真实独立子进程调用生产 HandoffControl 的观察边界前后终止进程；[故障目录](../artifacts/m4-03b/runs/20261114T104130.415828Z-focused/verification/TestM403BSealAndInitialCommitSIGKILL/) 保存 before_pin_commit、after_pin_commit、after_initial_commit、after_offsets_ready_commit 的边界输出和死亡后持久记录。前者恢复为 DRAINING，后者为 PINNED，恢复逻辑依据 MySQL 已提交事实。确定边界的子进程驱动不是 mock Kafka/MySQL；维护二进制完整命令链另有独立验证。
+[RUNTIME] [drained-and-pinned.json](evidence/index.md#m4-03b) 保存现有 follower 收到持久意图后的排空与最终封存。SIGKILL 专项在真实独立子进程调用生产 HandoffControl 的观察边界前后终止进程；[故障目录](evidence/index.md#m4-03b) 保存 before_pin_commit、after_pin_commit、after_initial_commit、after_offsets_ready_commit 的边界输出和死亡后持久记录。前者恢复为 DRAINING，后者为 PINNED，恢复逻辑依据 MySQL 已提交事实。确定边界的子进程驱动不是 mock Kafka/MySQL；维护二进制完整命令链另有独立验证。
 
 **逐分区 Kafka 初始化与标准消费者接续**
 
@@ -113,13 +113,13 @@ PINNED 提交同时保存最终报告、报告哈希、标记、分区位置及�
 | 1 | 28 | 28 | 28 | 29 | 30 |
 | 2 | 22 | 22 | 22 | 23 | 24 |
 
-逐字实际请求、kadm 原始分区响应、读回和时间见 [protocol.json](../artifacts/m4-03b/runs/20261114T104130.415828Z-focused/verification/TestM403BOfflineNewGroupsExactPositionsAndGold/protocol.json)；六个持久确认见 [handoff.json](../artifacts/m4-03b/runs/20261114T104130.415828Z-focused/verification/TestM403BOfflineNewGroupsExactPositionsAndGold/handoff.json)。
+逐字实际请求、kadm 原始分区响应、读回和时间见 [protocol.json](evidence/index.md#m4-03b)；六个持久确认见 [handoff.json](evidence/index.md#m4-03b)。
 
-另外，真实空 Topic 的三个分区 start=end=0，新空组离线提交和原始读回均为 0；AtCommitted 没有跳过第一条，随后实际读到 Offset=0，见 [empty-group.json](../artifacts/m4-03b/runs/20261114T104130.415828Z-focused/verification/TestM403BEmptyPartitionsOfflineCommitAtLogEnd/empty-group.json)。这是 Kafka 的空分区原语验证；完整 M4 pin 会发布全分区源标记，因此 pin 完成时各分区至少已含标记。
+另外，真实空 Topic 的三个分区 start=end=0，新空组离线提交和原始读回均为 0；AtCommitted 没有跳过第一条，随后实际读到 Offset=0，见 [empty-group.json](evidence/index.md#m4-03b)。这是 Kafka 的空分区原语验证；完整 M4 pin 会发布全分区源标记，因此 pin 完成时各分区至少已含标记。
 
-提交响应截留测试把真实 OffsetCommit 发给独立 Broker，读出真实响应后不给客户端，得到 i/o timeout。正常客户端原始 FetchOffsets 显示第一个分区已提交，交接仍为 PINNED；重试补齐后完成，见 [real-timeout-before-retry.json](../artifacts/m4-03b/runs/20261114T104130.415828Z-focused/verification/TestM403BRealKafkaCommitResponseTimeout/real-timeout-before-retry.json)。这证明超时不能被解释为“Broker 肯定未提交”。
+提交响应截留测试把真实 OffsetCommit 发给独立 Broker，读出真实响应后不给客户端，得到 i/o timeout。正常客户端原始 FetchOffsets 显示第一个分区已提交，交接仍为 PINNED；重试补齐后完成，见 [real-timeout-before-retry.json](evidence/index.md#m4-03b)。这证明超时不能被解释为“Broker 肯定未提交”。
 
-真实非空组的离线 CommitOffsets 返回 top-level error=nil，但三个分区均为 UNKNOWN_MEMBER_ID，见 [real-partition-errors.json](../artifacts/m4-03b/runs/20261114T104130.415828Z-focused/verification/TestM403BKafkaInitialPartitionErrorsAndGroupNotEmpty/real-partition-errors.json)。正式初始化路径先拒绝该非空组；独立测试直接调用 kadm 取得协议错误，验证 Error() 的必要性。
+真实非空组的离线 CommitOffsets 返回 top-level error=nil，但三个分区均为 UNKNOWN_MEMBER_ID，见 [real-partition-errors.json](evidence/index.md#m4-03b)。正式初始化路径先拒绝该非空组；独立测试直接调用 kadm 取得协议错误，验证 Error() 的必要性。
 
 OpenConsumption 第 458 行重新检查空组、准确位置、保留范围及 sealed owner，确认两目标没有活锁／未清理 token，才在同一事务写 CONSUMING 和新的 owner kind/ID/epoch。它先提交授权，再启动消费者；即使进程在启动前被杀，后续也只能按 committed 恢复。
 
@@ -133,7 +133,7 @@ WriterLease.Check 第 182 行串行完成锁连接查询和 Scan，再检查持�
 
 新进程不能只看 named lock 空闲：旧 owner token 尚在时，只有已明确死亡的同机 PID 才能接续；远端、未知、仍存活或不可证明死亡的旧进程拒绝接管。干净释放会清理 token；崩溃留下 token，读取 PID 后确认死亡再增长 epoch。PID 复用导致保守拒绝。
 
-[RUNTIME] 真实重复 ticketpulse-sync 进程在写入前被拒绝。测试 SIGSTOP 旧进程、KILL 其独立 MySQL 锁连接，再启动竞争者；竞争者仍因旧 PID 存活被拒绝。恢复旧进程后它发现锁丢失退出，确认死亡后新进程才取得更高 epoch，见 [writer-ownership.json](../artifacts/m4-03b/runs/20261114T104130.415828Z-focused/verification/TestM403BDuplicateCandidateProcessRejectedAndLockLoss/writer-ownership.json)。Kafka 重平衡测试另用仅加入组、不写后端、不提交位置的 Broker peer，触发真实 assigned/revoked；它不能代表支持多个候选投影写入成员，见 [rebalance.json](../artifacts/m4-03b/runs/20261114T104130.415828Z-focused/verification/TestM403BNormalConsumerRebalancePreservesPositions/rebalance.json)。
+[RUNTIME] 真实重复 ticketpulse-sync 进程在写入前被拒绝。测试 SIGSTOP 旧进程、KILL 其独立 MySQL 锁连接，再启动竞争者；竞争者仍因旧 PID 存活被拒绝。恢复旧进程后它发现锁丢失退出，确认死亡后新进程才取得更高 epoch，见 [writer-ownership.json](evidence/index.md#m4-03b)。Kafka 重平衡测试另用仅加入组、不写后端、不提交位置的 Broker peer，触发真实 assigned/revoked；它不能代表支持多个候选投影写入成员，见 [rebalance.json](evidence/index.md#m4-03b)。
 
 [INFER] owner epoch 没有作为 ES/CK 后端拒绝旧请求的 fencing token。锁连接失效之前后端已接受的请求可能迟到完成，检查与后端请求间也不是跨系统原子事务。首版因此只在已证明旧合作 writer 停止时接管；无法证明时继续冻结或拒绝接管。任意直连 SQL、直接写 ES/CK、未参与合同的旧二进制、同物理后端的不同 DNS 别名及不同元数据库不在互斥保证内。部署需统一端点和元数据库，并排除这些写入者。不能将本轮同机验证扩大为严格网络分区 fencing。
 
@@ -143,7 +143,7 @@ WriterLease.Check 第 182 行串行完成锁连接查询和 Scan，再检查持�
 
 TargetStatus.AnalyticsStatus / SearchFreshness / Diagnostics 位于 [target_status.go](../internal/syncpipe/target_status.go) 第 127 / 130 / 143 行，只读候选的新组、owner、心跳和水位。caught_up 需要本版本的活锁／当前 epoch、近期心跳和源水位、同一标记的全部分区确认、零 lag 及零未完成记录；不复制旧 CK caught_up。候选读器可以供后续受管理 Search 使用，本轮没有接入 ACTIVE Search HTTP。原 mysqlstore.SearchFreshness 及当前看板状态继续描述原 ACTIVE。
 
-[RUNTIME] [recovery-isolation.json](../artifacts/m4-03b/runs/20261114T104130.415828Z-focused/verification/TestM403BVersionRecoveryNamespaceAndOldState/recovery-isolation.json) 中同一物理记录，候选 original 变为 recovered，旧 ACTIVE original 仍为 isolated；候选失败心跳不改变旧状态。该定向测试为固定原行停止了它自己夹具中的旧 ES 消费者，没有停止演示消费者。另一个并行工作测试让旧 ACTIVE 和候选各自消费同一无效消息，两个候选隔离行使候选 freshness 为 degraded，旧 freshness 仍从原表读取，见 [independent-failure-state.json](../artifacts/m4-03b/runs/20261114T104130.415828Z-focused/verification/TestM403BVersionStateIsolationAndFailureRefusesVerify/independent-failure-state.json)。
+[RUNTIME] [recovery-isolation.json](evidence/index.md#m4-03b) 中同一物理记录，候选 original 变为 recovered，旧 ACTIVE original 仍为 isolated；候选失败心跳不改变旧状态。该定向测试为固定原行停止了它自己夹具中的旧 ES 消费者，没有停止演示消费者。另一个并行工作测试让旧 ACTIVE 和候选各自消费同一无效消息，两个候选隔离行使候选 freshness 为 degraded，旧 freshness 仍从原表读取，见 [independent-failure-state.json](evidence/index.md#m4-03b)。
 
 Verify 位于第 165 行。它在冻结保护下提交新的 MySQL 源标记，CDC 将其按原协议发布至每个分区。等待两组的相同新标记 delivery=applied 且 committed>marker_offset，无未完成处置，并重新全量比较 MySQL/ES/CK。对账后再核对目标身份、有效 owner/current epoch、近期 running 心跳和一个 Stable 成员，最后原子保存 VERIFIED。任何失败保留 CONSUMING 和恢复错误，业务不能提前 Resume。
 
@@ -155,15 +155,15 @@ Verify 位于第 165 行。它在冻结保护下提交新的 MySQL 源标记，C
 
 | 组件 | 本轮真实环境 |
 | --- | --- |
-| MySQL 8.4.5 | 33312，UUID 268fd452-e009-11f1-9f2c-6892a37a7d02，独立 Unix socket/datadir |
+| MySQL 8.4.5 | 33312，UUID [UUID已脱敏]，独立 Unix socket/datadir |
 | Kafka 4.4.0 KRaft | Broker 19102，Controller 19103，cluster K1z4a1EaQuCmr9mGtks4DA，单进程、副本1 |
 | ES 8.17.5 | HTTP 19206，transport 19306，cluster ticketpulse-m403b |
 | ClickHouse | HTTP 18129，native 19007，独立配置，内存 tracker 4 GiB |
 | 测试 API／工作进程 | 专项新建实例与临时端口，使用独立 DSN；独立二进制在 .local/m4-03b/bin/ |
 
-身份原文和预算见 [environment.json](../artifacts/m4-03b/runs/20261114T104130.415828Z-focused/environment.json)。预算为私有 RSS≤8 GiB、私有磁盘≤8 GiB、空闲磁盘≥20 GiB；超限脚本立即停止该测试命令。正式专项和相关回归观测的峰值私有 RSS 约 2.44 GiB、私有磁盘约 1.82 GiB，最小空闲磁盘约 233 GiB，均未超预算。这里的 RSS 包含四个私有服务；不是性能容量结论。
+身份原文和预算见 [environment.json](evidence/index.md#m4-03b)。预算为私有 RSS≤8 GiB、私有磁盘≤8 GiB、空闲磁盘≥20 GiB；超限脚本立即停止该测试命令。正式专项和相关回归观测的峰值私有 RSS 约 2.44 GiB、私有磁盘约 1.82 GiB，最小空闲磁盘约 233 GiB，均未超预算。这里的 RSS 包含四个私有服务；不是性能容量结论。
 
-所有必须执行的场景都由真实服务完成，详见 [fault-matrix.json](../artifacts/m4-03b/fault-matrix.json)。单元检查不计入下表的真实专项通过数。
+所有必须执行的场景都由真实服务完成，详见 [fault-matrix.json](evidence/index.md#m4-03b)。单元检查不计入下表的真实专项通过数。
 
 | 用户场景 | 实际注入与观测 | 结果 |
 | --- | --- | --- |
@@ -188,24 +188,24 @@ Verify 位于第 165 行。它在冻结保护下提交新的 MySQL 源标记，C
 | 补充 CK UUID／保留边界 | 候选 CK 状态表替换 UUID；PINNED、OFFSETS_READY、CONSUMING 真实日志起点失效均拒绝 | PASS |
 | 补充维护 CLI | 二进制执行完整交接链、候选状态查询、早期 Resume 拒绝和最终 Resume | PASS |
 
-21 个顶层专项实际通过；另一个顶层 TestM403BHandoffCrashChild 仅在父运行中标为 child-only SKIP，它在 SIGKILL 子进程内执行，没有把此 SKIP 算成通过。[integration.log](../artifacts/m4-03b/runs/20261114T104130.415828Z-focused/integration.log) 的包执行时间为 163.387 秒。
+21 个顶层专项实际通过；另一个顶层 TestM403BHandoffCrashChild 仅在父运行中标为 child-only SKIP，它在 SIGKILL 子进程内执行，没有把此 SKIP 算成通过。[integration.log](evidence/index.md#m4-03b) 的包执行时间为 163.387 秒。
 
 **Gold、完整对账及回归**
 
 原 PRD 十工单预期仍来自 [tests/analytics/prd_gold.json](../tests/analytics/prd_gold.json)。主链全量为10工单、46历史，新增10、首次解决6、平均首次解决60600秒、当前积压5，团队和日期拆分也由原 Gold 检查。最终和标准组验证两个全量报告均 difference_count=0、source_changed=false；ES10当前文档，CK10规范当前键／46规范历史键／0冲突键。CK物理状态56行不被误当工单数。
 
-显式 Resume 后通过原 HTTP 评论入口新增历史，两个目标均到最新v11，候选全量成为10工单／47历史，仍 consistent，见 [gold.json](../artifacts/m4-03b/runs/20261114T104130.415828Z-focused/verification/TestM403BOfflineNewGroupsExactPositionsAndGold/gold.json)、[target-status.json](../artifacts/m4-03b/runs/20261114T104130.415828Z-focused/verification/TestM403BOfflineNewGroupsExactPositionsAndGold/target-status.json) 和 [after-resume.json](../artifacts/m4-03b/runs/20261114T104130.415828Z-focused/verification/TestM403BOfflineNewGroupsExactPositionsAndGold/after-resume.json)。
+显式 Resume 后通过原 HTTP 评论入口新增历史，两个目标均到最新v11，候选全量成为10工单／47历史，仍 consistent，见 [gold.json](evidence/index.md#m4-03b)、[target-status.json](evidence/index.md#m4-03b) 和 [after-resume.json](evidence/index.md#m4-03b)。
 
-投影后进度失败专项观察到 CK 同业务版本物理事实从1行变为2行，最终规范历史、首次解决、积压和全量内容仍正确，见 [progress-failure-and-recovery.json](../artifacts/m4-03b/runs/20261114T104130.415828Z-focused/verification/TestM403BStandardProjectionProgressFailureAndSIGKILLRestart/progress-failure-and-recovery.json)。因此本轮保持 at-least-once 与规范幂等，没有宣称物理 exactly-once。
+投影后进度失败专项观察到 CK 同业务版本物理事实从1行变为2行，最终规范历史、首次解决、积压和全量内容仍正确，见 [progress-failure-and-recovery.json](evidence/index.md#m4-03b)。因此本轮保持 at-least-once 与规范幂等，没有宣称物理 exactly-once。
 
 | 最终执行命令 | 环境与结果 | 原始日志 |
 | --- | --- | --- |
-| python3 scripts/m403b_suite.py focused | 身份验证后的独立环境；go test -race -count=1，21 PASS，163.387s | [专项](../artifacts/m4-03b/runs/20261114T104130.415828Z-focused/integration.log) |
-| python3 scripts/m403b_suite.py foundations | 同一独立环境；M4-03A 7 PASS，18.333s | [基础专项](../artifacts/m4-03b/runs/20261114T104744.293435Z-foundations/integration.log) |
-| python3 scripts/m403b_suite.py regression | 同一独立环境；MySQL78 PASS，115.564s；syncpipe11 PASS，2.344s | [MySQL回归](../artifacts/m4-03b/runs/20261114T104453.610887Z-regression/integration.log)、[syncpipe回归](../artifacts/m4-03b/runs/20261114T104453.610887Z-regression/syncpipe-integration.log) |
-| python3 scripts/m403b_suite.py static | Go race、vet、Python unittest 3项均通过 | [race](../artifacts/m4-03b/runs/20261114T104130.415829Z-static/unit-race.log)、[vet](../artifacts/m4-03b/runs/20261114T104130.415829Z-static/vet.log)、[Python](../artifacts/m4-03b/runs/20261114T104130.415829Z-static/python-tests.log) |
-| python3 scripts/m403b_preservation.py | 只读原演示与历史基线比较，通过；不执行迁移、对账修复或 Offset 操作 | [preservation目录](../artifacts/m4-03b/preservation/) |
-| python3 scripts/m403b_package.py | 基线+最终归档、git apply 逐字节重建、历史哈希、Git暂存状态、服务和报告链接检查 | [diff-verification.json](../artifacts/m4-03b/diff-verification.json)、[closeout.json](../artifacts/m4-03b/closeout.json) |
+| python3 scripts/m403b_suite.py focused | 身份验证后的独立环境；go test -race -count=1，21 PASS，163.387s | [专项](evidence/index.md#m4-03b) |
+| python3 scripts/m403b_suite.py foundations | 同一独立环境；M4-03A 7 PASS，18.333s | [基础专项](evidence/index.md#m4-03b) |
+| python3 scripts/m403b_suite.py regression | 同一独立环境；MySQL78 PASS，115.564s；syncpipe11 PASS，2.344s | [MySQL回归](evidence/index.md#m4-03b)、[syncpipe回归](evidence/index.md#m4-03b) |
+| python3 scripts/m403b_suite.py static | Go race、vet、Python unittest 3项均通过 | [race](evidence/index.md#m4-03b)、[vet](evidence/index.md#m4-03b)、[Python](evidence/index.md#m4-03b) |
+| python3 scripts/m403b_preservation.py | 只读原演示与历史基线比较，通过；不执行迁移、对账修复或 Offset 操作 | [preservation目录](evidence/index.md#m4-03b) |
+| python3 scripts/m403b_package.py | 基线+最终归档、git apply 逐字节重建、历史哈希、Git暂存状态、服务和报告链接检查 | [diff-verification.json](evidence/index.md#m4-03b)、[closeout.json](evidence/index.md#m4-03b) |
 
 相关回归包含 M1 创建／所有生命周期／转派／评论／登录／当前权限，M2 实际 CDC、事务发布失败与独立组，M3 Gold 和投影部分成功，M4 CLI SIGKILL、follow、Topic 身份／保留范围／全量对账，M5-03 重复迟到冲突与首次解决／重开／转派，M5-04 成员变化和搜索游标。没有重新跑十万数据的性能矩阵或浏览器容量验收。
 
@@ -224,7 +224,7 @@ Verify 位于第 165 行。它在冻结保护下提交新的 MySQL 源标记，C
 | 102200 focused | 新保留范围测试要求错误包含 OFFSET；实际已正确拒绝为 outside retained log | 修正测试断言接受当前既有拒绝语义；不改生产协议，完整21项复跑通过 |
 | 103742 focused | 收尾定向测试复现 KeepAlive 误传组件时 ES lease 续期CK心跳 | 增加组件准入和SQL Group ID约束；保留失败日志，定向测试及最终完整验收通过 |
 
-各目录位于 [runs/](../artifacts/m4-03b/runs/)。真实 i/o timeout、UNKNOWN_MEMBER_ID、SQL trigger失败、重复writer拒绝、UUID/保留范围拒绝属于必须观测的故障结果；相应测试成功表示这些操作确实失败且恢复合同成立。
+各目录位于 [runs/](evidence/index.md#m4-03b)。真实 i/o timeout、UNKNOWN_MEMBER_ID、SQL trigger失败、重复writer拒绝、UUID/保留范围拒绝属于必须观测的故障结果；相应测试成功表示这些操作确实失败且恢复合同成立。
 
 **维护顺序及可复现命令**
 
@@ -244,7 +244,7 @@ python3 scripts/m403b_package.py
 
 套件为每次运行生成唯一目录，并保存逐命令时间、exit_code、安全预算及原始日志。最终四类执行另外保存 source-at-run.json；打包时再次核验这些源码哈希与交付源码一致，避免把旧代码结果记成最终通过。临时随机库／Topic／候选在夹具结束时只清理本夹具资源；四个独立服务的目录及所有证据保留。stop 重新核验实例 PID、marker和有效命令后仅停止 m4-03b 服务，不按通用进程名杀服务。
 
-以下是正式协议的维护示例。仅对已确认独立的源库、候选和新组使用；控制 DSN 与同步 DSN 从外部安全注入，禁止把凭据写进命令历史或日志。新组 ID 不由环境变量或命令临时覆盖。真实二进制执行的参数与输出见 [cli-commands.json](../artifacts/m4-03b/runs/20261114T104130.415828Z-focused/verification/TestM403BOperatorCLIFullHandoffAndCandidateStatus/cli-commands.json)。
+以下是正式协议的维护示例。仅对已确认独立的源库、候选和新组使用；控制 DSN 与同步 DSN 从外部安全注入，禁止把凭据写进命令历史或日志。新组 ID 不由环境变量或命令临时覆盖。真实二进制执行的参数与输出见 [cli-commands.json](evidence/index.md#m4-03b)。
 
 ```bash
 go run ./cmd/ticketpulse-control -mode=migrate-handoff
@@ -283,9 +283,9 @@ SIGKILL/超时之后先执行 handoff-status，依据持久阶段选择操作；
 
 [RUNTIME] 演示 MySQL 九张业务／身份表的行数和内容哈希与原 M4 基线一致：5工单、29历史、2评论等均保留。ES5个文档及 external versions 完全相同；CK全部物理事件29行、状态39行逐行一致。演示库的011四张、012七张控制表都为0。33306、19092、19200、18123、18080五个原演示端口持续可达。保存核验仅查询，不执行迁移、冻结、业务写入或原组 Offset 操作。
 
-5,499 个先前 artifact 文件合计 3,356,395,258 字节逐一核验 SHA-256，零变更；历史交付报告也与实施前源码相同，见 [previous-evidence-preservation.json](../artifacts/m4-03b/previous-evidence-preservation.json)。未暂存、提交或推送，最终 Git 状态见 [final-git-status.txt](../artifacts/m4-03b/final-git-status.txt)。验收结束只停止重新验证身份的 m4-03b 四个私有服务，保留数据目录及证据；停止前身份和停止后端口核验见 [environment-closeout/](../artifacts/m4-03b/environment-closeout/)。
+5,499 个先前 artifact 文件合计 3,356,395,258 字节逐一核验 SHA-256，零变更；历史交付报告也与实施前源码相同，见 [previous-evidence-preservation.json](evidence/index.md#m4-03b)。未暂存、提交或推送，最终 Git 状态见 [final-git-status.txt](evidence/index.md#m4-03b)。验收结束只停止重新验证身份的 m4-03b 四个私有服务，保留数据目录及证据；停止前身份和停止后端口核验见 [environment-closeout/](evidence/index.md#m4-03b)。
 
-[full.diff](../artifacts/m4-03b/full.diff) 覆盖实施前246文件到最终262文件的全部源码／文档改动。[final-source.tar.gz](../artifacts/m4-03b/final-source.tar.gz)、[final-source-manifest.json](../artifacts/m4-03b/final-source-manifest.json) 和 [source/](../artifacts/m4-03b/source/) 保存最终完整源码及改动文件的前后内容。打包程序在临时目录还原原始归档，用 git apply --check、git apply 应用完整 Diff，再比较每个文件的逐字节内容；不使用 Git index，最终归档也重新打开核对全部字节。结果见 [diff-verification.json](../artifacts/m4-03b/diff-verification.json)，全部资产另有 [artifact-manifest.json](../artifacts/m4-03b/artifact-manifest.json)。
+[full.diff](evidence/index.md#m4-03b) 覆盖实施前246文件到最终262文件的全部源码／文档改动。[final-source.tar.gz](evidence/index.md#m4-03b)、[final-source-manifest.json](evidence/index.md#m4-03b) 和 [source/](evidence/index.md#m4-03b) 保存最终完整源码及改动文件的前后内容。打包程序在临时目录还原原始归档，用 git apply --check、git apply 应用完整 Diff，再比较每个文件的逐字节内容；不使用 Git index，最终归档也重新打开核对全部字节。结果见 [diff-verification.json](evidence/index.md#m4-03b)，全部资产另有 [artifact-manifest.json](evidence/index.md#m4-03b)。
 
 **真实验证、仅源码／单元证据及留给 M4-03C 的风险**
 

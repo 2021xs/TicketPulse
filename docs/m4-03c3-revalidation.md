@@ -6,7 +6,7 @@
 
 本轮没有重写已有C2/C3生产代码。实施前重新核对的300个文件与上一轮C3最终清单全部匹配，因此复用已存在的正式反向协议；新增的是一个集成测试和新随机测试Topic的可选资源参数。完整M1–M5回归89项、Go race、go vet和3项Python unittest重新执行通过。此前完整C1/C2/A/B专项保留为历史证据，本轮只重跑与此次变化有关的专项，见下表。
 
-证据标签：[CODE] 当前源码；[RUNTIME] 本轮实际执行；[INFER] 范围判断；[UNKNOWN] 未验证。所有新证据在 [本轮目录](../artifacts/m4-03c3/revalidation/20261116T041645.985246Z/)；原C1/C2/C3报告及全部失败证据保留原字节。
+证据标签：[CODE] 当前源码；[RUNTIME] 本轮实际执行；[INFER] 范围判断；[UNKNOWN] 未验证。所有新证据在 [本轮目录](evidence/index.md#m4-03c3)；原C1/C2/C3报告及全部失败证据保留原字节。
 
 ## 1. 基线与实际变更
 
@@ -21,7 +21,7 @@
 
 测试Topic使用segment.index.bytes=65536、file.delete.delay.ms=1000，以减少三分区索引预分配与测试结束后的临时文件等待。分区数、确认、幂等、消息大小、保留期、禁止非同步Leader及所有Offset验证保持原合同；没有对已有Topic执行配置变更。这些参数只是小数据故障夹具，不构成容量或性能结论。
 
-完整清单见 [file-manifest.json](../artifacts/m4-03c3/revalidation/20261116T041645.985246Z/final/file-manifest.json)，基线与最终字节分别见 [基线归档](../artifacts/m4-03c3/revalidation/20261116T041645.985246Z/baseline-source.tar.gz)、[最终归档](../artifacts/m4-03c3/revalidation/20261116T041645.985246Z/final/final-source.tar.gz)。
+完整清单见 [file-manifest.json](evidence/index.md#m4-03c3)，基线与最终字节分别见 [基线归档](evidence/index.md#m4-03c3)、[最终归档](evidence/index.md#m4-03c3)。
 
 ## 2. 复用的回滚与恢复合同
 
@@ -47,7 +47,7 @@
 
 ## 3. 本轮真实主链和新鲜证明
 
-环境一使用项目既有C3私有实例：MySQL8.4.5:33315、Kafka4.4.0:19108（Controller19109）、ES8.17.5:19209、CK:18132。MySQL UUID为1d137b7a-e10a-11f1-acf3-adab4f8ac84c，Kafka cluster为3ZmDMgg1T_qwWGFTKvGnfA。每个测试创建独立随机业务schema、Topic、索引、CK空间和组；不接续或重置保留夹具的Offset。
+环境一使用项目既有C3私有实例：MySQL8.4.5:33315、Kafka4.4.0:19108（Controller19109）、ES8.17.5:19209、CK:18132。MySQL UUID为[UUID已脱敏]，Kafka cluster为[集群标识已脱敏]。每个测试创建独立随机业务schema、Topic、索引、CK空间和组；不接续或重置保留夹具的Offset。
 
 [RUNTIME] 最终主往返运行时间为2026-11-16 05:05–05:06 UTC。A1服务、B重建和接续验证后，先完成正向推广；B活跃期间通过真实HTTP创建、评论及转派，再重新冻结、证明A、排空B、原子切回A3。回滚前11工单／49规范历史完全一致；恢复后再评论与创建，A/B均为12工单／51规范历史，首次解决6、重开2、差异和冲突0。
 
@@ -59,17 +59,17 @@
 | 1 | 34 | 36 | 36 | [0,36] |
 | 2 | 28 | 30 | 30 | [0,30] |
 
-原始消息、目标UUID、源checkpoint、legacy实际进程、组成员及完整报告见 [fresh-rollback-proof.json](../artifacts/m4-03c3/revalidation/20261116T041645.985246Z/fresh-rollback-proof.json)、[原始FetchOffsets](../artifacts/m4-03c3/revalidation/20261116T041645.985246Z/legacy-raw-fetch-offsets.json)、[位置向量](../artifacts/m4-03c3/revalidation/20261116T041645.985246Z/proof-vector.json)。四组从前到后的提交单调、pinned位置与共享CDC身份不变，见 [source-offset-preservation.json](../artifacts/m4-03c3/revalidation/20261116T041645.985246Z/source-offset-preservation.json)。故障夹具中刻意破坏的位置不用于正常主链证明。
+原始消息、目标UUID、源checkpoint、legacy实际进程、组成员及完整报告见 [fresh-rollback-proof.json](evidence/index.md#m4-03c3)、[原始FetchOffsets](evidence/index.md#m4-03c3)、[位置向量](evidence/index.md#m4-03c3)。四组从前到后的提交单调、pinned位置与共享CDC身份不变，见 [source-offset-preservation.json](evidence/index.md#m4-03c3)。故障夹具中刻意破坏的位置不用于正常主链证明。
 
 真实HTTP验收要求Search当前字段／业务版本和MySQL权限页一致，Analytics与独立MySQL规范指标一致，两种状态均来自A的legacy组／namespace／revision3。Gold窗口仍为创建10、首次解决6、平均首次解决60600秒；新增业务在窗口之外，只改变当前积压。主回滚时积压6，恢复后两张新待处理使积压为7。没有用CK物理行数相等替代规范历史对账。
 
 | 可直接核验的结果 | 证据 |
 | --- | --- |
-| 完整往返、回滚前后数据、游标409／400、B Handoff不变 | [primary-roundtrip.json](../artifacts/m4-03c3/revalidation/20261116T041645.985246Z/primary-roundtrip.json) |
-| 双投影规范事实和独立指标 | [full-reconcile.json](../artifacts/m4-03c3/revalidation/20261116T041645.985246Z/full-reconcile.json) |
-| 实际旧B退出范围 | [api-drain.json](../artifacts/m4-03c3/revalidation/20261116T041645.985246Z/api-drain.json) |
-| 当前A的HTTP Search／Analytics／权限和boot | [api-ready.json](../artifacts/m4-03c3/revalidation/20261116T041645.985246Z/api-ready.json)（SIGKILL恢复专项的完整就绪证据） |
-| OPEN与RESUMED实际持久记录 | [api-resumed.json](../artifacts/m4-03c3/revalidation/20261116T041645.985246Z/api-resumed.json) |
+| 完整往返、回滚前后数据、游标409／400、B Handoff不变 | [primary-roundtrip.json](evidence/index.md#m4-03c3) |
+| 双投影规范事实和独立指标 | [full-reconcile.json](evidence/index.md#m4-03c3) |
+| 实际旧B退出范围 | [api-drain.json](evidence/index.md#m4-03c3) |
+| 当前A的HTTP Search／Analytics／权限和boot | [api-ready.json](evidence/index.md#m4-03c3)（SIGKILL恢复专项的完整就绪证据） |
+| OPEN与RESUMED实际持久记录 | [api-resumed.json](evidence/index.md#m4-03c3) |
 
 ## 4. A暂时落后及跨冻结旧证明
 
@@ -79,11 +79,11 @@ A落后时，新的Validate因待处理投递未排空而失败，未产生可�
 
 最终测试的新旧marker分别为0b727055f8b8c95d6ccffe4f2260d97c、c216208724d5bec090e8bafb08257d89；冻结分别为f03168bd7590118caf2eb36fb8a3ad60、ebc403f16bd354ef7211749d7a020d68。Commit和Resume各重复三次，读revision仍为3、闸门revision不重复递增。旧IT团队详情403、新device团队200，A恢复后再HTTP评论／创建，双投影12／51及Gold一致。
 
-见 [拒绝状态](../artifacts/m4-03c3/revalidation/20261116T041645.985246Z/temporary-lag-refused.json)、[追平与恢复状态](../artifacts/m4-03c3/revalidation/20261116T041645.985246Z/temporary-lag-recovered.json)。这里验证的是跨冻结旧证明不可复用，不宣称存在额外的时间TTL；证明有效性由冻结、源边界、目标、writer和实际位置决定。
+见 [拒绝状态](evidence/index.md#m4-03c3)、[追平与恢复状态](evidence/index.md#m4-03c3)。这里验证的是跨冻结旧证明不可复用，不宣称存在额外的时间TTL；证明有效性由冻结、源边界、目标、writer和实际位置决定。
 
 ## 5. 故障、回归与复现命令
 
-[RUNTIME] 本轮完成11个不同C3主体测试，其中原legacy故障矩阵只重跑内容缺失与错误修订号两项子场景，不能称为重跑全部14项矩阵。12个实际控制器SIGKILL边界为PLANNED、marker、proof、选择提交、API_READY和Resume事务前后；原始持久状态及被杀进程身份见 [sigkill-state-timeline.json](../artifacts/m4-03c3/revalidation/20261116T041645.985246Z/sigkill-state-timeline.json)。完整映射见 [requirement-matrix.json](../artifacts/m4-03c3/revalidation/20261116T041645.985246Z/requirement-matrix.json)。
+[RUNTIME] 本轮完成11个不同C3主体测试，其中原legacy故障矩阵只重跑内容缺失与错误修订号两项子场景，不能称为重跑全部14项矩阵。12个实际控制器SIGKILL边界为PLANNED、marker、proof、选择提交、API_READY和Resume事务前后；原始持久状态及被杀进程身份见 [sigkill-state-timeline.json](evidence/index.md#m4-03c3)。完整映射见 [requirement-matrix.json](evidence/index.md#m4-03c3)。
 
 | 范围 | 本轮结果／口径 |
 | --- | --- |
@@ -96,7 +96,7 @@ A落后时，新的Validate因待处理投递未排空而失败，未产生可�
 | Go race／go vet／Python unittest | 本轮通过／通过／3项通过 |
 | 全部C1、C2、A、B历史专项与M4-02多Broker矩阵 | 保留历史结果；本轮没有完整重跑 |
 
-C3最终专项采用普通构建，已有保留race进程占据大部分内存。首次新延迟测试使用race测试二进制、普通worker成功；完整M1–M5、非集成Go测试重新采用race。没有把普通C3运行说成全进程race重验。各次源码快照与最终执行源码是否匹配均在 [test-index.json](../artifacts/m4-03c3/revalidation/20261116T041645.985246Z/test-index.json) 明确记录。
+C3最终专项采用普通构建，已有保留race进程占据大部分内存。首次新延迟测试使用race测试二进制、普通worker成功；完整M1–M5、非集成Go测试重新采用race。没有把普通C3运行说成全进程race重验。各次源码快照与最终执行源码是否匹配均在 [test-index.json](evidence/index.md#m4-03c3) 明确记录。
 
 本轮的驱动和逐项命令均随资产保存，可从项目根执行；它们会核对隔离身份并拒绝演示端口。不要替换为原演示DSN，也不要在受保护运行器尚存活时替换其可执行文件。
 
@@ -112,29 +112,29 @@ python3 -B artifacts/m4-03c3/revalidation/20261116T041645.985246Z/revalidate_run
 python3 -B artifacts/m4-03c3/revalidation/20261116T041645.985246Z/secondary_regression.py
 ~~~
 
-原始命令、时间、退出码和资源采样位于每次execution目录。完整89项及静态结果在 [secondary运行](../artifacts/m4-03c3/revalidation/20261116T041645.985246Z/execution/20261116T051541.868002Z-secondary/revalidation-summary.json)。
+原始命令、时间、退出码和资源采样位于每次execution目录。完整89项及静态结果在 [secondary运行](evidence/index.md#m4-03c3)。
 
-[CODE][RUNTIME] 默认Go包范围的go vet通过。额外开启全部集成标签的vet返回1，指出既有session_integration_test.go第144行的三个LoginRequest未命名字段字面量；该文件保持基线字节，属于此次额外检查发现的既存诊断，没有混入默认vet通过结论。原始输出见 [additional-tagged-vet.log](../artifacts/m4-03c3/revalidation/20261116T041645.985246Z/additional-tagged-vet.log)。
+[CODE][RUNTIME] 默认Go包范围的go vet通过。额外开启全部集成标签的vet返回1，指出既有session_integration_test.go第144行的三个LoginRequest未命名字段字面量；该文件保持基线字节，属于此次额外检查发现的既存诊断，没有混入默认vet通过结论。原始输出见 [additional-tagged-vet.log](evidence/index.md#m4-03c3)。
 
 ## 6. 失败保留、环境保护及字节交付
 
 [RUNTIME] 本轮四次失败运行全部保留：两次私有总RSS超限、一次新夹具准备时磁盘超限、一次M5-03测试通过后清理观察阶段磁盘超限。没有隐藏或将这些批次改为PASS。受保护C3长期运行状态会自然增加Kafka／MySQL／CK数据，期间多次超过既定8GiB磁盘准入；测试运行器停止新实验，原保留服务继续运行。
 
-中止夹具的MySQL完整快照、ES／CK事实、Topic身份、组位置、实际进程退出及有限清理结果另存。只回收本轮新随机夹具，原演示、历史夹具和失败证据未清理。最终完整回归转到已有C2私有实例：33314／19106／19208／18131，源UUID25f71628-e0cb-11f1-93cb-268d52f3cc26。该实例此前已停止，本轮核验后启动，完成测试后只停止这次新启动的基础进程，数据和证据保留。
+中止夹具的MySQL完整快照、ES／CK事实、Topic身份、组位置、实际进程退出及有限清理结果另存。只回收本轮新随机夹具，原演示、历史夹具和失败证据未清理。最终完整回归转到已有C2私有实例：33314／19106／19208／18131，源UUID[UUID已脱敏]。该实例此前已停止，本轮核验后启动，完成测试后只停止这次新启动的基础进程，数据和证据保留。
 
-[RUNTIME] 首次打包发现C2启动脚本把固定路径的baseline-mysql.json覆盖为本次PID88055。当前运行输出已另存；从历史ownership与原SHA-256清单核对原PID30496，恢复后的1772字节完全匹配原摘要007e92a74e62190ef1b67d7c4f95c078d2a3054da4bfa9ff32a76e982edcd101。首次打包失败及其源码归档仍保留，最终包写到独立final目录；没有把覆盖事件隐藏为“从未发生”。之后全部11,241个受保护证据重新核验。
+[RUNTIME] 首次打包发现C2启动脚本把固定路径的baseline-mysql.json覆盖为本次PID[已脱敏]。当前运行输出已另存；从历史ownership与原SHA-256清单核对原PID[已脱敏]，恢复后的1772字节完全匹配原摘要007e92a74e62190ef1b67d7c4f95c078d2a3054da4bfa9ff32a76e982edcd101。首次打包失败及其源码归档仍保留，最终包写到独立final目录；没有把覆盖事件隐藏为“从未发生”。之后全部11,241个受保护证据重新核验。
 
 | 保护／交付项 | 原始证据 |
 | --- | --- |
-| 四次失败、对应日志和夹具快照索引 | [failed-attempt-index.json](../artifacts/m4-03c3/revalidation/20261116T041645.985246Z/failed-attempt-index.json) |
-| 原演示数据及011–015未安装 | [原演示核验](../artifacts/m4-03c3/revalidation/20261116T041645.985246Z/original-preservation/preservation/1794806373978578000/demo.json) |
-| 原演示与七个C3保留进程身份 | [process-preservation.json](../artifacts/m4-03c3/revalidation/20261116T041645.985246Z/process-preservation.json) |
-| 保留A3实际HTTP、四组单调位置、A/B全量对账 | [preserved-live-observation.json](../artifacts/m4-03c3/revalidation/20261116T041645.985246Z/preserved-live-observation.json) |
-| C2仅停止本次新启动的基础服务 | [停止观察](../artifacts/m4-03c3/revalidation/20261116T041645.985246Z/secondary-runtime/environment-closeout/20261116T052033.384730Z/stop.json) |
-| 固定输出覆盖事件与原字节恢复 | [historical-evidence-restoration.json](../artifacts/m4-03c3/revalidation/20261116T041645.985246Z/historical-evidence-restoration.json) |
-| 历史11,241个证据文件SHA-256保留 | [historical-preservation.json](../artifacts/m4-03c3/revalidation/20261116T041645.985246Z/final/historical-preservation.json) |
-| 基线／最终清单与实际变更 | [baseline-source-manifest.json](../artifacts/m4-03c3/revalidation/20261116T041645.985246Z/baseline-source-manifest.json)、[final-source-manifest.json](../artifacts/m4-03c3/revalidation/20261116T041645.985246Z/final/final-source-manifest.json) |
-| 完整Diff及基线展开后逐字节还原 | [full.diff](../artifacts/m4-03c3/revalidation/20261116T041645.985246Z/final/full.diff)、[diff-verification.json](../artifacts/m4-03c3/revalidation/20261116T041645.985246Z/final/diff-verification.json) |
+| 四次失败、对应日志和夹具快照索引 | [failed-attempt-index.json](evidence/index.md#m4-03c3) |
+| 原演示数据及011–015未安装 | [原演示核验](evidence/index.md#m4-03c3) |
+| 原演示与七个C3保留进程身份 | [process-preservation.json](evidence/index.md#m4-03c3) |
+| 保留A3实际HTTP、四组单调位置、A/B全量对账 | [preserved-live-observation.json](evidence/index.md#m4-03c3) |
+| C2仅停止本次新启动的基础服务 | [停止观察](evidence/index.md#m4-03c3) |
+| 固定输出覆盖事件与原字节恢复 | [historical-evidence-restoration.json](evidence/index.md#m4-03c3) |
+| 历史11,241个证据文件SHA-256保留 | [historical-preservation.json](evidence/index.md#m4-03c3) |
+| 基线／最终清单与实际变更 | [baseline-source-manifest.json](evidence/index.md#m4-03c3)、[final-source-manifest.json](evidence/index.md#m4-03c3) |
+| 完整Diff及基线展开后逐字节还原 | [full.diff](evidence/index.md#m4-03c3)、[diff-verification.json](evidence/index.md#m4-03c3) |
 
 ## 7. 最终范围
 
@@ -144,4 +144,4 @@ python3 -B artifacts/m4-03c3/revalidation/20261116T041645.985246Z/secondary_regr
 
 [UNKNOWN] 任意未登记进程、外部自动重启器、跨主机网络分区、请求级ES/CK fencing、Linux平台、十万规模冻结证明时间和生产高可用未在本轮验证。MySQL、CDC、ES、CK、API及单机磁盘／网络仍是单点。长期保留实例的资源增长已被实际观察，下一次实验必须重新核对预算，不能直接复用本轮成功时的资源截图。
 
-没有暂存、提交、推送、部署。最终机器可核验结果见 [closeout.json](../artifacts/m4-03c3/revalidation/20261116T041645.985246Z/final/closeout.json)。
+没有暂存、提交、推送、部署。最终机器可核验结果见 [closeout.json](evidence/index.md#m4-03c3)。

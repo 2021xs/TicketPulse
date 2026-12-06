@@ -2,7 +2,7 @@
 
 这条流程在独立小环境中展示工单协作、异步搜索和运营分析，再展示候选重建、受控推广与回滚。演示期间 MySQL 始终是业务真相源，A/B 是同一业务源的两套 ES/CK 投影。切换接受明确维护窗口，保证范围为 macOS 同机、可枚举且无自动重启的进程。
 
-[RUNTIME] DEMO-01 已通过真实 Chrome、MySQL、Kafka、ES、CK 和官方 CLI 的往返预演。最终 A3 服务 14 张工单、61 条规范历史，A/B 完整对账差异及 CK 冲突均为 0。浏览器会话跨两次 API 重启保留，旧 A1/B2 游标在 A3 返回 409。原始结果与已复现体验问题见 [本轮预演记录](../artifacts/demo-01/20261116T102333.326700Z/demo-report.md)。
+[RUNTIME] DEMO-01 已通过真实 Chrome、MySQL、Kafka、ES、CK 和官方 CLI 的往返预演。最终 A3 服务 14 张工单、61 条规范历史，A/B 完整对账差异及 CK 冲突均为 0。浏览器会话跨两次 API 重启保留，旧 A1/B2 游标在 A3 返回 409。原始结果与已复现体验问题见 [本轮预演记录](evidence/index.md#demo-01)。
 
 ## 先选择演示方式
 
@@ -241,4 +241,4 @@ python3 -B scripts/demo_steps.py api-status
 
 最有说服力的顺序是：MySQL 同事务版本与历史 → 当前权限立即生效 → Kafka 双独立投影持续传播 → 重建候选完整对账 → 新冻结下证明、排空、原子选择 → 回滚新 revision 防止旧游标复活。解释两套投影用于可验证恢复和读目标替换；MySQL、CDC、ES、CK、API 以及同机磁盘/网络仍是单点，不表述为生产高可用。
 
-本轮必要证据索引在 [demo-report.md](../artifacts/demo-01/20261116T102333.326700Z/demo-report.md) 与 [step-matrix.json](../artifacts/demo-01/20261116T102333.326700Z/step-matrix.json)。普通手工演示无需再做历史 artifacts 全量哈希、十万工单实验或全套 M1–M5 回归。只对本轮新变更和新资源做相应验证，历史失败与成功证据继续保留。
+本轮必要证据索引在 [demo-report.md](evidence/index.md#demo-01) 与 [step-matrix.json](evidence/index.md#demo-01)。普通手工演示无需再做历史 artifacts 全量哈希、十万工单实验或全套 M1–M5 回归。只对本轮新变更和新资源做相应验证，历史失败与成功证据继续保留。

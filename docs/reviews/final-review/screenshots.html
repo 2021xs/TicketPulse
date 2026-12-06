@@ -1,0 +1,300 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>全量真实Chrome页面截图</title><style>*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f5f7fb;color:#1b2639;font:16px/1.8 system-ui,-apple-system,'PingFang SC',sans-serif}.layout{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1550px;margin:auto}nav{position:sticky;top:0;height:100vh;overflow:auto;padding:24px 18px;border-right:1px solid #dce3ee;background:#fff;font-size:13px}nav a{display:block;padding:5px 0}nav h2{font-size:17px}main{padding:38px 46px;min-width:0;background:#fff}a{color:#4137aa;text-decoration:none}a:hover{text-decoration:underline}h1{font-size:30px;line-height:1.4}h2{margin-top:42px;padding-bottom:10px;border-bottom:1px solid #dce3ee}h3{margin-top:30px}blockquote{margin:22px 0;padding:12px 20px;border-left:4px solid #5d57d3;background:#f2f2ff}pre{padding:18px;border-radius:8px;background:#f2f5f9;overflow:auto;font-size:13px;line-height:1.65}code{font-family:ui-monospace,Menlo,monospace;font-size:.87em;overflow-wrap:anywhere}table{display:block;max-width:100%;overflow:auto;border-collapse:collapse;font-size:14px}th,td{border:1px solid #dce3ee;padding:9px 12px;vertical-align:top;min-width:100px;overflow-wrap:anywhere}th{background:#f1f5f9}img{max-width:100%;height:auto;border:1px solid #dce3ee;border-radius:8px}td img{min-width:260px}ul,ol{padding-left:24px}footer{margin-top:48px;padding-top:20px;border-top:1px solid #dce3ee;color:#667085;font-size:13px}@media(max-width:850px){.layout{display:block}nav{position:relative;height:auto;max-height:250px}main{padding:24px 18px}h1{font-size:25px}}@media print{nav{display:none}.layout{display:block}main{padding:0}a{color:inherit}pre,table{overflow:visible}body{background:white}}</style></head><body><div class="layout"><nav aria-label="报告导航"><h2>TicketPulse</h2><a href="TicketPulse-Final-Review.html">完整版 Final Review</a><a href="../final-polish/Final-Polish-Delivery.html">Final Polish 与 RCA</a><a href="../final-polish/screenshots.html">真实页面截图</a><a href="../../evidence/index.html">证据公开范围</a><hr></nav><main><h1 id="全量真实chrome页面截图">全量真实Chrome页面截图</h1>
+<blockquote>
+<p><strong>历史审计的公开副本（2026-12-06，Final Polish 之前）。</strong> 下文的373项清单、未提交状态、UX01–UX08及SRC01结论保留审计当时事实；当前382项正式版本已封存为 <a href="https://github.com/2021xs/TicketPulse/tree/v1.0.0-final"><code>v1.0.0-final</code></a>。后续修复及真实验收见 <a href="../final-polish/Final-Polish-Delivery.html">Final Polish</a>。公开副本只脱敏和修复链接，未删除负面实验、UNKNOWN或架构限制。历史源码行号保留在文字中；源码链接定位封存文件，行号可能因后续修复变化。原始日志、运行数据、源码压缩包及大规模实验资产均 <a href="../../evidence/index.html#final-review">留在本地</a>，不作为公开下载承诺。</p>
+</blockquote>
+<p>RUNTIME：57张完整页面JPEG，宽1701 CSS像素、默认窗口；长页高度不同，未经内容替换。截图46/47为本标签受控慢网/离线，其后恢复；不是后端性能实验。53为删除确认，56才是删除完成。55为删除前配置状态。</p>
+<table>
+<thead>
+<tr>
+<th>编号/截图</th>
+<th>页面地址</th>
+<th>采集时间UTC</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="screenshots/01-login.jpg">01-login</a></td>
+<td><code>http://127.0.0.1:18103/login</code></td>
+<td>2026-12-05T17:06:29.374Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/02-requester-home.jpg">02-requester-home</a></td>
+<td><code>http://127.0.0.1:18103/workspace</code></td>
+<td>2026-12-05T17:06:42.141Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/03-create-form.jpg">03-create-form</a></td>
+<td><code>http://127.0.0.1:18103/tickets/new</code></td>
+<td>2026-12-05T17:06:44.955Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/04-created-detail.jpg">04-created-detail</a></td>
+<td><code>http://127.0.0.1:18103/tickets/100</code></td>
+<td>2026-12-05T17:06:54.668Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/05-auto-assigned-detail.jpg">05-auto-assigned-detail</a></td>
+<td><code>http://127.0.0.1:18103/tickets/100</code></td>
+<td>2026-12-05T17:07:06.298Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/06-requester-list-pagination.jpg">06-requester-list-pagination</a></td>
+<td><code>http://127.0.0.1:18103/workspace?view=created_by_me&amp;page=1</code></td>
+<td>2026-12-05T17:07:08.207Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/07-requester-page2.jpg">07-requester-page2</a></td>
+<td><code>http://127.0.0.1:18103/workspace?view=created_by_me&amp;page=2</code></td>
+<td>2026-12-05T17:07:08.949Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/08-search-initial.jpg">08-search-initial</a></td>
+<td><code>http://127.0.0.1:18103/search</code></td>
+<td>2026-12-05T17:07:18.210Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/09-search-result.jpg">09-search-result</a></td>
+<td><code>http://127.0.0.1:18103/search?q=%E4%BC%9A%E8%AE%AE%E5%AE%A4&amp;sort=updated_at&amp;order=desc&amp;page_size=20</code></td>
+<td>2026-12-05T17:07:29.038Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/10-search-empty.jpg">10-search-empty</a></td>
+<td><code>http://127.0.0.1:18103/search?q=%E4%B8%8D%E5%AD%98%E5%9C%A8%E7%9A%84%E5%90%88%E6%88%90%E5%B7%A5%E5%8D%95xyz987&amp;sort=updated_at&amp;order=desc&amp;page_size=20</code></td>
+<td>2026-12-05T17:07:29.783Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/11-inbox-empty.jpg">11-inbox-empty</a></td>
+<td><code>http://127.0.0.1:18103/notifications</code></td>
+<td>2026-12-05T17:07:30.580Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/12-engineer-home.jpg">12-engineer-home</a></td>
+<td><code>http://127.0.0.1:18103/workspace</code></td>
+<td>2026-12-05T17:07:32.039Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/13-engineer-assigned.jpg">13-engineer-assigned</a></td>
+<td><code>http://127.0.0.1:18103/workspace?view=assigned_to_me</code></td>
+<td>2026-12-05T17:07:43.492Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/14-engineer-detail.jpg">14-engineer-detail</a></td>
+<td><code>http://127.0.0.1:18103/tickets/100</code></td>
+<td>2026-12-05T17:07:44.385Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/15-start-processing.jpg">15-start-processing</a></td>
+<td><code>http://127.0.0.1:18103/tickets/100</code></td>
+<td>2026-12-05T17:07:54.397Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/16-supervisor-home.jpg">16-supervisor-home</a></td>
+<td><code>http://127.0.0.1:18103/workspace</code></td>
+<td>2026-12-05T17:08:05.387Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/17-analytics-default.jpg">17-analytics-default</a></td>
+<td><code>http://127.0.0.1:18103/analytics</code></td>
+<td>2026-12-05T17:08:18.305Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/18-analytics-historical.jpg">18-analytics-historical</a></td>
+<td><code>http://127.0.0.1:18103/analytics?start=2026-11-01&amp;end=2026-11-04</code></td>
+<td>2026-12-05T17:08:30.063Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/19-analytics-drilldown.jpg">19-analytics-drilldown</a></td>
+<td><code>http://127.0.0.1:18103/search?current_team_id=10&amp;order=desc&amp;sort=updated_at&amp;status=pending&amp;status=in_progress</code></td>
+<td>2026-12-05T17:08:31.204Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/20-rule-list.jpg">20-rule-list</a></td>
+<td><code>http://127.0.0.1:18103/automation</code></td>
+<td>2026-12-05T17:08:32.094Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/21-rule-editor-initial.jpg">21-rule-editor-initial</a></td>
+<td><code>http://127.0.0.1:18103/automation</code></td>
+<td>2026-12-05T17:08:45.293Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/22-notification-rule-filled.jpg">22-notification-rule-filled</a></td>
+<td><code>http://127.0.0.1:18103/automation</code></td>
+<td>2026-12-05T17:09:01.468Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/23-notification-rule-saved.jpg">23-notification-rule-saved</a></td>
+<td><code>http://127.0.0.1:18103/automation</code></td>
+<td>2026-12-05T17:09:02.684Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/24-rule-disabled.jpg">24-rule-disabled</a></td>
+<td><code>http://127.0.0.1:18103/automation</code></td>
+<td>2026-12-05T17:09:04.218Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/25-execution-records.jpg">25-execution-records</a></td>
+<td><code>http://127.0.0.1:18103/automation/records</code></td>
+<td>2026-12-05T17:09:05.687Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/26-resolution-form.jpg">26-resolution-form</a></td>
+<td><code>http://127.0.0.1:18103/tickets/100</code></td>
+<td>2026-12-05T17:09:23.228Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/27-awaiting-confirmation.jpg">27-awaiting-confirmation</a></td>
+<td><code>http://127.0.0.1:18103/tickets/100</code></td>
+<td>2026-12-05T17:09:37.367Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/28-requester-unread-badge.jpg">28-requester-unread-badge</a></td>
+<td><code>http://127.0.0.1:18103/workspace</code></td>
+<td>2026-12-05T17:09:39.878Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/29-resolution-notification.jpg">29-resolution-notification</a></td>
+<td><code>http://127.0.0.1:18103/notifications</code></td>
+<td>2026-12-05T17:09:40.868Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/30-requester-confirm-or-reopen.jpg">30-requester-confirm-or-reopen</a></td>
+<td><code>http://127.0.0.1:18103/tickets/100</code></td>
+<td>2026-12-05T17:09:59.964Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/31-reopened.jpg">31-reopened</a></td>
+<td><code>http://127.0.0.1:18103/tickets/100</code></td>
+<td>2026-12-05T17:10:01.123Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/32-resolved-again.jpg">32-resolved-again</a></td>
+<td><code>http://127.0.0.1:18103/tickets/100</code></td>
+<td>2026-12-05T17:10:05.924Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/33-closed-complete.jpg">33-closed-complete</a></td>
+<td><code>http://127.0.0.1:18103/tickets/100</code></td>
+<td>2026-12-05T17:10:22.886Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/34-requester-permission.jpg">34-requester-permission</a></td>
+<td><code>http://127.0.0.1:18103/automation</code></td>
+<td>2026-12-05T17:10:24.293Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/35-manual-claim-created.jpg">35-manual-claim-created</a></td>
+<td><code>http://127.0.0.1:18103/tickets/101</code></td>
+<td>2026-12-05T17:10:46.532Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/36-team-pending.jpg">36-team-pending</a></td>
+<td><code>http://127.0.0.1:18103/workspace?view=team_pending</code></td>
+<td>2026-12-05T17:10:48.721Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/37-claimed.jpg">37-claimed</a></td>
+<td><code>http://127.0.0.1:18103/tickets/101</code></td>
+<td>2026-12-05T17:10:50.231Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/38-start-after-auto-comment.jpg">38-start-after-auto-comment</a></td>
+<td><code>http://127.0.0.1:18103/tickets/101</code></td>
+<td>2026-12-05T17:11:03.111Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/39-supervisor-transfer-form.jpg">39-supervisor-transfer-form</a></td>
+<td><code>http://127.0.0.1:18103/tickets/101</code></td>
+<td>2026-12-05T17:11:20.722Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/40-transferred-team.jpg">40-transferred-team</a></td>
+<td><code>http://127.0.0.1:18103/tickets/101</code></td>
+<td>2026-12-05T17:11:38.311Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/41-execution-notification-result.jpg">41-execution-notification-result</a></td>
+<td><code>http://127.0.0.1:18103/automation/records</code></td>
+<td>2026-12-05T17:11:39.629Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/42-execution-empty.jpg">42-execution-empty</a></td>
+<td><code>http://127.0.0.1:18103/automation/records?ticket_id=999999</code></td>
+<td>2026-12-05T17:11:40.327Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/43-former-team-forbidden.jpg">43-former-team-forbidden</a></td>
+<td><code>http://127.0.0.1:18103/tickets/101</code></td>
+<td>2026-12-05T17:11:42.668Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/44-device-engineer-resolved.jpg">44-device-engineer-resolved</a></td>
+<td><code>http://127.0.0.1:18103/tickets/101</code></td>
+<td>2026-12-05T17:12:08.960Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/45-second-flow-closed.jpg">45-second-flow-closed</a></td>
+<td><code>http://127.0.0.1:18103/tickets/101</code></td>
+<td>2026-12-05T17:12:12.524Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/46-controlled-loading.jpg">46-controlled-loading</a></td>
+<td><code>http://127.0.0.1:18103/search</code></td>
+<td>2026-12-05T17:12:36.478Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/47-controlled-network-error.jpg">47-controlled-network-error</a></td>
+<td><code>http://127.0.0.1:18103/search</code></td>
+<td>2026-12-05T17:12:53.914Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/48-network-restored.jpg">48-network-restored</a></td>
+<td><code>http://127.0.0.1:18103/search</code></td>
+<td>2026-12-05T17:13:08.390Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/49-config-conflict.jpg">49-config-conflict</a></td>
+<td><code>http://127.0.0.1:18103/automation</code></td>
+<td>2026-12-05T17:13:39.385Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/50-config-diff-review.jpg">50-config-diff-review</a></td>
+<td><code>http://127.0.0.1:18103/automation</code></td>
+<td>2026-12-05T17:14:01.042Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/51-cycle-terminal-record.jpg">51-cycle-terminal-record</a></td>
+<td><code>http://127.0.0.1:18103/automation/records?rule_id=4</code></td>
+<td>2026-12-05T17:14:49.368Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/52-cycle-rule-disabled.jpg">52-cycle-rule-disabled</a></td>
+<td><code>http://127.0.0.1:18103/automation</code></td>
+<td>2026-12-05T17:15:09.496Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/53-rule-delete-confirmation.jpg">53-rule-delete-confirmation</a></td>
+<td><code>http://127.0.0.1:18103/automation</code></td>
+<td>2026-12-05T17:15:26.387Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/54-rule-validation-error.jpg">54-rule-validation-error</a></td>
+<td><code>http://127.0.0.1:18103/automation</code></td>
+<td>2026-12-05T17:15:28.133Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/55-final-rules.jpg">55-final-rules</a></td>
+<td><code>http://127.0.0.1:18103/automation</code></td>
+<td>2026-12-05T17:15:29.903Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/56-rule-deleted-final.jpg">56-rule-deleted-final</a></td>
+<td><code>http://127.0.0.1:18103/automation</code></td>
+<td>2026-12-05T17:15:55.102Z</td>
+</tr>
+<tr>
+<td><a href="screenshots/57-final-records.jpg">57-final-records</a></td>
+<td><code>http://127.0.0.1:18103/automation/records</code></td>
+<td>2026-12-05T17:15:56.332Z</td>
+</tr>
+</tbody></table>
+<footer>公开脱敏副本 · 2026-12-06 · 业务源码冻结于 v1.0.0-final。原始运行数据与实验资产留在本地；本HTML无脚本、追踪或外部资源加载。</footer></main></div></body></html>

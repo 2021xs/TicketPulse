@@ -8,7 +8,7 @@
 
 ## 1. 真实调用链和冻结合同
 
-以下链路重新读取 live repository，并保存了修改前源码：[原搜索链路源码](../artifacts/m5-04/chain/)、[源码基线清单](../artifacts/m5-04/baseline-source-manifest.json)。
+以下链路重新读取 live repository，并保存了修改前源码：[原搜索链路源码](evidence/index.md#m5-04)、[源码基线清单](evidence/index.md#m5-04)。
 
 | 环节 | live 位置 | 实际行为 |
 | --- | --- | --- |
@@ -25,7 +25,7 @@
 
 返回总数仍为 null，关系为 unavailable，不能展示未经授权的 ES 原始命中数。候选短批可返回终页、空页或授权不足短页；满批耗尽预算且未能证明完成/下一页时仍返回 HTTP 422 / SEARCH_TOO_BROAD，不返回部分结果。批次变大时如果在最后剩余预算处恰好满批，仍需要证明结束，不能越过预算补查。
 
-MySQL 批量授权 SQL 未改。其核心条件如下；完整字段、JOIN、100/400 ID 展开与实际计划见 [执行计划](../artifacts/m5-04/plans/)。
+MySQL 批量授权 SQL 未改。其核心条件如下；完整字段、JOIN、100/400 ID 展开与实际计划见 [执行计划](evidence/index.md#m5-04)。
 
 ~~~sql
 WHERE t.organization_id=? AND t.id IN (...)
@@ -44,13 +44,13 @@ ES 请求保持 allow_partial_search_results=false、3 秒查询超时、HTTP �
 
 ## 2. 隔离环境、数据和采样方法
 
-主机为 macOS arm64、48 GiB、18 个逻辑 CPU，开始时可用磁盘约 248 GiB。MySQL 8.4.5 独立端口 33309，缓冲池 64 MiB、最大 64 连接；ES 8.17.5 独立端口 19202/19302，堆 512 MiB，原 mapping 的单分片、零副本、1 秒 refresh。应用 18087 使用正式 HTTP handler 和 mysqlstore.Open 的 20 open/10 idle 池；未增加 MySQL 池或 ES 堆。Native 进程没有 cgroup/RSS 硬配额，不能把堆配置当整机独占资源。有效设置和二进制校验在 [环境证据](../artifacts/m5-04/environment/)、[最终有效设置](../artifacts/m5-04/environment/final-runtime/)。
+主机为 macOS arm64、48 GiB、18 个逻辑 CPU，开始时可用磁盘约 248 GiB。MySQL 8.4.5 独立端口 33309，缓冲池 64 MiB、最大 64 连接；ES 8.17.5 独立端口 19202/19302，堆 512 MiB，原 mapping 的单分片、零副本、1 秒 refresh。应用 18087 使用正式 HTTP handler 和 mysqlstore.Open 的 20 open/10 idle 池；未增加 MySQL 池或 ES 堆。Native 进程没有 cgroup/RSS 硬配额，不能把堆配置当整机独占资源。有效设置和二进制校验在 [环境证据](evidence/index.md#m5-04)、[最终有效设置](evidence/index.md#m5-04)。
 
-冻结生成器保持 ticketpulse-benchseed/v1、seed=20261109：1 万工单/97,500 历史/26,500 评论，10 万工单/975,000 历史/265,000 评论。两份业务 Bundle SHA256 分别与 M5-01 一致，原始数据库和 ES 索引单独保存。所有原始业务键和版本经独立 SQL/ES 全量对照一致：[数据 manifest](../artifacts/m5-04/datasets/)、[全量核对](../artifacts/m5-04/correctness/frozen-full-audit/)。
+冻结生成器保持 ticketpulse-benchseed/v1、seed=20261109：1 万工单/97,500 历史/26,500 评论，10 万工单/975,000 历史/265,000 评论。两份业务 Bundle SHA256 分别与 M5-01 一致，原始数据库和 ES 索引单独保存。所有原始业务键和版本经独立 SQL/ES 全量对照一致：[数据 manifest](evidence/index.md#m5-04)、[全量核对](evidence/index.md#m5-04)。
 
 授权选择性采用另一份只读当前状态故障夹具。按固定随机种子把 ID 打乱分到 100 个等大桶，MySQL 团队按桶重映射，四个专用 agent 分别属于 100、50、10、1 个桶；没有创建者权限旁路。ES 当前团队统一保留为专用旧团队，四个用户均属于该旧团队，因此同一候选全集下当前授权比例精确为 100%、50%、10%、1%。字段、版本、时间、状态、关键词和工单数量保持冻结规则。独立 SQL 核对分别为 10,000/5,000/1,000/100 和 100,000/50,000/10,000/1,000 个有权工单。
 
-该夹具是人为的同版本归属错误，用于隔离授权选择性；不能把它描述成合法 CDC 可产生的同版本变更。真实转派会提升版本，另通过业务 API、Kafka 和暂停/恢复消费验证。夹具推导与限制见 [选择性定义](../artifacts/m5-04/datasets/100000/selectivity/derivation.json)。
+该夹具是人为的同版本归属错误，用于隔离授权选择性；不能把它描述成合法 CDC 可产生的同版本变更。真实转派会提升版本，另通过业务 API、Kafka 和暂停/恢复消费验证。夹具推导与限制见 [选择性定义](evidence/index.md#m5-04)。
 
 正式短测为每组预热 2 秒、采样 6 秒，两个规模 × 四比例 × 10/50/200 并发；A/C/D 增加第二轮倒序 A/B，B 保留第一轮。10 万较长稳态为预热 5 秒、采样 60 秒，50/200 并发；另有明确命名的 1% page10 实验。原始失败重跑使用原 2 秒/8 秒、客户端 5 秒超时和原随机路由脚本；容量矩阵客户端 12 秒、服务端 10 秒，不能把不同超时窗口直接当历史容量提升。
 
@@ -69,13 +69,13 @@ ES 请求保持 allow_partial_search_results=false、3 秒查询超时、HTTP �
 | 仅连接复用 | 4,393.326 | 116.465 | 0 | 20 |
 | 最终代码，重复 2 | 4,473.094 | 115.287 | 0 | 24 |
 
-原查询、角色和比例与 M5-01 输入一致。默认 Go HTTP transport 每个主机仅保留 2 条空闲连接，活跃搜索反复关闭和重建 ES 连接；本机临时端口为 49152～65535，共 16,384 个，TCP MSL 为 15 秒。失败请求全部是 ES status=0、地址不可用，资源监控自身也实际遇到 errno 49。TIME_WAIT 接近端口全集，而 ES 线程池没有拒绝或内存异常。因此，本轮重复故障可以归因为客户端连接 churn 导致临时端口耗尽。证据见 [复现汇总](../artifacts/m5-04/reproduction-summary.json)、[第一次归因](../artifacts/m5-04/reproduction/team-filter-r3/)、[第二次归因](../artifacts/m5-04/reproduction/team-filter-r4/)、[连接复用对照](../artifacts/m5-04/reproduction/team-filter-final-r2/)。
+原查询、角色和比例与 M5-01 输入一致。默认 Go HTTP transport 每个主机仅保留 2 条空闲连接，活跃搜索反复关闭和重建 ES 连接；本机临时端口为 49152～65535，共 16,384 个，TCP MSL 为 15 秒。失败请求全部是 ES status=0、地址不可用，资源监控自身也实际遇到 errno 49。TIME_WAIT 接近端口全集，而 ES 线程池没有拒绝或内存异常。因此，本轮重复故障可以归因为客户端连接 churn 导致临时端口耗尽。证据见 [复现汇总](evidence/index.md#m5-04)、[第一次归因](evidence/index.md#m5-04)、[第二次归因](evidence/index.md#m5-04)、[连接复用对照](evidence/index.md#m5-04)。
 
-原 50 并发混合读写在独立完整业务副本未复现搜索不可用。基线约 3,118 QPS、22.8 提交写入/秒；最终代码两次约 3,467/3,451 QPS、23.3 写入/秒，错误均为 0。包含原创建者列表、团队列表、详情、关键词/多条件搜索，采用原 90:10 选择权重及每 worker 0.5 写/秒上限。创建确认与 MySQL 提交记录逐一核对，恢复消费后 ES 数量一致：[混合读写原始结果](../artifacts/m5-04/reproduction/final_rw_r2-mixed-rw-c50/)。
+原 50 并发混合读写在独立完整业务副本未复现搜索不可用。基线约 3,118 QPS、22.8 提交写入/秒；最终代码两次约 3,467/3,451 QPS、23.3 写入/秒，错误均为 0。包含原创建者列表、团队列表、详情、关键词/多条件搜索，采用原 90:10 选择权重及每 worker 0.5 写/秒上限。创建确认与 MySQL 提交记录逐一核对，恢复消费后 ES 数量一致：[混合读写原始结果](evidence/index.md#m5-04)。
 
 这不能证明 M5-01 混合场景一定由端口耗尽导致。M5-01 原始失败响应没有 ES 状态、transport errno或关联日志；M5-02 曾使用不同观察链路且未复现。历史根因继续 UNKNOWN，本轮已复现子集与未复现子集分别标注，不进行猜测性统一归因。
 
-受控注入另外验证了五种 SEARCH_UNAVAILABLE、两种 SEARCH_TIMEOUT 和一次正常恢复。ES 拒绝/熔断、坏 JSON、分片失败、查询超时、HTTP 客户端超时、断连均可分类，公开错误合同保持一致，敏感 marker 不出现在服务器日志。这是诊断能力验证，不能用于证明历史原因：[失败/恢复结果](../artifacts/m5-04/failures/classified-faults/results.json)。
+受控注入另外验证了五种 SEARCH_UNAVAILABLE、两种 SEARCH_TIMEOUT 和一次正常恢复。ES 拒绝/熔断、坏 JSON、分片失败、查询超时、HTTP 客户端超时、断连均可分类，公开错误合同保持一致，敏感 marker 不出现在服务器日志。这是诊断能力验证，不能用于证明历史原因：[失败/恢复结果](evidence/index.md#m5-04)。
 
 ## 4. 两项优化及取舍
 
@@ -87,7 +87,7 @@ ES 请求保持 allow_partial_search_results=false、3 秒查询超时、HTTP �
 
 ## 5. 原始性能矩阵与 A/B
 
-下面为第一轮相同分布的正式短测，全部保留 p50/p95/p99、成功延迟、错误、CPU/堆/GC、连接池、SQL/ES 耗时和原始逐请求关联记录。这里的“前”已包含连接复用，“后”再增加后续批次调整；连接复用单独收益见第 3 节。完整两轮与稳态/深页索引：[CSV](../artifacts/m5-04/performance-matrix.csv)、[JSON](../artifacts/m5-04/performance-matrix.json)、[A/B 汇总](../artifacts/m5-04/ab-summary.json)。
+下面为第一轮相同分布的正式短测，全部保留 p50/p95/p99、成功延迟、错误、CPU/堆/GC、连接池、SQL/ES 耗时和原始逐请求关联记录。这里的“前”已包含连接复用，“后”再增加后续批次调整；连接复用单独收益见第 3 节。完整两轮与稳态/深页索引：[CSV](evidence/index.md#m5-04)、[JSON](evidence/index.md#m5-04)、[A/B 汇总](evidence/index.md#m5-04)。
 
 | 工单数 | 授权比例 | 并发 | 前 QPS | 后 QPS | 前 p99 ms | 后 p50/p95/p99 ms | 预算错误 前/后 |
 | --- | ---: | ---: | ---: | ---: | ---: | --- | ---: |
@@ -133,17 +133,17 @@ ES 请求保持 allow_partial_search_results=false、3 秒查询超时、HTTP �
 
 10% 稳态只提升约 1%～5%，50 并发 p99 从 73.1 变为 74.5 毫秒，不能宣传所有低比例查询都明显更快。100% 稳态约下降 4%～9.5%，而两轮短测基本持平；该路径仍是首批 100、一次复核，不能把这组波动算作正向收益。10 万 C/200 第一次短测出现 p99 3.61 秒，后续重复为 339 毫秒、60 秒为 355 毫秒；保留离群样本，不能只引用第一次对照宣称两倍提升。
 
-服务器资源与连接占用共同定位了放大成本。1% 基线 50 并发的连接获取/BEGIN p99 约 206 毫秒，200 并发约 1,293 毫秒；ES 时间合计约 47～48 毫秒、MySQL 授权合计约 40～41 毫秒。已用堆、GC 和线程池拒绝未显示 ES 资源崩溃，因此此资源配置下首先受多批 ES/SQL 往返和 20 连接池排队约束。原始资源 JSONL和 SQL digests 保存在每组结果目录及 [计划证据](../artifacts/m5-04/plans/sql-digests-after-steady.tsv)。
+服务器资源与连接占用共同定位了放大成本。1% 基线 50 并发的连接获取/BEGIN p99 约 206 毫秒，200 并发约 1,293 毫秒；ES 时间合计约 47～48 毫秒、MySQL 授权合计约 40～41 毫秒。已用堆、GC 和线程池拒绝未显示 ES 资源崩溃，因此此资源配置下首先受多批 ES/SQL 往返和 20 连接池排队约束。原始资源 JSONL和 SQL digests 保存在每组结果目录及 [计划证据](evidence/index.md#m5-04)。
 
 ## 6. 低授权、权限、分页和后台写入正确性
 
-完整游标遍历在固定数据上覆盖四种授权比例、关键词、多条件、时间范围及四种稳定排序。1 万和 10 万的独立期望都由当前 MySQL SQL取得，逐条比对所有公开 summary 字段和版本。18 组前后结果的 ID、顺序与预算发生页相同，合法页大小下重复/遗漏为 0：[正确性 A/B](../artifacts/m5-04/correctness/ab-result-check.json)、[10 万完整遍历](../artifacts/m5-04/correctness/adaptive-100000-full/)。
+完整游标遍历在固定数据上覆盖四种授权比例、关键词、多条件、时间范围及四种稳定排序。1 万和 10 万的独立期望都由当前 MySQL SQL取得，逐条比对所有公开 summary 字段和版本。18 组前后结果的 ID、顺序与预算发生页相同，合法页大小下重复/遗漏为 0：[正确性 A/B](evidence/index.md#m5-04)、[10 万完整遍历](evidence/index.md#m5-04)。
 
 1% 的 page_size=1 可完整遍历 100/1,000 个授权结果；普通 page20 在 1 万第 4 页、10 万第 2 页触发预算不足，两版在相同页失败，不伪造完整分页。授权不足短终页、真正空结果和满批预算边界均保持原语义，单元测试另覆盖 100/200/300/400 批次、稀疏结果和最大预算。
 
-深页并发使用生产 HTTP 连续推进游标，没有伪造游标或使用 offset。高授权 page100 测到第 501 页，10% page20 测第 101 页，1% page1 测第 501 页，10/50/200 并发前后均无错误；完整遍历另到第 1,000 页。三个并发深页均核对仍有下一页；页大小不同，因此不能把 page100/page1 的吞吐与普通页20容量直接比较。10% 深页 200 并发复核从 3 次到 2 次，p99 243→217 毫秒；静态页码不是主要成本，候选密度和每页批次更能解释耗时：[深页原始结果](../artifacts/m5-04/performance/final-deep-C-c200/)。
+深页并发使用生产 HTTP 连续推进游标，没有伪造游标或使用 offset。高授权 page100 测到第 501 页，10% page20 测第 101 页，1% page1 测第 501 页，10/50/200 并发前后均无错误；完整遍历另到第 1,000 页。三个并发深页均核对仍有下一页；页大小不同，因此不能把 page100/page1 的吞吐与普通页20容量直接比较。10% 深页 200 并发复核从 3 次到 2 次，p99 243→217 毫秒；静态页码不是主要成本，候选密度和每页批次更能解释耗时：[深页原始结果](evidence/index.md#m5-04)。
 
-真实故障实验暂停本轮 ES 消费，业务 API 将工单从团队 10 转派至团队 20，MySQL v4/ES v3 明确滞后。旧团队在三种并发下均搜索为空且详情 403；恢复消费后新团队返回 v4及当前团队字段。专用 agent 无创建者旁路，成员撤销后已有游标也返回空；恢复后继续按当前授权返回。12 组每次结果均比对当前 MySQL，未经授权数为 0：[权限结果](../artifacts/m5-04/live/permission-summary.json)、[真实转派/成员原始负载](../artifacts/m5-04/live/)。
+真实故障实验暂停本轮 ES 消费，业务 API 将工单从团队 10 转派至团队 20，MySQL v4/ES v3 明确滞后。旧团队在三种并发下均搜索为空且详情 403；恢复消费后新团队返回 v4及当前团队字段。专用 agent 无创建者旁路，成员撤销后已有游标也返回空；恢复后继续按当前授权返回。12 组每次结果均比对当前 MySQL，未经授权数为 0：[权限结果](evidence/index.md#m5-04)、[真实转派/成员原始负载](evidence/index.md#m5-04)。
 
 后台写入采用只复制冻结当前工单的另一个 append-only测试空间，历史完整性不从该空间推断。真实 HTTP 创建、Binlog→Kafka→ES仍沿原同步实现执行，独立 writer目标 5 提交/秒，实际约 4.77～5.00/秒；搜索单独 10/50/200 并发，两个规模各做连接复用/最终代码对照。12 组无搜索错误，所有返回字段和版本正确，提交创建数、MySQL 工单数、ES 数量一致。没有在本场景承诺写入中跨页无遗漏，原 eventual projection 合同继续有效。
 
@@ -156,15 +156,15 @@ ES 请求保持 allow_partial_search_results=false、3 秒查询超时、HTTP �
 | 100,000 | 50 | 3303.8 | 3462.6 | 36.0 | 33.0 | 4.99 |
 | 100,000 | 200 | 4073.4 | 3595.1 | 109.8 | 137.7 | 4.77 |
 
-1 万后台写入 200 并发有改善，10 万最终代码对应组约 3,595 QPS、p99 138 毫秒，前版约 4,073 QPS、p99 110 毫秒。高授权当前路径未减少批次，后台写入场景不能作为第二项优化的普遍收益证据。[后台写入原始数据及提交对账](../artifacts/m5-04/live/background-100000-final-verified-c200/)独立于无写入稳态。
+1 万后台写入 200 并发有改善，10 万最终代码对应组约 3,595 QPS、p99 138 毫秒，前版约 4,073 QPS、p99 110 毫秒。高授权当前路径未减少批次，后台写入场景不能作为第二项优化的普遍收益证据。[后台写入原始数据及提交对账](evidence/index.md#m5-04)独立于无写入稳态。
 
 ## 7. 回归、失败恢复和保留检查
 
-真实集成回归为 **87 PASS / 0 FAIL**：原 M1 权限/事务/生命周期，M2 的 7 项搜索/CDC测试，M3 的 Gold，M4 的 10 项恢复/失败/重放，M5-03 的 2 项重复/冲突/再次解决口径及新增 M5-04 成员游标测试均通过。Kafka 重复和旧版本迟到、ES 成功后消费进度失败、首次/再次解决、重开、跨团队转派和 M4 重建重放来自实际回归，不仅 mock。原 PRD 十工单 Gold仍由冻结 JSON提供预期。[回归日志](../artifacts/m5-04/regression/final/integration.log)、[用例清单](../artifacts/m5-04/regression/final/test-summary.json)、[M4 状态与恢复证据](../artifacts/m5-04/regression/final/m4/)。
+真实集成回归为 **87 PASS / 0 FAIL**：原 M1 权限/事务/生命周期，M2 的 7 项搜索/CDC测试，M3 的 Gold，M4 的 10 项恢复/失败/重放，M5-03 的 2 项重复/冲突/再次解决口径及新增 M5-04 成员游标测试均通过。Kafka 重复和旧版本迟到、ES 成功后消费进度失败、首次/再次解决、重开、跨团队转派和 M4 重建重放来自实际回归，不仅 mock。原 PRD 十工单 Gold仍由冻结 JSON提供预期。[回归日志](evidence/index.md#m5-04)、[用例清单](evidence/index.md#m5-04)、[M4 状态与恢复证据](evidence/index.md#m5-04)。
 
 go test ./...、相关 race、go vet ./...、压测驱动 unittest全部通过。单元诊断测试使用合成敏感 marker 验证请求 ID不接受客户端注入、日志和对外响应不包含凭据/输入/原始错误，候选失败保持原错误 sentinel。全量固定当前工单与 ES业务键/版本另经独立查询核对一致。
 
-原演示的 5 工单、29 历史、2 评论、用户/团队/会话，ES 5 文档及 external version、CK 29 事件物理行和39状态物理行全部与原基线一致：[演示保留证据](../artifacts/m5-04/environment/demo-preservation-baseline.json)。全部2,901份既有 artifacts 哈希未变。源码基线逐文件核对 CK、M4恢复实现及全部 DDL未改，未暂存、提交或推送。
+原演示的 5 工单、29 历史、2 评论、用户/团队/会话，ES 5 文档及 external version、CK 29 事件物理行和39状态物理行全部与原基线一致：[演示保留证据](evidence/index.md#m5-04)。全部2,901份既有 artifacts 哈希未变。源码基线逐文件核对 CK、M4恢复实现及全部 DDL未改，未暂存、提交或推送。
 
 最初独立 ES启动脚本的 JVM GC默认相对路径落到分发包 cwd，早期 GC日志不能独立归属，未用于容量归因。之后仅修正私有配置的 GC/dump绝对路径，重启本轮 ES并在稳态前生效，原 demo进程与配置未停止或重写。另有早期计划快照扩展名误用 .go导致一次全量单测构建失败，改为 .go.txt后所有正式检查通过；这些操作问题不混入成功容量数据。
 
@@ -184,11 +184,11 @@ go test ./...、相关 race、go vet ./...、压测驱动 unittest全部通过�
 
 ## 9. 交付与复现
 
-[完整 Diff](../artifacts/m5-04/full.diff)相对于本轮 immutable源码tar，包含生产改动、测试、脚本和本报告。由于当前仓库无初始提交、原文件均untracked，普通git diff无法代表本轮变更；[文件清单](../artifacts/m5-04/file-manifest.json)与[逐字节Diff还原校验](../artifacts/m5-04/diff-verification.json)是本轮边界。
+[完整 Diff](evidence/index.md#m5-04)相对于本轮 immutable源码tar，包含生产改动、测试、脚本和本报告。由于当前仓库无初始提交、原文件均untracked，普通git diff无法代表本轮变更；[文件清单](evidence/index.md#m5-04)与[逐字节Diff还原校验](evidence/index.md#m5-04)是本轮边界。
 
-原始逐请求/资源JSONL无损gzip压缩；[压缩清单](../artifacts/m5-04/compression-manifest.json)保存原始字节数/SHA256与gzip哈希，解压即可重算。每组result与amplification未压缩，输入保留查询分布、资源、规模、身份别名与时长。游标密钥和原始凭据只留在忽略的私有runtime，不进入服务器日志或打包源码。
+原始逐请求/资源JSONL无损gzip压缩；[压缩清单](evidence/index.md#m5-04)保存原始字节数/SHA256与gzip哈希，解压即可重算。每组result与amplification未压缩，输入保留查询分布、资源、规模、身份别名与时长。游标密钥和原始凭据只留在忽略的私有runtime，不进入服务器日志或打包源码。
 
-本轮产物为[完整证据清单](../artifacts/m5-04/artifact-manifest.json)、[收尾门禁](../artifacts/m5-04/closeout.json)。复现脚本均从项目根推导路径，拒绝覆盖已有测试空间；新的运行需要新namespace/output，不会覆盖已交付证据：
+本轮产物为[完整证据清单](evidence/index.md#m5-04)、[收尾门禁](evidence/index.md#m5-04)。复现脚本均从项目根推导路径，拒绝覆盖已有测试空间；新的运行需要新namespace/output，不会覆盖已交付证据：
 
 ~~~bash
 python3 scripts/m504_environment.py start

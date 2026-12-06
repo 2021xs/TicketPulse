@@ -1,6 +1,6 @@
 # TicketPulse M4-03C2：持久读目标推广与受控 API 切换
 
-[RUNTIME] 最终状态为 M4-03C2_PASS。独立真实环境已经完成A→B读目标提交、新API就绪和显式恢复业务；14项C2专项、40项A/B/C1专项回归、89项M1–M5业务/同步回归、Go race、go vet和3项Python测试通过。登记ACTIVE/PREPARED保留原含义，API读目标由013单例决定。完整验收与保留核验见 [test-summary.json](../artifacts/m4-03c2/test-summary.json) 和 [closeout.json](../artifacts/m4-03c2/closeout.json)。
+[RUNTIME] 最终状态为 M4-03C2_PASS。独立真实环境已经完成A→B读目标提交、新API就绪和显式恢复业务；14项C2专项、40项A/B/C1专项回归、89项M1–M5业务/同步回归、Go race、go vet和3项Python测试通过。登记ACTIVE/PREPARED保留原含义，API读目标由013单例决定。完整验收与保留核验见 [test-summary.json](evidence/index.md#m4-03c2) 和 [closeout.json](evidence/index.md#m4-03c2)。
 
 证据标签：[CODE] 为重新核对的源码；[RUNTIME] 为真实执行；[INFER] 为边界判断；[UNKNOWN] 为尚未验收。历史报告只用于定位。
 
@@ -14,7 +14,7 @@
 
 ## 1. 基线与实际改动
 
-[CODE] 分支为 feat/m1-01-ticket-loop，仓库没有有效HEAD，index为空。实施前独立归档273个文件，与C1最终273文件全部匹配。最终288个文件，15个新增、14个修改，没有删除。基线、原字节和实施前调用链分别见 [baseline-source-manifest.json](../artifacts/m4-03c2/baseline-source-manifest.json)、[baseline-source.tar.gz](../artifacts/m4-03c2/baseline-source.tar.gz)、[preflight-source.json](../artifacts/m4-03c2/preflight-source.json)、[source-facts.json](../artifacts/m4-03c2/source-facts.json)；新增接线的准确symbol、行号与哈希见 [final-source-facts.json](../artifacts/m4-03c2/final-source-facts.json)。7,248个已有证据文件另行保存SHA-256；没有以git diff为空判断无改动。
+[CODE] 分支为 feat/m1-01-ticket-loop，仓库没有有效HEAD，index为空。实施前独立归档273个文件，与C1最终273文件全部匹配。最终288个文件，15个新增、14个修改，没有删除。基线、原字节和实施前调用链分别见 [baseline-source-manifest.json](evidence/index.md#m4-03c2)、[baseline-source.tar.gz](evidence/index.md#m4-03c2)、[preflight-source.json](evidence/index.md#m4-03c2)、[source-facts.json](evidence/index.md#m4-03c2)；新增接线的准确symbol、行号与哈希见 [final-source-facts.json](evidence/index.md#m4-03c2)。7,248个已有证据文件另行保存SHA-256；没有以git diff为空判断无改动。
 
 | 文件 | 职责 |
 | --- | --- |
@@ -37,7 +37,7 @@
 | 既有MySQL/A/B/C1/reconcile集成测试入口 | 增加C2私有端口/socket准入及可选透明故障代理/进程夹具，保留原断言 |
 | scripts/m403c2_environment.py、m403c2_suite.py、m403c2_preservation.py、m403c2_package.py | 私有实例、预算、整轮互斥、保留核验和逐字节包装 |
 
-完整变更见 [file-manifest.json](../artifacts/m4-03c2/file-manifest.json)、[full.diff](../artifacts/m4-03c2/full.diff)、[final-source.tar.gz](../artifacts/m4-03c2/final-source.tar.gz)。旧/新字节保存在source/original和source/final。原Version模型、Handoff、writer ownership、标准consumer、Kafka queue、CDC capture、Reconcile、M3统计SQL及011–013DDL保持基线字节。
+完整变更见 [file-manifest.json](evidence/index.md#m4-03c2)、[full.diff](evidence/index.md#m4-03c2)、[final-source.tar.gz](evidence/index.md#m4-03c2)。旧/新字节保存在source/original和source/final。原Version模型、Handoff、writer ownership、标准consumer、Kafka queue、CDC capture、Reconcile、M3统计SQL及011–013DDL保持基线字节。
 
 ## 2. 持久模型、阶段与请求准入
 
@@ -63,7 +63,7 @@
 
 MySQL一个事务保存重验后的完整证明、提交和退出审计，CAS更新A→B、revision+1、operation=COMMITTED。没有分别提交ES/CK，没有OffsetCommit、初始化、复制进度、修改源checkpoint或重启封存follower。相同operation重复Commit读取B/revision2及对应证据，不增加第二次revision；组合不一致拒绝。
 
-[RUNTIME] 主流程确认A提供Search/Analytics且B VERIFIED，再HTTP评论工单4到新版本，二次冻结并生成操作专属marker。新证明及提交时重验对应10工单/47历史，首次解决6、重开2，源前后相同，ES/CK差异和冲突为0。实际消息与组读回见 [proof-vector.json](../artifacts/m4-03c2/proof-vector.json)，提交前完整报告见 [fresh-proof.json](../artifacts/m4-03c2/fresh-proof.json)。没有从周期最新watermark推断marker身份。
+[RUNTIME] 主流程确认A提供Search/Analytics且B VERIFIED，再HTTP评论工单4到新版本，二次冻结并生成操作专属marker。新证明及提交时重验对应10工单/47历史，首次解决6、重开2，源前后相同，ES/CK差异和冲突为0。实际消息与组读回见 [proof-vector.json](evidence/index.md#m4-03c2)，提交前完整报告见 [fresh-proof.json](evidence/index.md#m4-03c2)。没有从周期最新watermark推断marker身份。
 
 最终主流程的新标记为 ae7a80a03dce4ccbe90480f99755c941，绑定冻结5c8c05eeabe7c333fe99ab5cdf45587d/revision3、操作forward_live和读revision1。下表是Commit重验后的原始读回；Kafka提交位置表示下一条消息，所以必须严格越过对应标记消息位置。两组独立确认，没有写入或重置Offset。
 
@@ -81,7 +81,7 @@ MySQL一个事务保存重验后的完整证明、提交和退出审计，CAS更
 
 操作者显式停止清单中的API。服务先记录DRAINING并调用Shutdown关闭监听，等待在途请求；超时显式Close连接。只有PID实际不存在、受控进程重新枚举为空，控制器才保存退出证明，Commit再次观察。SIGTERM成功、端口关闭、readyz503、固定等待时间或named lock都不作为退出证明。
 
-[RUNTIME] 两端口实验启动新版API和基线C1旧二进制。PLANNED后新版Search拒绝，旧二进制仍可读A；停止一个仍拒绝排空和Commit，两个实际退出后才提交。在途Search通过真实ES透明代理，暂停已通过准入的请求；正常Shutdown等待完成，100ms超时场景记录强制连接关闭并确认PID退出。旧API和API_READY后的SIGKILL都有实际进程退出观察。清单、退出时间和监听见 [api-drain.json](../artifacts/m4-03c2/api-drain.json) 与故障矩阵。
+[RUNTIME] 两端口实验启动新版API和基线C1旧二进制。PLANNED后新版Search拒绝，旧二进制仍可读A；停止一个仍拒绝排空和Commit，两个实际退出后才提交。在途Search通过真实ES透明代理，暂停已通过准入的请求；正常Shutdown等待完成，100ms超时场景记录强制连接关闭并确认PID退出。旧API和API_READY后的SIGKILL都有实际进程退出观察。清单、退出时间和监听见 [api-drain.json](evidence/index.md#m4-03c2) 与故障矩阵。
 
 [RUNTIME] 真实私有launchd KeepAlive入口加载时拒绝，按精确私有label执行bootout后才登记停用配置；无关系统入口仅只读，原演示未停用。运行器互斥锁阻止另一轮构建覆盖仍在使用的二进制；相关早期失败日志保留。
 
@@ -97,15 +97,15 @@ MySQL一个事务保存重验后的完整证明、提交和退出审计，CAS更
 
 [CODE][RUNTIME] ObserveAPIReady核对当前boot的PID/监听、可执行身份、存活和heartbeat，真实请求readyz、read-target、主管Search/Analytics及普通用户权限探针。Search首屏与独立MySQL当前权限页比较字段、版本、ID排序和has_more，验证扫描仍有2000上限；Analytics完整对账附独立MySQL指标并比较真实概览。状态必须来自B组/namespace，精确marker仍全分区确认。十工单Gold来自冻结PRD文件，不用正式指标函数生成。
 
-最终主流程的新API boot为573f2eefdabf0ee80c9a133259ebe905，监听127.0.0.1:55178，固定candidate_v1/revision2。真实Search freshness和CK status均报告candidate_v1及各自版本化消费组；完整请求URL、返回字段、授权页、Gold和就绪观察见 [api-ready.json](../artifacts/m4-03c2/api-ready.json)。
+最终主流程的新API boot为[运行标识已脱敏]，监听127.0.0.1:55178，固定candidate_v1/revision2。真实Search freshness和CK status均报告candidate_v1及各自版本化消费组；完整请求URL、返回字段、授权页、Gold和就绪观察见 [api-ready.json](evidence/index.md#m4-03c2)。
 
 ResumeReadSwitch要求API_READY、同一当前boot、确切freeze和无其他未完成操作，再执行真实就绪、权限、marker和对账。API死亡或换boot必须重新Observe；历史记录不是永久许可。最终提交前再观察存活，OPEN、RESUMED和审计在同一MySQL事务写入。unknown commit先读持久选择/阶段/闸门，合法重试不重复提交或恢复。
 
 ## 6. 故障矩阵与结果
 
-[RUNTIME] C2专项14个顶层测试，10个实际控制器SIGKILL边界；8项Commit前故障、4项API_READY后故障和2项Shutdown子场景保存原始证据。child helper在父运行中的SKIP由父测试调用真实子进程，不计为PASS。最终通过数量及全部要求映射见 [test-summary.json](../artifacts/m4-03c2/test-summary.json) 和 [fault-matrix.json](../artifacts/m4-03c2/fault-matrix.json)。
+[RUNTIME] C2专项14个顶层测试，10个实际控制器SIGKILL边界；8项Commit前故障、4项API_READY后故障和2项Shutdown子场景保存原始证据。child helper在父运行中的SKIP由父测试调用真实子进程，不计为PASS。最终通过数量及全部要求映射见 [test-summary.json](evidence/index.md#m4-03c2) 和 [fault-matrix.json](evidence/index.md#m4-03c2)。
 
-最终C2专项原始日志为 [091715-focused/integration.log](../artifacts/m4-03c2/runs/20261115T091715.256745Z-focused/integration.log)，14 PASS、0 FAIL、1个父运行child helper SKIP。45行矩阵映射用户A–V要求及细分故障，所有故障注入只发生在新私有资源。
+最终C2专项原始日志为 [091715-focused/integration.log](evidence/index.md#m4-03c2)，14 PASS、0 FAIL、1个父运行child helper SKIP。45行矩阵映射用户A–V要求及细分故障，所有故障注入只发生在新私有资源。
 
 | 场景 | 预期和实际验证内容 |
 | --- | --- |
@@ -144,14 +144,14 @@ ResumeReadSwitch要求API_READY、同一当前boot、确切freeze和无其他未
 
 | 验证 | 最终原始日志 | 实际结果 |
 | --- | --- | --- |
-| C2 | [091715-focused](../artifacts/m4-03c2/runs/20261115T091715.256745Z-focused/integration.log) | 14顶层PASS |
-| C1 | [090437-read-control](../artifacts/m4-03c2/runs/20261115T090437.778094Z-read-control/integration.log) | 12顶层PASS |
-| M4-03A | [090718-foundations](../artifacts/m4-03c2/runs/20261115T090718.743779Z-foundations/integration.log) | 7顶层PASS |
-| M4-03B | [091215-handoff](../artifacts/m4-03c2/runs/20261115T091215.775950Z-handoff/integration.log) | 21顶层PASS |
-| M1–M5 | [092505-regression](../artifacts/m4-03c2/runs/20261115T092505.188927Z-regression/integration.log)、[syncpipe](../artifacts/m4-03c2/runs/20261115T092505.188927Z-regression/syncpipe-integration.log) | 78+11顶层PASS |
-| Go race | [092750-static/unit-race](../artifacts/m4-03c2/runs/20261115T092750.941494Z-static/unit-race.log) | 7个含测试包PASS；各专项/回归也以-race执行 |
-| go vet | [092750-static/vet](../artifacts/m4-03c2/runs/20261115T092750.941494Z-static/vet.log) | exit0 |
-| Python | [092750-static/python-tests](../artifacts/m4-03c2/runs/20261115T092750.941494Z-static/python-tests.log) | 3 PASS；本地假服务只验证既有驱动 |
+| C2 | [091715-focused](evidence/index.md#m4-03c2) | 14顶层PASS |
+| C1 | [090437-read-control](evidence/index.md#m4-03c2) | 12顶层PASS |
+| M4-03A | [090718-foundations](evidence/index.md#m4-03c2) | 7顶层PASS |
+| M4-03B | [091215-handoff](evidence/index.md#m4-03c2) | 21顶层PASS |
+| M1–M5 | [092505-regression](evidence/index.md#m4-03c2)、[syncpipe](evidence/index.md#m4-03c2) | 78+11顶层PASS |
+| Go race | [092750-static/unit-race](evidence/index.md#m4-03c2) | 7个含测试包PASS；各专项/回归也以-race执行 |
+| go vet | [092750-static/vet](evidence/index.md#m4-03c2) | exit0 |
+| Python | [092750-static/python-tests](evidence/index.md#m4-03c2) | 3 PASS；本地假服务只验证既有驱动 |
 
 上述最终轮共222个资源样本：最高私有RSS4,337,303,552字节，最高私有目录2,247,529,586字节，最低空闲磁盘242,614,738,944字节，未触及既定停止预算。这是隔离正确性实验的资源观察，不是容量证明。
 
@@ -175,9 +175,9 @@ ticketpulse-control -mode=read-switch-status -operation=forward_live
 
 [RUNTIME] 原演示九张业务/身份表、ES全部字段与external version、CK全部物理行与既有快照比较，原MySQL/Kafka/ES/CK/API继续可访问，011–014未安装。原CDC周期标记自然推进checkpoint和组位置，保留前后数值，不把自然推进当Offset迁移。私有实例停止只向已核对PID发信号，没有pkill或原setup/stop/reset，数据目录和失败证据保留。
 
-私有实例于2026-11-15 09:29:05 UTC完成实际进程退出，7个私有服务端口全部关闭，见 [stop.json](../artifacts/m4-03c2/environment-closeout/20261115T092905.492711Z/stop.json)。私有API/worker和launchd入口也已退出，见 [private-application-closeout.json](../artifacts/m4-03c2/private-application-closeout.json)。停止前后原演示五个PID和启动时间逐项相同，见 [demo-processes-after-private-stop.json](../artifacts/m4-03c2/demo-processes-after-private-stop.json)；原进程均自11月8日运行。
+私有实例于2026-11-15 09:29:05 UTC完成实际进程退出，7个私有服务端口全部关闭，见 [stop.json](evidence/index.md#m4-03c2)。私有API/worker和launchd入口也已退出，见 [private-application-closeout.json](evidence/index.md#m4-03c2)。停止前后原演示五个PID和启动时间逐项相同，见 [demo-processes-after-private-stop.json](evidence/index.md#m4-03c2)；原进程均自11月8日运行。
 
-保留证据见 [source-offset-preservation.json](../artifacts/m4-03c2/source-offset-preservation.json)、[demo-progress-preservation.json](../artifacts/m4-03c2/demo-progress-preservation.json)、[previous-evidence-preservation.json](../artifacts/m4-03c2/previous-evidence-preservation.json)。最终归档逐文件读回，full.diff在临时目录从基线应用后比较全部字节，见 [diff-verification.json](../artifacts/m4-03c2/diff-verification.json)。未暂存、提交、推送或部署。
+保留证据见 [source-offset-preservation.json](evidence/index.md#m4-03c2)、[demo-progress-preservation.json](evidence/index.md#m4-03c2)、[previous-evidence-preservation.json](evidence/index.md#m4-03c2)。最终归档逐文件读回，full.diff在临时目录从基线应用后比较全部字节，见 [diff-verification.json](evidence/index.md#m4-03c2)。未暂存、提交、推送或部署。
 
 [RUNTIME] 完整Diff的check/apply均exit0，重建后288个文件字节完全一致。7,248个既有证据共3,385,158,726字节逐文件SHA-256核验通过，改变文件数为0；最终index仍为空。7次失败执行及其源码快照和原始日志保留在runs/，没有用于替代最终通过证据。
 

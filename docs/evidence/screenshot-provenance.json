@@ -1,0 +1,1151 @@
+{
+  "generated_on": "2026-12-06",
+  "originals": "retained locally, not published",
+  "screenshots": [
+    {
+      "file": "docs/reviews/final-review/screenshots/01-login.jpg",
+      "phase": "final-review",
+      "original_sha256": "e4c38dc7f435e796b1e66aef70fd0920795ce0c60d2be84cfdd41fd1ec2ff814",
+      "published_sha256": "e4c38dc7f435e796b1e66aef70fd0920795ce0c60d2be84cfdd41fd1ec2ff814",
+      "width": 1701,
+      "height": 838,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/02-requester-home.jpg",
+      "phase": "final-review",
+      "original_sha256": "f7d2abb294884e1dfb9f5f7777b04c8f725b3f3493b5abe02cc677f5d2244ea3",
+      "published_sha256": "f7d2abb294884e1dfb9f5f7777b04c8f725b3f3493b5abe02cc677f5d2244ea3",
+      "width": 1701,
+      "height": 1383,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/03-create-form.jpg",
+      "phase": "final-review",
+      "original_sha256": "6674163f84fc335d64a0e56cad058f6a865518b78d3f62f75509e94004c75b41",
+      "published_sha256": "6674163f84fc335d64a0e56cad058f6a865518b78d3f62f75509e94004c75b41",
+      "width": 1701,
+      "height": 930,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/04-created-detail.jpg",
+      "phase": "final-review",
+      "original_sha256": "94ad58c494fd9b997100f3db078ad8b5ac190a9fa4447f3b164110a4e070a749",
+      "published_sha256": "94ad58c494fd9b997100f3db078ad8b5ac190a9fa4447f3b164110a4e070a749",
+      "width": 1701,
+      "height": 1143,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/05-auto-assigned-detail.jpg",
+      "phase": "final-review",
+      "original_sha256": "181d6bdecd91b200ad2a1e9928437aab1eae0afe4ce0048024103bc0c01ac806",
+      "published_sha256": "181d6bdecd91b200ad2a1e9928437aab1eae0afe4ce0048024103bc0c01ac806",
+      "width": 1701,
+      "height": 1306,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/06-requester-list-pagination.jpg",
+      "phase": "final-review",
+      "original_sha256": "5b12147f2b0e14f6edbfc317021de9e5bee2a8590e81caee1c4e7ea0a23dac08",
+      "published_sha256": "5b12147f2b0e14f6edbfc317021de9e5bee2a8590e81caee1c4e7ea0a23dac08",
+      "width": 1701,
+      "height": 1383,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/07-requester-page2.jpg",
+      "phase": "final-review",
+      "original_sha256": "a8c63c2dff33281b260db5c9aa0646ad8ca50bd05a1e3d63f09dd4e9e682e92f",
+      "published_sha256": "a8c63c2dff33281b260db5c9aa0646ad8ca50bd05a1e3d63f09dd4e9e682e92f",
+      "width": 1701,
+      "height": 838,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/08-search-initial.jpg",
+      "phase": "final-review",
+      "original_sha256": "db9044239de15dee31b14466098e78cff138bafea078e1f2f991bf31838688d5",
+      "published_sha256": "db9044239de15dee31b14466098e78cff138bafea078e1f2f991bf31838688d5",
+      "width": 1701,
+      "height": 1610,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/09-search-result.jpg",
+      "phase": "final-review",
+      "original_sha256": "92e06fbfafc062b5decbcb4918d14f658b34b344b536b3e270433f5021259e93",
+      "published_sha256": "92e06fbfafc062b5decbcb4918d14f658b34b344b536b3e270433f5021259e93",
+      "width": 1701,
+      "height": 1317,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/10-search-empty.jpg",
+      "phase": "final-review",
+      "original_sha256": "32e8fcc1e145740806ece75801d72117944da03e86f466eb124fd93f5c73e5d0",
+      "published_sha256": "32e8fcc1e145740806ece75801d72117944da03e86f466eb124fd93f5c73e5d0",
+      "width": 1701,
+      "height": 1438,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/11-inbox-empty.jpg",
+      "phase": "final-review",
+      "original_sha256": "96fe113feb99ca171c5345dce9c30596941a341be9b54c2c9ed55b44db656c12",
+      "published_sha256": "96fe113feb99ca171c5345dce9c30596941a341be9b54c2c9ed55b44db656c12",
+      "width": 1701,
+      "height": 838,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/12-engineer-home.jpg",
+      "phase": "final-review",
+      "original_sha256": "f1f97c16a22efe39ac4a4b65701210e2d3373cd49793aebdfb87f04ef7cd1386",
+      "published_sha256": "f1f97c16a22efe39ac4a4b65701210e2d3373cd49793aebdfb87f04ef7cd1386",
+      "width": 1701,
+      "height": 838,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/13-engineer-assigned.jpg",
+      "phase": "final-review",
+      "original_sha256": "489f0af1d29eed3a54f87bcf24f9e186423a769c029938d134f184f3a51b0c32",
+      "published_sha256": "489f0af1d29eed3a54f87bcf24f9e186423a769c029938d134f184f3a51b0c32",
+      "width": 1701,
+      "height": 1000,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/14-engineer-detail.jpg",
+      "phase": "final-review",
+      "original_sha256": "181d22bd20a3f839b7275033b2bbb645a3174887f704bb18af7d5adf82144e5d",
+      "published_sha256": "181d22bd20a3f839b7275033b2bbb645a3174887f704bb18af7d5adf82144e5d",
+      "width": 1701,
+      "height": 1476,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/15-start-processing.jpg",
+      "phase": "final-review",
+      "original_sha256": "19e4d5fd3f3c75bf5f07866daf40faa01968b2d6b082c7e9387be7a630862255",
+      "published_sha256": "19e4d5fd3f3c75bf5f07866daf40faa01968b2d6b082c7e9387be7a630862255",
+      "width": 1701,
+      "height": 1627,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/16-supervisor-home.jpg",
+      "phase": "final-review",
+      "original_sha256": "ba91d91464d7d3a88c18b0aafd2927b84e467655428090f1c9f864c9ac33eb57",
+      "published_sha256": "ba91d91464d7d3a88c18b0aafd2927b84e467655428090f1c9f864c9ac33eb57",
+      "width": 1701,
+      "height": 838,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/17-analytics-default.jpg",
+      "phase": "final-review",
+      "original_sha256": "1ccc2fecaa82f02f9dde7dc5a93b6b2189fd1777bfededd47771b09cc2bce904",
+      "published_sha256": "1ccc2fecaa82f02f9dde7dc5a93b6b2189fd1777bfededd47771b09cc2bce904",
+      "width": 1701,
+      "height": 1666,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/18-analytics-historical.jpg",
+      "phase": "final-review",
+      "original_sha256": "df1f6204f00de25d0e96ca0543dbcd63ac157c63e83d5d365e688618e707bc9b",
+      "published_sha256": "df1f6204f00de25d0e96ca0543dbcd63ac157c63e83d5d365e688618e707bc9b",
+      "width": 1701,
+      "height": 1666,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/19-analytics-drilldown.jpg",
+      "phase": "final-review",
+      "original_sha256": "4cc48e8bf9ff223490a5aea0211efd596568363d4ce357f3ec81f8c5912651a4",
+      "published_sha256": "4cc48e8bf9ff223490a5aea0211efd596568363d4ce357f3ec81f8c5912651a4",
+      "width": 1701,
+      "height": 1393,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/20-rule-list.jpg",
+      "phase": "final-review",
+      "original_sha256": "d3f6c3374ffe9d0b0fb1ca97762c8f130963a7b735b6082b2795133aeffc132e",
+      "published_sha256": "d3f6c3374ffe9d0b0fb1ca97762c8f130963a7b735b6082b2795133aeffc132e",
+      "width": 1701,
+      "height": 838,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/21-rule-editor-initial.jpg",
+      "phase": "final-review",
+      "original_sha256": "f7dab1cd3da5693b1745a0750e0c21356b527708b5f67fb202bf09a54e5e6e63",
+      "published_sha256": "f7dab1cd3da5693b1745a0750e0c21356b527708b5f67fb202bf09a54e5e6e63",
+      "width": 1701,
+      "height": 2300,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/22-notification-rule-filled.jpg",
+      "phase": "final-review",
+      "original_sha256": "ccfc881fe90711c4f5214de1fd66deef2b4fbe37f26fdba9f2358703bce3ef48",
+      "published_sha256": "ccfc881fe90711c4f5214de1fd66deef2b4fbe37f26fdba9f2358703bce3ef48",
+      "width": 1701,
+      "height": 2300,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/23-notification-rule-saved.jpg",
+      "phase": "final-review",
+      "original_sha256": "f6201ef1ca2c2096591443ecc488bce3542003ef7d828efb56c1027cf6bfe5b8",
+      "published_sha256": "f6201ef1ca2c2096591443ecc488bce3542003ef7d828efb56c1027cf6bfe5b8",
+      "width": 1701,
+      "height": 1032,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/24-rule-disabled.jpg",
+      "phase": "final-review",
+      "original_sha256": "99360b3d35560bb8d65a38177af7132c41b282f6b582ec781a4e8b5e303e4992",
+      "published_sha256": "99360b3d35560bb8d65a38177af7132c41b282f6b582ec781a4e8b5e303e4992",
+      "width": 1701,
+      "height": 1032,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/25-execution-records.jpg",
+      "phase": "final-review",
+      "original_sha256": "8a78395ca305c392a38ef0ecbdd32966cc9de031faca8fd0ee6a08cf4345f154",
+      "published_sha256": "8a78395ca305c392a38ef0ecbdd32966cc9de031faca8fd0ee6a08cf4345f154",
+      "width": 1701,
+      "height": 1139,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/26-resolution-form.jpg",
+      "phase": "final-review",
+      "original_sha256": "ed55c935502eec20c9a7cbf30fdfbd4f4f8010fda0b1f991a4537cdc5670bd7e",
+      "published_sha256": "ed55c935502eec20c9a7cbf30fdfbd4f4f8010fda0b1f991a4537cdc5670bd7e",
+      "width": 1701,
+      "height": 1556,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/27-awaiting-confirmation.jpg",
+      "phase": "final-review",
+      "original_sha256": "03bfcef0b4ef33a3689b5d38860e5c1114dcd7181886b73dc99382c85ac6cc6e",
+      "published_sha256": "03bfcef0b4ef33a3689b5d38860e5c1114dcd7181886b73dc99382c85ac6cc6e",
+      "width": 1701,
+      "height": 1834,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/28-requester-unread-badge.jpg",
+      "phase": "final-review",
+      "original_sha256": "f038d0ae5623e26ac3b7e04299725e11ab18050c5c711942e433ffeb18b7b1ff",
+      "published_sha256": "f038d0ae5623e26ac3b7e04299725e11ab18050c5c711942e433ffeb18b7b1ff",
+      "width": 1701,
+      "height": 1383,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/29-resolution-notification.jpg",
+      "phase": "final-review",
+      "original_sha256": "a95b2a83a1534711455ef989df1c0fce45cdbd9295ac08eef4f1ceba532bdd0d",
+      "published_sha256": "a95b2a83a1534711455ef989df1c0fce45cdbd9295ac08eef4f1ceba532bdd0d",
+      "width": 1701,
+      "height": 838,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/30-requester-confirm-or-reopen.jpg",
+      "phase": "final-review",
+      "original_sha256": "278f6a044ea9af65cc4ea0663b98d0c8ecf1980d15d17f15ce944ed1d2ccee07",
+      "published_sha256": "278f6a044ea9af65cc4ea0663b98d0c8ecf1980d15d17f15ce944ed1d2ccee07",
+      "width": 1701,
+      "height": 1764,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/31-reopened.jpg",
+      "phase": "final-review",
+      "original_sha256": "0b6b449a422bdfea932124d06d95ace48b56e9a32857e18b66b6af9a33619cce",
+      "published_sha256": "0b6b449a422bdfea932124d06d95ace48b56e9a32857e18b66b6af9a33619cce",
+      "width": 1701,
+      "height": 1915,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/32-resolved-again.jpg",
+      "phase": "final-review",
+      "original_sha256": "65ac0fc1e8518f119c3527b609807460d65a9851c9b2a78d009b8138a2a2d443",
+      "published_sha256": "65ac0fc1e8518f119c3527b609807460d65a9851c9b2a78d009b8138a2a2d443",
+      "width": 1701,
+      "height": 2038,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/33-closed-complete.jpg",
+      "phase": "final-review",
+      "original_sha256": "471734484ce6051105d474999e8b2f1b7fc51697fe21ee03499e6eb8d635091f",
+      "published_sha256": "471734484ce6051105d474999e8b2f1b7fc51697fe21ee03499e6eb8d635091f",
+      "width": 1701,
+      "height": 2119,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/34-requester-permission.jpg",
+      "phase": "final-review",
+      "original_sha256": "50fff2d2e4585aaa0d94cf3525e851098721dffa61708f049a997a78c0b4079b",
+      "published_sha256": "50fff2d2e4585aaa0d94cf3525e851098721dffa61708f049a997a78c0b4079b",
+      "width": 1701,
+      "height": 838,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/35-manual-claim-created.jpg",
+      "phase": "final-review",
+      "original_sha256": "4211daa475c1a408c1da36655d490509467bbcb8709f6a36178cd622a8f3eb4f",
+      "published_sha256": "4211daa475c1a408c1da36655d490509467bbcb8709f6a36178cd622a8f3eb4f",
+      "width": 1701,
+      "height": 1143,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/36-team-pending.jpg",
+      "phase": "final-review",
+      "original_sha256": "a5d76fdc9a373e40536bb545f58ea2d22aace298a91f053cbab8b831012d652a",
+      "published_sha256": "a5d76fdc9a373e40536bb545f58ea2d22aace298a91f053cbab8b831012d652a",
+      "width": 1701,
+      "height": 838,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/37-claimed.jpg",
+      "phase": "final-review",
+      "original_sha256": "53a0bee340d5bd7a4e4cc4c6014bfee37d5329bb40f94e240696ba169a680faf",
+      "published_sha256": "53a0bee340d5bd7a4e4cc4c6014bfee37d5329bb40f94e240696ba169a680faf",
+      "width": 1701,
+      "height": 1294,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/38-start-after-auto-comment.jpg",
+      "phase": "final-review",
+      "original_sha256": "db31d72356a9b123f67ec3af5645884db89781c30856a247b8b1210aa4e94257",
+      "published_sha256": "db31d72356a9b123f67ec3af5645884db89781c30856a247b8b1210aa4e94257",
+      "width": 1701,
+      "height": 1364,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/39-supervisor-transfer-form.jpg",
+      "phase": "final-review",
+      "original_sha256": "42d3aa588d53f428a5ad3ba34250c6e68485488ac89b35fc82661a4c9b7c601f",
+      "published_sha256": "42d3aa588d53f428a5ad3ba34250c6e68485488ac89b35fc82661a4c9b7c601f",
+      "width": 1701,
+      "height": 1344,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/40-transferred-team.jpg",
+      "phase": "final-review",
+      "original_sha256": "142480276839675c2225aede2e786a3996f2e3e909055f3c41f80c7d14de7032",
+      "published_sha256": "142480276839675c2225aede2e786a3996f2e3e909055f3c41f80c7d14de7032",
+      "width": 1701,
+      "height": 1538,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/41-execution-notification-result.jpg",
+      "phase": "final-review",
+      "original_sha256": "1f419f4e5d282ce90efc3e2f3f03a834ee986eda6f081cb38c4f97a259e20d36",
+      "published_sha256": "1f419f4e5d282ce90efc3e2f3f03a834ee986eda6f081cb38c4f97a259e20d36",
+      "width": 1701,
+      "height": 1927,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/42-execution-empty.jpg",
+      "phase": "final-review",
+      "original_sha256": "f04c6b5d981f01bea846730a5ac3679d3016d690ab959612890e00dae925d6c3",
+      "published_sha256": "f04c6b5d981f01bea846730a5ac3679d3016d690ab959612890e00dae925d6c3",
+      "width": 1701,
+      "height": 838,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/43-former-team-forbidden.jpg",
+      "phase": "final-review",
+      "original_sha256": "7a8757210527d47581fb2778049d57aa6253847225bf4301c2e8e3cac152edb1",
+      "published_sha256": "7a8757210527d47581fb2778049d57aa6253847225bf4301c2e8e3cac152edb1",
+      "width": 1701,
+      "height": 838,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/44-device-engineer-resolved.jpg",
+      "phase": "final-review",
+      "original_sha256": "9c0dd2a890767d6e65d4baa84c6c1749c9302430eb6aa65550d96714e171c33d",
+      "published_sha256": "9c0dd2a890767d6e65d4baa84c6c1749c9302430eb6aa65550d96714e171c33d",
+      "width": 1701,
+      "height": 1907,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/45-second-flow-closed.jpg",
+      "phase": "final-review",
+      "original_sha256": "9d7a2ac3a5eb2e91aad4f3322c4d761bd62411a5a9c819dd668ae9339de3e9d1",
+      "published_sha256": "9d7a2ac3a5eb2e91aad4f3322c4d761bd62411a5a9c819dd668ae9339de3e9d1",
+      "width": 1701,
+      "height": 1987,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/46-controlled-loading.jpg",
+      "phase": "final-review",
+      "original_sha256": "574ea1f221f3ed4ecbe74ce24b0bea7934e1f5d2a2a33276144ded3160db278f",
+      "published_sha256": "574ea1f221f3ed4ecbe74ce24b0bea7934e1f5d2a2a33276144ded3160db278f",
+      "width": 1701,
+      "height": 838,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/47-controlled-network-error.jpg",
+      "phase": "final-review",
+      "original_sha256": "72d7b18797dc08f8700104447f8b00b3b0bc7271ecb120f4c37539e7eb275e13",
+      "published_sha256": "72d7b18797dc08f8700104447f8b00b3b0bc7271ecb120f4c37539e7eb275e13",
+      "width": 1701,
+      "height": 838,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/48-network-restored.jpg",
+      "phase": "final-review",
+      "original_sha256": "78e1fcb964fd99b844cac2744adbbf8ad7f51132681af6da8b22aadced46a74c",
+      "published_sha256": "78e1fcb964fd99b844cac2744adbbf8ad7f51132681af6da8b22aadced46a74c",
+      "width": 1701,
+      "height": 1686,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/49-config-conflict.jpg",
+      "phase": "final-review",
+      "original_sha256": "d3a0e4487ff928106dd7420a5498e44cfcd4364e7e88cb06f25025f8fd8f577d",
+      "published_sha256": "d3a0e4487ff928106dd7420a5498e44cfcd4364e7e88cb06f25025f8fd8f577d",
+      "width": 1701,
+      "height": 2755,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/50-config-diff-review.jpg",
+      "phase": "final-review",
+      "original_sha256": "8abedb7ce00e6cfcc457914bee783a583534135b97b72c1d16e6c94190f4bfbc",
+      "published_sha256": "8abedb7ce00e6cfcc457914bee783a583534135b97b72c1d16e6c94190f4bfbc",
+      "width": 1701,
+      "height": 2909,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/51-cycle-terminal-record.jpg",
+      "phase": "final-review",
+      "original_sha256": "12b35023960bd64796e6c893062010da0b9210361452bdef5d95be1ffed0e450",
+      "published_sha256": "12b35023960bd64796e6c893062010da0b9210361452bdef5d95be1ffed0e450",
+      "width": 1701,
+      "height": 1139,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/52-cycle-rule-disabled.jpg",
+      "phase": "final-review",
+      "original_sha256": "501c3240ed162067a36146bf5043c453bac249d4a216cc7ed4f3b1a3558b4b0b",
+      "published_sha256": "501c3240ed162067a36146bf5043c453bac249d4a216cc7ed4f3b1a3558b4b0b",
+      "width": 1701,
+      "height": 1032,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/53-rule-delete-confirmation.jpg",
+      "phase": "final-review",
+      "original_sha256": "9e482be1f3d5006d58062b1c5abe6fcae6ce4a89fd8e62859551ab42dc44122a",
+      "published_sha256": "9e482be1f3d5006d58062b1c5abe6fcae6ce4a89fd8e62859551ab42dc44122a",
+      "width": 1701,
+      "height": 1168,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/54-rule-validation-error.jpg",
+      "phase": "final-review",
+      "original_sha256": "7dc37149231263de0e265c9006045cb7a7d2e702462aebfb0c5c312f74d223f7",
+      "published_sha256": "7dc37149231263de0e265c9006045cb7a7d2e702462aebfb0c5c312f74d223f7",
+      "width": 1701,
+      "height": 2663,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/55-final-rules.jpg",
+      "phase": "final-review",
+      "original_sha256": "ecffeffe80a738c6b064651c69a4c5a43f635976691c5aa4b49e6f7e12a38d5b",
+      "published_sha256": "ecffeffe80a738c6b064651c69a4c5a43f635976691c5aa4b49e6f7e12a38d5b",
+      "width": 1701,
+      "height": 1124,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/56-rule-deleted-final.jpg",
+      "phase": "final-review",
+      "original_sha256": "52d374cb0b5f7d7c1b510ceb6be90bf360481acb1ca245f1ecb44aa885ddd9d6",
+      "published_sha256": "52d374cb0b5f7d7c1b510ceb6be90bf360481acb1ca245f1ecb44aa885ddd9d6",
+      "width": 1701,
+      "height": 1124,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-review/screenshots/57-final-records.jpg",
+      "phase": "final-review",
+      "original_sha256": "b8fa5b127e7b5c22d884f074c372a689f8e3eb6b9cc32f15edc71c5b45825517",
+      "published_sha256": "b8fa5b127e7b5c22d884f074c372a689f8e3eb6b9cc32f15edc71c5b45825517",
+      "width": 1701,
+      "height": 2486,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/02-requester-home.jpg",
+      "phase": "final-polish",
+      "original_sha256": "cbc9a6b0d8a9ab5494d3772cc47f9d731c4819f82f5b3d61b8b5c650fb31c058",
+      "published_sha256": "cbc9a6b0d8a9ab5494d3772cc47f9d731c4819f82f5b3d61b8b5c650fb31c058",
+      "width": 1701,
+      "height": 1450,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/12-engineer-default.jpg",
+      "phase": "final-polish",
+      "original_sha256": "4c11cb482eda6a66cfb9ed0032f9f0e16993cf320cd045739f1bb61043e19281",
+      "published_sha256": "4c11cb482eda6a66cfb9ed0032f9f0e16993cf320cd045739f1bb61043e19281",
+      "width": 1701,
+      "height": 838,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/13-engineer-actionable-final.jpg",
+      "phase": "final-polish",
+      "original_sha256": "59f39a4d632caa9e7684371374718ab020459d5675650e4a00803c6d8fe822c4",
+      "published_sha256": "59f39a4d632caa9e7684371374718ab020459d5675650e4a00803c6d8fe822c4",
+      "width": 1701,
+      "height": 838,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/16-supervisor-default.jpg",
+      "phase": "final-polish",
+      "original_sha256": "cd7a6071fa7463e0fc1cb5023ab1aceebe0a2199daee737dfaef662bacfe1678",
+      "published_sha256": "cd7a6071fa7463e0fc1cb5023ab1aceebe0a2199daee737dfaef662bacfe1678",
+      "width": 1701,
+      "height": 1666,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/17-statistics-sync-separated.jpg",
+      "phase": "final-polish",
+      "original_sha256": "cd7a6071fa7463e0fc1cb5023ab1aceebe0a2199daee737dfaef662bacfe1678",
+      "published_sha256": "cd7a6071fa7463e0fc1cb5023ab1aceebe0a2199daee737dfaef662bacfe1678",
+      "width": 1701,
+      "height": 1666,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/18-statistics-historical.jpg",
+      "phase": "final-polish",
+      "original_sha256": "cdf51c30474d3c9de51decdfea43ead7fabd74343d81cca15d39cf64b57c7aeb",
+      "published_sha256": "cdf51c30474d3c9de51decdfea43ead7fabd74343d81cca15d39cf64b57c7aeb",
+      "width": 1701,
+      "height": 1666,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/21-rule-dialog-final.jpg",
+      "phase": "final-polish",
+      "original_sha256": "b1261827b11982208714c09ce8d44f889ffbbd93af815c181ad336f595ccdde3",
+      "published_sha256": "b1261827b11982208714c09ce8d44f889ffbbd93af815c181ad336f595ccdde3",
+      "width": 1701,
+      "height": 1014,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/21-rule-dialog.jpg",
+      "phase": "final-polish",
+      "original_sha256": "56f7184545c773f4da21444ad818724340b6a2513e00feccc9b85ec3c1c178cb",
+      "published_sha256": "56f7184545c773f4da21444ad818724340b6a2513e00feccc9b85ec3c1c178cb",
+      "width": 1701,
+      "height": 838,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/22-notification-live-preview.jpg",
+      "phase": "final-polish",
+      "original_sha256": "3e331ee7406d2193eafe95bbd27925e41acdad297a8ef400562af2a48df6fb66",
+      "published_sha256": "3e331ee7406d2193eafe95bbd27925e41acdad297a8ef400562af2a48df6fb66",
+      "width": 1701,
+      "height": 838,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/38-claim-notify-start.jpg",
+      "phase": "final-polish",
+      "original_sha256": "31ccae41f4cef2a52e752c22c6a64df4eb163bea3f00b5920a0296430c8da757",
+      "published_sha256": "31ccae41f4cef2a52e752c22c6a64df4eb163bea3f00b5920a0296430c8da757",
+      "width": 1701,
+      "height": 1374,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/39-search-detail-return.jpg",
+      "phase": "final-polish",
+      "original_sha256": "dbc024948184f9513b3363d8eb016224cb574b8ec272d67f729c6ad41d050f88",
+      "published_sha256": "dbc024948184f9513b3363d8eb016224cb574b8ec272d67f729c6ad41d050f88",
+      "width": 1701,
+      "height": 1590,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/41-records-human-filters.jpg",
+      "phase": "final-polish",
+      "original_sha256": "a1ab2b8ae3d63834d01b77f41fee99be771b3fcea779407d9421b96a2b52ff6d",
+      "published_sha256": "a1ab2b8ae3d63834d01b77f41fee99be771b3fcea779407d9421b96a2b52ff6d",
+      "width": 1701,
+      "height": 1295,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/49-config-conflict-final.jpg",
+      "phase": "final-polish",
+      "original_sha256": "d727386af1756e523130b8d58b7225fb11b2638690202626ee0c2aa3d391463b",
+      "published_sha256": "d727386af1756e523130b8d58b7225fb11b2638690202626ee0c2aa3d391463b",
+      "width": 1701,
+      "height": 1032,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/50-config-latest-list-final.jpg",
+      "phase": "final-polish",
+      "original_sha256": "6ba8dd13280d83ce85c4281362a3075d1dbca4c8611824ebe9a447bc5da51a79",
+      "published_sha256": "6ba8dd13280d83ce85c4281362a3075d1dbca4c8611824ebe9a447bc5da51a79",
+      "width": 1701,
+      "height": 1124,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/51-cycle-human-explanation-final.jpg",
+      "phase": "final-polish",
+      "original_sha256": "eae957e6ac21afa7ffe1ad45f5e8bffa8d12ed9662b49656583c6ec0cc5c6b83",
+      "published_sha256": "eae957e6ac21afa7ffe1ad45f5e8bffa8d12ed9662b49656583c6ec0cc5c6b83",
+      "width": 1701,
+      "height": 838,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/54-template-field-error.jpg",
+      "phase": "final-polish",
+      "original_sha256": "b5ec54cfded61959bfa57489845600fefd603bfaf4096f532dd6ba2cbcb3ab3e",
+      "published_sha256": "b5ec54cfded61959bfa57489845600fefd603bfaf4096f532dd6ba2cbcb3ab3e",
+      "width": 1701,
+      "height": 838,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/account-created.jpg",
+      "phase": "final-polish",
+      "original_sha256": "089df41c0390efa70c1f7cef28a0d6c60776ee9d4d9f5268ad1ebc7209f9a6d7",
+      "published_sha256": "089df41c0390efa70c1f7cef28a0d6c60776ee9d4d9f5268ad1ebc7209f9a6d7",
+      "width": 1701,
+      "height": 1143,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/claim-notification.jpg",
+      "phase": "final-polish",
+      "original_sha256": "12d5648be84f6e9ff1ced6f7b11d3618dc55c0464b11aaa8ae38c90ff08dd675",
+      "published_sha256": "12d5648be84f6e9ff1ced6f7b11d3618dc55c0464b11aaa8ae38c90ff08dd675",
+      "width": 1701,
+      "height": 838,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/claim-v2.jpg",
+      "phase": "final-polish",
+      "original_sha256": "e792c3ed412c7329537148b282d4b73e0643ef0914992ffd64f8cedcbb5c9a40",
+      "published_sha256": "e792c3ed412c7329537148b282d4b73e0643ef0914992ffd64f8cedcbb5c9a40",
+      "width": 1701,
+      "height": 1294,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/config-merged-with-other-rule-disabled.jpg",
+      "phase": "final-polish",
+      "original_sha256": "fe360699d38b08f0436bf6f28b0c904fd508792fe1217002f4ffd183629c9421",
+      "published_sha256": "fe360699d38b08f0436bf6f28b0c904fd508792fe1217002f4ffd183629c9421",
+      "width": 1701,
+      "height": 1032,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/cursor-explicit-requery.jpg",
+      "phase": "final-polish",
+      "original_sha256": "8a9d7b7e02c3d289628156f5609e1f32d31fc34a19fc45b3f4fe38139a127a49",
+      "published_sha256": "8a9d7b7e02c3d289628156f5609e1f32d31fc34a19fc45b3f4fe38139a127a49",
+      "width": 1701,
+      "height": 2005,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/cycle-technical-details-retained.jpg",
+      "phase": "final-polish",
+      "original_sha256": "37d961940e3718465284a036ec3fe5aa1b53a70d06c1e42cab1af1dabb647574",
+      "published_sha256": "5f8335afb072895d30488ae89258eca007d4e7505bfcaa62a91624271aaa8d32",
+      "width": 1701,
+      "height": 1496,
+      "redactions": [
+        {
+          "box_px": [
+            489,
+            746,
+            961,
+            769
+          ],
+          "reason": "运行标识或已遮蔽的密码字段"
+        },
+        {
+          "box_px": [
+            489,
+            771,
+            956,
+            793
+          ],
+          "reason": "运行标识或已遮蔽的密码字段"
+        },
+        {
+          "box_px": [
+            489,
+            796,
+            936,
+            820
+          ],
+          "reason": "运行标识或已遮蔽的密码字段"
+        }
+      ],
+      "method": "opaque pixel mask on real screenshot; original retained locally"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/delete-conflict-visible.jpg",
+      "phase": "final-polish",
+      "original_sha256": "dcc83b93621bb61c9abea2cf01ccc786b6a6022817f5ef7f7205ec62f4eadec4",
+      "published_sha256": "dcc83b93621bb61c9abea2cf01ccc786b6a6022817f5ef7f7205ec62f4eadec4",
+      "width": 1701,
+      "height": 1102,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/expired-deep-link-login.jpg",
+      "phase": "final-polish",
+      "original_sha256": "f3e31c7cca467b80483342e95e27fe058bc90ffc7990c52fc2af056d89ed440d",
+      "published_sha256": "f3e31c7cca467b80483342e95e27fe058bc90ffc7990c52fc2af056d89ed440d",
+      "width": 1701,
+      "height": 838,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/expired-deep-link-restored.jpg",
+      "phase": "final-polish",
+      "original_sha256": "e51d93d7dc4ca3540b8aa1d2e0108b2457edb47a9b04b23ec484a6a70b39a318",
+      "published_sha256": "e51d93d7dc4ca3540b8aa1d2e0108b2457edb47a9b04b23ec484a6a70b39a318",
+      "width": 1701,
+      "height": 1971,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/historical-frozen-rule-final.jpg",
+      "phase": "final-polish",
+      "original_sha256": "2738d3663e205b6b9024b1296bfd74a96c976b99c626ef85d8ebd7e9e619521e",
+      "published_sha256": "c8b23fd4b9655060f135e1fa71513ef4a411c838528ac739052884da243be9ab",
+      "width": 1701,
+      "height": 1679,
+      "redactions": [
+        {
+          "box_px": [
+            489,
+            712,
+            968,
+            734
+          ],
+          "reason": "运行标识或已遮蔽的密码字段"
+        },
+        {
+          "box_px": [
+            489,
+            739,
+            956,
+            761
+          ],
+          "reason": "运行标识或已遮蔽的密码字段"
+        }
+      ],
+      "method": "opaque pixel mask on real screenshot; original retained locally"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/historical-name-filter-final.jpg",
+      "phase": "final-polish",
+      "original_sha256": "eb53049cf44130394eb7dd407a8ed1eecacfc102953cc6652052c8263b3dcf3f",
+      "published_sha256": "eb53049cf44130394eb7dd407a8ed1eecacfc102953cc6652052c8263b3dcf3f",
+      "width": 1701,
+      "height": 838,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/invalid-cursor-rejected.jpg",
+      "phase": "final-polish",
+      "original_sha256": "ff71b32163aa2767dabcfe22a213e5989d16e33b04d1eb2a5c9b1d6cf6c1bc04",
+      "published_sha256": "ff71b32163aa2767dabcfe22a213e5989d16e33b04d1eb2a5c9b1d6cf6c1bc04",
+      "width": 1701,
+      "height": 1283,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/network-assigned-v2.jpg",
+      "phase": "final-polish",
+      "original_sha256": "c6f6f6762323677f18a366a6af81c6de206f0f91bfade0cb8cd1070bce33dcac",
+      "published_sha256": "c6f6f6762323677f18a366a6af81c6de206f0f91bfade0cb8cd1070bce33dcac",
+      "width": 1701,
+      "height": 1266,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/network-closed-v7.jpg",
+      "phase": "final-polish",
+      "original_sha256": "6c3eb0fe3dcb9ffe25735363ddfedfcfed8c8991f40be5661adec535646af7cc",
+      "published_sha256": "6c3eb0fe3dcb9ffe25735363ddfedfcfed8c8991f40be5661adec535646af7cc",
+      "width": 1701,
+      "height": 1909,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/network-resolved-v4.jpg",
+      "phase": "final-polish",
+      "original_sha256": "db80652d059ef21dfc0abc717fa28aae3e6528d9a9f49f016b16a9048a881ab4",
+      "published_sha256": "db80652d059ef21dfc0abc717fa28aae3e6528d9a9f49f016b16a9048a881ab4",
+      "width": 1701,
+      "height": 1695,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/notification-executed-final.jpg",
+      "phase": "final-polish",
+      "original_sha256": "2773aaeb3f99a373ed35e073caf1667098c05ed04e1db3bec4b9076ed9a5d191",
+      "published_sha256": "2773aaeb3f99a373ed35e073caf1667098c05ed04e1db3bec4b9076ed9a5d191",
+      "width": 1701,
+      "height": 838,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/notification-rule-saved.jpg",
+      "phase": "final-polish",
+      "original_sha256": "f76c1148ea404c03bd9b1515b4d1e742bdce8a71386c6ddc289cc55764c4582b",
+      "published_sha256": "f76c1148ea404c03bd9b1515b4d1e742bdce8a71386c6ddc289cc55764c4582b",
+      "width": 1701,
+      "height": 1014,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/reopen-network-v5.jpg",
+      "phase": "final-polish",
+      "original_sha256": "8a79440be288b12393c70fc9ebe8ca76a017e179f25cd5d0c7430bce7bf33b21",
+      "published_sha256": "8a79440be288b12393c70fc9ebe8ca76a017e179f25cd5d0c7430bce7bf33b21",
+      "width": 1701,
+      "height": 1705,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/requester-confirmation-guidance.jpg",
+      "phase": "final-polish",
+      "original_sha256": "3b07f5e57c4e5405d62059ceb1f994fe5c674baac257fc311aafff6783361416",
+      "published_sha256": "3b07f5e57c4e5405d62059ceb1f994fe5c674baac257fc311aafff6783361416",
+      "width": 1701,
+      "height": 1579,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/requester-management-denied-final.jpg",
+      "phase": "final-polish",
+      "original_sha256": "89f99e7586028347accf2951e16e5c37e58c3a8bb4664e33d97afff61e25e6a5",
+      "published_sha256": "89f99e7586028347accf2951e16e5c37e58c3a8bb4664e33d97afff61e25e6a5",
+      "width": 1701,
+      "height": 838,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/requester-records-denied-final.jpg",
+      "phase": "final-polish",
+      "original_sha256": "89f99e7586028347accf2951e16e5c37e58c3a8bb4664e33d97afff61e25e6a5",
+      "published_sha256": "89f99e7586028347accf2951e16e5c37e58c3a8bb4664e33d97afff61e25e6a5",
+      "width": 1701,
+      "height": 838,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/resolved-user-next-step.jpg",
+      "phase": "final-polish",
+      "original_sha256": "f8aad706824e5a35a164e09ca1d2dc1374ab580c8a5f474bc81bfb105422840b",
+      "published_sha256": "f8aad706824e5a35a164e09ca1d2dc1374ab580c8a5f474bc81bfb105422840b",
+      "width": 1701,
+      "height": 1649,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/rules-final-after-tests.jpg",
+      "phase": "final-polish",
+      "original_sha256": "8c241458ad0fe1091cbb1ff81950575c3a461f7cb0619d96038c897a6862bf14",
+      "published_sha256": "8c241458ad0fe1091cbb1ff81950575c3a461f7cb0619d96038c897a6862bf14",
+      "width": 1701,
+      "height": 1032,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/saving-completed-final.jpg",
+      "phase": "final-polish",
+      "original_sha256": "13b1a348ec9f554b62208adfe92bb55ae61acc88f8ed32e3166c3d3dd95e2750",
+      "published_sha256": "13b1a348ec9f554b62208adfe92bb55ae61acc88f8ed32e3166c3d3dd95e2750",
+      "width": 1701,
+      "height": 1032,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/saving-controls-locked.jpg",
+      "phase": "final-polish",
+      "original_sha256": "c65dc5df4a3b0b465c9d1da2fcf2734425a75005c9cd3cd951b0a6fec6d6ae28",
+      "published_sha256": "c65dc5df4a3b0b465c9d1da2fcf2734425a75005c9cd3cd951b0a6fec6d6ae28",
+      "width": 1701,
+      "height": 1014,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/search-context-restored.jpg",
+      "phase": "final-polish",
+      "original_sha256": "cc8d91bc4fd2d69054f067c766c05bbb0fbe1ea89522afdc777ee977554ca3c8",
+      "published_sha256": "cc8d91bc4fd2d69054f067c766c05bbb0fbe1ea89522afdc777ee977554ca3c8",
+      "width": 1701,
+      "height": 1317,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/search-page2.jpg",
+      "phase": "final-polish",
+      "original_sha256": "4bdd0fb215bb51a0c794a734a9e5bf035d5eb5b5945f08cb5d50516fcc918c5e",
+      "published_sha256": "4bdd0fb215bb51a0c794a734a9e5bf035d5eb5b5945f08cb5d50516fcc918c5e",
+      "width": 1701,
+      "height": 1317,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/session-draft-retained.jpg",
+      "phase": "final-polish",
+      "original_sha256": "3ac678c16dba8b6f4d86444e5fe81032f0b645263e6c22d6a6af3ea59b1bd453",
+      "published_sha256": "3ac678c16dba8b6f4d86444e5fe81032f0b645263e6c22d6a6af3ea59b1bd453",
+      "width": 1701,
+      "height": 1124,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/session-expired-with-return.jpg",
+      "phase": "final-polish",
+      "original_sha256": "203dca1a6b323265401ff87f78f65848d6d3a22f40db54504f91c88045f348c6",
+      "published_sha256": "203dca1a6b323265401ff87f78f65848d6d3a22f40db54504f91c88045f348c6",
+      "width": 1701,
+      "height": 838,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/final-polish/screenshots/after/true-version-conflict.jpg",
+      "phase": "final-polish",
+      "original_sha256": "303d4abccdde2aae1726efd731948ddaba89a2d1eddc650d5843d39eda02761a",
+      "published_sha256": "303d4abccdde2aae1726efd731948ddaba89a2d1eddc650d5843d39eda02761a",
+      "width": 1701,
+      "height": 1396,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/product-completion/screenshots/automation-rules.png",
+      "phase": "product-completion",
+      "original_sha256": "f26de47fcb18436378d99d61e18e056e06b884cea33378a59aeeb33909713a5b",
+      "published_sha256": "f26de47fcb18436378d99d61e18e056e06b884cea33378a59aeeb33909713a5b",
+      "width": 1440,
+      "height": 1049,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/product-completion/screenshots/cycle-explanation.png",
+      "phase": "product-completion",
+      "original_sha256": "d88e1e6292ac78079c6537806f3e36966ec0c18ab740b6f2753f997ec2146a60",
+      "published_sha256": "8e9ee8cf101836c53e8ee1b71e1a2e6cb4af4c8e539541ced6383af2755698be",
+      "width": 1440,
+      "height": 2021,
+      "redactions": [
+        {
+          "box_px": [
+            454,
+            808,
+            923,
+            827
+          ],
+          "reason": "运行标识或已遮蔽的密码字段"
+        },
+        {
+          "box_px": [
+            457,
+            832,
+            923,
+            856
+          ],
+          "reason": "运行标识或已遮蔽的密码字段"
+        },
+        {
+          "box_px": [
+            457,
+            861,
+            935,
+            886
+          ],
+          "reason": "运行标识或已遮蔽的密码字段"
+        }
+      ],
+      "method": "opaque pixel mask on real screenshot; original retained locally"
+    },
+    {
+      "file": "docs/reviews/product-completion/screenshots/notification-editor.png",
+      "phase": "product-completion",
+      "original_sha256": "c033b6b4e4363b2de9cceefb51de20d1d81df98805a77cbab9f43c8c5d1ad478",
+      "published_sha256": "c033b6b4e4363b2de9cceefb51de20d1d81df98805a77cbab9f43c8c5d1ad478",
+      "width": 1130,
+      "height": 1538,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    },
+    {
+      "file": "docs/reviews/product-completion/screenshots/unread-notification.png",
+      "phase": "product-completion",
+      "original_sha256": "94b3aec9f671ca1bcb6fa649cbdf2aec0973a120728673387663d747230933c8",
+      "published_sha256": "94b3aec9f671ca1bcb6fa649cbdf2aec0973a120728673387663d747230933c8",
+      "width": 1440,
+      "height": 1000,
+      "redactions": [],
+      "method": "unchanged real screenshot"
+    }
+  ]
+}

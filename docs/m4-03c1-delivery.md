@@ -1,6 +1,6 @@
 # TicketPulse M4-03C1：持久读目标选择与新鲜推广证明
 
-C1 已实现持久读选择、PLANNED／CANCELLED 恢复合同，以及在新的业务冻结下重新验证目的投影的能力。真实验证使用新增的独立 MySQL、Kafka、ES、CK；API 仍按原启动配置读取旧 ACTIVE。本轮没有提交读选择、重启 API、迁移 Offset 或执行正式回滚。最终验收结果以 [test-summary.json](../artifacts/m4-03c1/test-summary.json) 和 [closeout.json](../artifacts/m4-03c1/closeout.json) 为准。
+C1 已实现持久读选择、PLANNED／CANCELLED 恢复合同，以及在新的业务冻结下重新验证目的投影的能力。真实验证使用新增的独立 MySQL、Kafka、ES、CK；API 仍按原启动配置读取旧 ACTIVE。本轮没有提交读选择、重启 API、迁移 Offset 或执行正式回滚。最终验收结果以 [test-summary.json](evidence/index.md#m4-03c1) 和 [closeout.json](evidence/index.md#m4-03c1) 为准。
 
 本报告区分四类证据：[CODE] 当前实现；[RUNTIME] 本轮真实执行；[INFER] 方案及边界判断；[UNKNOWN] 尚未验证。所有源码定位均重新从 live repository 读取。
 
@@ -18,11 +18,11 @@ C1 已实现持久读选择、PLANNED／CANCELLED 恢复合同，以及在新的
 
 | 基线产物 | 用途 |
 | --- | --- |
-| [baseline-source-manifest.json](../artifacts/m4-03c1/baseline-source-manifest.json) | 全部实施前源码、配置和文档的哈希与模式 |
-| [baseline-source.tar.gz](../artifacts/m4-03c1/baseline-source.tar.gz) | 没有HEAD时可重建的原字节 |
-| [preflight-source.json](../artifacts/m4-03c1/preflight-source.json) | 与B最终清单比较，确认无既存代码差异 |
-| [source-facts.json](../artifacts/m4-03c1/source-facts.json) | 冻结、标记、Offset、Reconcile与API调用链事实 |
-| [previous-evidence-manifest.json](../artifacts/m4-03c1/previous-evidence-manifest.json) | 6,451个历史证据文件的实施前哈希 |
+| [baseline-source-manifest.json](evidence/index.md#m4-03c1) | 全部实施前源码、配置和文档的哈希与模式 |
+| [baseline-source.tar.gz](evidence/index.md#m4-03c1) | 没有HEAD时可重建的原字节 |
+| [preflight-source.json](evidence/index.md#m4-03c1) | 与B最终清单比较，确认无既存代码差异 |
+| [source-facts.json](evidence/index.md#m4-03c1) | 冻结、标记、Offset、Reconcile与API调用链事实 |
+| [previous-evidence-manifest.json](evidence/index.md#m4-03c1) | 6,451个历史证据文件的实施前哈希 |
 
 [CODE] 实际改动如下。没有修改原Version.Contract、Handoff、consumer group生成、pinned offsets、writer ownership、CDC发布协议或M3统计SQL。原API二进制入口、Search/Analytics读路径、标准消费者源码保持实施前字节。
 
@@ -41,7 +41,7 @@ C1 已实现持久读选择、PLANNED／CANCELLED 恢复合同，以及在新的
 | [m403c1_preservation.py](../scripts/m403c1_preservation.py)、[m403c1_package.py](../scripts/m403c1_package.py) | 原演示只读观察、源码与历史哈希、完整Diff和逐字节重建 |
 | 本报告 | 实施合同、运行证据与C2边界 |
 
-完整文件清单和原／新字节见 [file-manifest.json](../artifacts/m4-03c1/file-manifest.json)、[完整Diff](../artifacts/m4-03c1/full.diff)、[最终源码归档](../artifacts/m4-03c1/final-source.tar.gz)。历史文档，包括A/B与C0报告，保留原字节。
+完整文件清单和原／新字节见 [file-manifest.json](evidence/index.md#m4-03c1)、[完整Diff](evidence/index.md#m4-03c1)、[最终源码归档](evidence/index.md#m4-03c1)。历史文档，包括A/B与C0报告，保留原字节。
 
 ## 2. 013安装、功能初始化与读选择
 
@@ -106,17 +106,17 @@ CK数据库UUID是C1额外保存的身份事实。[readCKDatabaseUUID:115](../in
 | 新freeze_id / revision | 572c96160b16e8d6d4bc45204a75bb69 / 3 |
 | read_revision / stage | 1 / PLANNED |
 | 本次marker_id | 7bcfe14d4aaa35cd1ef8edafda5404f5 |
-| CK数据库UUID | 32ea089e-ab0a-41dc-a5e9-7abb1cb8bf4b |
+| CK数据库UUID | [UUID已脱敏] |
 | ES和CK各分区marker Offset | 0→36，1→31，2→24 |
 | ES和CK各分区实际committed | 0→37，1→32，2→25；全部保留范围内 |
 | 完整报告SHA-256 | cd707539a13792f2e6f7d3d07a8034a9b4ae1c86548ee83aa702aba81e16fd05 |
 | 完整proof SHA-256 | c0b28efae58d94ff89aef41fd218230b1d1454cabd2f02794d311f191116bb48 |
 
-完整原始数据见 [primary-proof.json](../artifacts/m4-03c1/primary-proof.json)、[proof-vector.json](../artifacts/m4-03c1/proof-vector.json)、[full-reconcile.json](../artifacts/m4-03c1/full-reconcile.json) 及 [主实验日志](../artifacts/m4-03c1/runs/20261115T024912.213379Z-focused/integration.log)。摘要来自规范JSON；文件排版或MySQL JSON键顺序不是业务摘要。
+完整原始数据见 [primary-proof.json](evidence/index.md#m4-03c1)、[proof-vector.json](evidence/index.md#m4-03c1)、[full-reconcile.json](evidence/index.md#m4-03c1) 及 [主实验日志](evidence/index.md#m4-03c1)。摘要来自规范JSON；文件排版或MySQL JSON键顺序不是业务摘要。
 
 ## 5. 故障矩阵与恢复证据
 
-[RUNTIME] C1专项12个顶层测试通过，包含5个独立身份故障子场景和5个真实SIGKILL边界。子进程辅助测试在父运行中SKIP，实际由崩溃测试创建子进程执行；不将SKIP计为PASS。用户18项要求及额外守卫映射见 [fault-matrix.json](../artifacts/m4-03c1/fault-matrix.json)。
+[RUNTIME] C1专项12个顶层测试通过，包含5个独立身份故障子场景和5个真实SIGKILL边界。子进程辅助测试在父运行中SKIP，实际由崩溃测试创建子进程执行；不将SKIP计为PASS。用户18项要求及额外守卫映射见 [fault-matrix.json](evidence/index.md#m4-03c1)。
 
 | 故障／场景 | 实际观察 |
 | --- | --- |
@@ -148,13 +148,13 @@ CK数据库UUID是C1额外保存的身份事实。[readCKDatabaseUUID:115](../in
 
 | 运行 | 命令 | 最终结果与日志 |
 | --- | --- | --- |
-| C1专项 | `python3 scripts/m403c1_suite.py focused` | 12顶层PASS、5身份子场景、5SIGKILL边界；[日志](../artifacts/m4-03c1/runs/20261115T024912.213379Z-focused/integration.log) |
+| C1专项 | `python3 scripts/m403c1_suite.py focused` | 12顶层PASS、5身份子场景、5SIGKILL边界；[日志](evidence/index.md#m4-03c1) |
 | A基础 | `python3 scripts/m403c1_suite.py foundations` | 7项PASS；冻结排空、只读、CDC、稳定密钥游标、身份检查 |
 | B交接 | `python3 scripts/m403c1_suite.py handoff` | 21项PASS；精确offset、重放、重平衡、UUID／保留范围、独立状态、CLI |
 | M1–M5相关 | `python3 scripts/m403c1_suite.py regression` | MySQL78项+syncpipe11项PASS；业务权限、搜索、M3 Gold、重建及M5局部回归 |
 | 静态 | `python3 scripts/m403c1_suite.py static` | Go race单测、go vet、3个Python测试PASS |
 
-各轮精确命令、启动／结束时间、源码哈希、身份和资源采样链接统一列在 [test-summary.json](../artifacts/m4-03c1/test-summary.json)。没有重新运行历史M4-02三Broker矩阵或M5长时间容量实验，旧报告只作历史边界证据。
+各轮精确命令、启动／结束时间、源码哈希、身份和资源采样链接统一列在 [test-summary.json](evidence/index.md#m4-03c1)。没有重新运行历史M4-02三Broker矩阵或M5长时间容量实验，旧报告只作历史边界证据。
 
 完整复现的独立入口：
 
@@ -189,7 +189,7 @@ ticketpulse-control -mode=read-cancel -operation=operator_plan
 
 原CDC持续运行会发布周期标记，因此其检查点和两个原组提交会自然前进。本轮保留前后原始观察，不要求它们数值静止，也不把自然推进误称迁移。原位置是否单调和进程仍在由收尾证据判断；业务、投影内容及目标身份保持不变。
 
-[CODE] 包装阶段再次核对6,451个历史文件的SHA-256，以及关键A/B合同、标准消费、CDC和原API源码字节；结果见 [previous-evidence-preservation.json](../artifacts/m4-03c1/previous-evidence-preservation.json) 和closeout。完整Diff在临时目录从基线应用后比较全部最终字节，最终归档也逐文件读回，结果见 [diff-verification.json](../artifacts/m4-03c1/diff-verification.json)。没有暂存、提交、推送。
+[CODE] 包装阶段再次核对6,451个历史文件的SHA-256，以及关键A/B合同、标准消费、CDC和原API源码字节；结果见 [previous-evidence-preservation.json](evidence/index.md#m4-03c1) 和closeout。完整Diff在临时目录从基线应用后比较全部最终字节，最终归档也逐文件读回，结果见 [diff-verification.json](evidence/index.md#m4-03c1)。没有暂存、提交、推送。
 
 ## 8. 边界、风险与C2准确缺口
 

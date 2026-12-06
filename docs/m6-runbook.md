@@ -8,7 +8,7 @@
 
 [RUNTIME] 本机验证 MySQL 8.4.5、Kafka 4.4.0/Temurin 21、ES 8.17.5、CK 26.10.2.103、Redis 7.4.7。原生启动脚本面向 macOS arm64；Docker/Linux 完整部署、Redis Cluster、跨主机 HA 尚未验收。保留的旧发行包已经校验，空下载缓存的全部组件安装未在 M6 重跑。
 
-先核对当前分支和文件。M6 工作分支为 feat/m6-final-automation；未提交改动也是本次交付的一部分，HEAD 仍为 b881aaf04b5d3964a6054ed6dac2e00055718e60。不要用 HEAD 的文件归档代替包含 M6 的工作区。
+正式实现已完整提交并封存于 `v1.0.0-final`（caa6ec0fa9162c6b803e90729daa6f7e9caeb43c），共382项文件。启动前仍核对当前分支和工作区；后续文档提交不改变封存版本。
 
 ~~~bash
 git status --short --branch
@@ -62,7 +62,7 @@ python3 -B scripts/m6_project.py start --marker .local/m6-final/project-runs/<ru
 python3 -B scripts/m6_project.py status --marker .local/m6-final/project-runs/<run>/marker.json
 ~~~
 
-打开 http://127.0.0.1:18103。账号包括 alice、it-agent、device-agent、supervisor；本次随机密码仅在 marker 所属 login.json。连接环境仅在 environment.json，文件权限 0600，不能投屏、回显、提交或上传。
+打开 页面路由 /。账号包括 alice、it-agent、device-agent、supervisor；本次随机密码仅在 marker 所属 login.json。连接环境仅在 environment.json，文件权限 0600，不能投屏、回显、提交或上传。
 
 新演示默认示例为“创建分配、负责人变化通知当前负责人”，通知不增加版本；原自动评论与循环门禁保留，已有用户集合不自动替换。最终产品补全已提供 `/automation` 配置页、执行记录页和 `/notifications` 消息中心，主管可直接配置通知；正式演示见最终产品交付。
 

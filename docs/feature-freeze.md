@@ -60,3 +60,7 @@
 | 技术决策 | [final-decisions.md](final-decisions.md) |
 | 原始证据索引 | [m6-evidence-index.md](m6-evidence-index.md) |
 | 全量技术学习 | [ticketpulse-technical-study-manual.md](ticketpulse-technical-study-manual.md) |
+
+## 公开资料与后续学习
+
+2026-12-06完整382项实现已提交并封存于 `v1.0.0-final`（caa6ec0fa9162c6b803e90729daa6f7e9caeb43c）。之后只整理公开文档与真实截图，不修改业务代码或移动标签。公开材料、脱敏及证据边界见[文档交付记录](documentation-publication.md)。项目继续处于 **FEATURE_COMPLETE — FINAL_POLISH_VERIFIED**，仅进入源码学习、故障复盘与面试准备。
