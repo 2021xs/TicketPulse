@@ -108,6 +108,9 @@ func logControl(ctx context.Context, tx *sql.Tx, operation, id string, details a
 }
 
 func Freeze(ctx context.Context, db *sql.DB, reason string) (Gate, error) {
+	if err := RejectRetiredState(ctx, db); err != nil {
+		return Gate{}, err
+	}
 	if strings.TrimSpace(reason) == "" || len([]rune(reason)) > 500 {
 		return Gate{}, fmt.Errorf("freeze requires a reason of 1–500 characters")
 	}
@@ -164,26 +167,7 @@ func Resume(ctx context.Context, db *sql.DB, freezeID string) (Gate, error) {
 	if g.State != "FROZEN" || g.FreezeID == nil || *g.FreezeID != freezeID {
 		return g, fmt.Errorf("freeze identity changed; resume rejected")
 	}
-	// Holding the exclusive gate prevents a new handoff intent from racing this
-	// resume. A crash cannot clear an incomplete handoff's maintenance boundary.
-	var pending int
-	err = tx.QueryRowContext(ctx, "SELECT COUNT(*) FROM sync_projection_handoffs WHERE phase<>'VERIFIED'").Scan(&pending)
-	if err != nil && !MissingTable(err) {
-		return g, err
-	}
-	if MissingTable(err) {
-		var installed bool
-		if installed, err = HandoffInstalled(ctx, tx); err != nil {
-			return g, err
-		}
-		if installed {
-			return g, fmt.Errorf("HANDOFF_METADATA_UNAVAILABLE: installed handoff table unavailable; resume refused")
-		}
-	}
-	if pending != 0 {
-		return g, fmt.Errorf("HANDOFF_INCOMPLETE: business resume requires VERIFIED handoff")
-	}
-	if err = CheckReadResume(ctx, tx, g); err != nil {
+	if err = RejectRetiredState(ctx, tx); err != nil {
 		return g, err
 	}
 	if _, err = tx.ExecContext(ctx, "UPDATE sync_business_write_gate SET state='OPEN',revision=revision+1,freeze_id=NULL,reason='',frozen_at=NULL,updated_at=UTC_TIMESTAMP(6) WHERE gate_id=1"); err != nil {

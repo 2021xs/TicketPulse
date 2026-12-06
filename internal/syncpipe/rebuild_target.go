@@ -55,7 +55,7 @@ func (r *Rebuilder) targets(ctx context.Context, j *RebuildJob) (*search.Elastic
 	}
 	saveIdentity := func() error {
 		data, _ := json.Marshal(identities)
-		_, err := r.Store.DB.ExecContext(ctx, `UPDATE sync_rebuild_jobs SET target_identity=?,updated_at=UTC_TIMESTAMP(6) WHERE job_id=?`, data, j.ID)
+		_, err := r.controlExec(ctx, `UPDATE sync_rebuild_jobs SET target_identity=?,updated_at=UTC_TIMESTAMP(6) WHERE job_id=?`, data, j.ID)
 		j.Identity = identities
 		return err
 	}
@@ -116,7 +116,7 @@ func (r *Rebuilder) targets(ctx context.Context, j *RebuildJob) (*search.Elastic
 		}
 	}
 	data, _ := json.Marshal(identities)
-	if _, err = r.Store.DB.ExecContext(ctx, `UPDATE sync_rebuild_jobs SET target_identity=?,updated_at=UTC_TIMESTAMP(6) WHERE job_id=?`, data, j.ID); err != nil {
+	if _, err = r.controlExec(ctx, `UPDATE sync_rebuild_jobs SET target_identity=?,updated_at=UTC_TIMESTAMP(6) WHERE job_id=?`, data, j.ID); err != nil {
 		return nil, nil, err
 	}
 	j.Identity = identities
@@ -126,6 +126,11 @@ func (r *Rebuilder) targets(ctx context.Context, j *RebuildJob) (*search.Elastic
 	return es, ck, nil
 }
 func (r *Rebuilder) verifyIdentities(ctx context.Context, j RebuildJob, es *search.Elasticsearch, ck *analytics.ClickHouse) error {
+	if r.jobLock != nil {
+		if err := r.jobLock.check(ctx); err != nil {
+			return err
+		}
+	}
 	// A long-running follower must detect a same-name topic replacement before
 	// applying a fetched batch, not only when its Kafka client is opened.
 	topics, err := r.Queue.Admin.ListTopics(ctx, r.Queue.Topic)

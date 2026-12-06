@@ -80,7 +80,7 @@ func TestM6ProductNotificationCurrentVersionRedisAndInflight(t *testing.T) {
 	rule := notifyRule(2, "created", "creator")
 	m6save(t, m, []automation.Rule{rule}, 1, true)
 	c := m6processor(t, m)
-	bad, err := flowlimit.NewRedis("127.0.0.1:16382", "", flowlimit.Config{Global: flowlimit.Limit{Rate: 10, Burst: 2}, Organization: flowlimit.Limit{Rate: 10, Burst: 2}, Prefix: fmt.Sprintf("notify_%d", time.Now().UnixNano()), Algorithm: "token"})
+	bad, err := flowlimit.NewRedis("127.0.0.1:16382", "", flowlimit.Config{Global: flowlimit.Limit{Rate: 10, Burst: 2}, Organization: flowlimit.Limit{Rate: 10, Burst: 2}, Prefix: fmt.Sprintf("notify_%d", time.Now().UnixNano())})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -94,7 +94,7 @@ func TestM6ProductNotificationCurrentVersionRedisAndInflight(t *testing.T) {
 	if notificationCount(t, m, h.TicketID) != 0 {
 		t.Fatal("quota failure sent notification")
 	}
-	c.Quota = nil
+	c.Quota = allowTestQuota{}
 	c.Inflight = 1
 	if err = c.Init(context.Background()); err != nil {
 		t.Fatal(err)
@@ -117,7 +117,7 @@ func TestM6ProductNotificationCurrentVersionRedisAndInflight(t *testing.T) {
 		t.Fatal(err)
 	}
 	c.Hooks = nil
-	good, err := flowlimit.NewRedis("127.0.0.1:16381", "", flowlimit.Config{Global: flowlimit.Limit{Rate: 10, Burst: 2}, Organization: flowlimit.Limit{Rate: 10, Burst: 2}, Prefix: fmt.Sprintf("notify_good_%d", time.Now().UnixNano()), Algorithm: "token"})
+	good, err := flowlimit.NewRedis("127.0.0.1:16381", "", flowlimit.Config{Global: flowlimit.Limit{Rate: 10, Burst: 2}, Organization: flowlimit.Limit{Rate: 10, Burst: 2}, Prefix: fmt.Sprintf("notify_good_%d", time.Now().UnixNano())})
 	if err != nil {
 		t.Fatal(err)
 	}

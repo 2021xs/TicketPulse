@@ -7,8 +7,6 @@ import (
 	"strings"
 	"time"
 	"unicode/utf8"
-
-	"ticketpulse/internal/projection"
 )
 
 type Checkpoint struct {
@@ -16,12 +14,11 @@ type Checkpoint struct {
 	BootstrapComplete bool `json:"bootstrap_complete"`
 }
 type StateStore struct {
-	DB        *sql.DB
-	Schema    string
-	Consumer  string // empty/es uses the M2 table; ck uses its independent delivery table.
-	VersionID string // empty preserves the original M2/M3 progress namespace.
-	GroupID   string
-	Writer    *projection.WriterLease
+	DB       *sql.DB
+	Schema   string
+	Consumer string // empty/es uses the M2 table; ck uses its independent delivery table.
+	// empty preserves the original M2/M3 progress namespace.
+
 }
 
 func (s *StateStore) ForConsumer(component string) *StateStore {
@@ -74,9 +71,7 @@ func (s *StateStore) SaveCheckpoint(ctx context.Context, p Position, bootstrap b
 }
 
 func (s *StateStore) Heartbeat(ctx context.Context, component, state string, eventAt *time.Time, lastError error) error {
-	if s.VersionID != "" {
-		return s.targetHeartbeat(ctx, component, state, eventAt, lastError)
-	}
+
 	var problem any
 	if lastError != nil {
 		problem = safeText(lastError.Error(), 1000)
@@ -87,9 +82,7 @@ func (s *StateStore) Heartbeat(ctx context.Context, component, state string, eve
 
 // attemptDelta counts actual downstream attempts, never terminal writes.
 func (s *StateStore) Delivery(ctx context.Context, ref RecordRef, event Event, status string, attemptDelta int, problem error, payload []byte) error {
-	if s.VersionID != "" {
-		return s.targetDelivery(ctx, ref, event, status, attemptDelta, problem, payload)
-	}
+
 	var message any
 	if problem != nil {
 		message = safeText(problem.Error(), 1000)
@@ -113,9 +106,7 @@ func (s *StateStore) Delivery(ctx context.Context, ref RecordRef, event Event, s
 	return err
 }
 func (s *StateStore) ReplayPayload(ctx context.Context, ref RecordRef) ([]byte, error) {
-	if s.VersionID != "" {
-		return s.targetReplayPayload(ctx, ref)
-	}
+
 	var data []byte
 	err := s.DB.QueryRowContext(ctx, "SELECT isolated_payload FROM "+s.deliveryTable()+" WHERE topic=? AND partition_id=? AND record_offset=? AND status='isolated'", ref.Topic, ref.Partition, ref.Offset).Scan(&data)
 	return data, err
@@ -132,9 +123,7 @@ func safeText(value string, maxBytes int) string {
 	return value
 }
 func (s *StateStore) RecordRecovery(ctx context.Context, original, recovery RecordRef) error {
-	if s.VersionID != "" {
-		return s.targetRecordRecovery(ctx, original, recovery)
-	}
+
 	if original.Topic != recovery.Topic {
 		return fmt.Errorf("recovery topic differs")
 	}
@@ -145,9 +134,7 @@ func (s *StateStore) RecordRecovery(ctx context.Context, original, recovery Reco
 	return s.FinishRecoveries(ctx, recovery)
 }
 func (s *StateStore) FinishRecoveries(ctx context.Context, ref RecordRef) error {
-	if s.VersionID != "" {
-		return s.targetFinishRecoveries(ctx, ref)
-	}
+
 	table := s.deliveryTable()
 	_, err := s.DB.ExecContext(ctx, `UPDATE `+table+` original JOIN `+table+` replay ON replay.topic=original.topic AND replay.partition_id=original.recovery_partition AND replay.record_offset=original.recovery_offset SET original.status='recovered' WHERE original.status='isolated' AND replay.topic=? AND replay.partition_id=? AND replay.record_offset=? AND replay.status IN ('applied','duplicate_or_old')`, ref.Topic, ref.Partition, ref.Offset)
 	return err
@@ -155,11 +142,10 @@ func (s *StateStore) FinishRecoveries(ctx context.Context, ref RecordRef) error 
 
 // Idle polling touches liveness without erasing a persisted retry/isolation state.
 func (s *StateStore) KeepAlive(ctx context.Context, component string) func() {
-	if s.VersionID != "" && component != s.Consumer {
-		// Preserve the legacy stop-function signature, but do not start a
-		// heartbeat loop for a namespace this registered writer does not own.
-		return func() {}
-	}
+
+	// Preserve the legacy stop-function signature, but do not start a
+	// heartbeat loop for a namespace this registered writer does not own.
+
 	beatCtx, cancel := context.WithCancel(ctx)
 	done := make(chan struct{})
 	go func() {
@@ -171,12 +157,7 @@ func (s *StateStore) KeepAlive(ctx context.Context, component string) func() {
 			case <-beatCtx.Done():
 				return
 			case <-tick.C:
-				if s.VersionID != "" {
-					if s.writerCheck(beatCtx) == nil {
-						_, _ = s.DB.ExecContext(beatCtx, "UPDATE sync_projection_worker_state SET heartbeat_at=UTC_TIMESTAMP(6) WHERE version_id=? AND component=? AND group_id=? AND owner_epoch=?", s.VersionID, component, s.GroupID, s.Writer.Epoch)
-					}
-					continue
-				}
+
 				_, _ = s.DB.ExecContext(beatCtx, "UPDATE sync_worker_state SET heartbeat_at=UTC_TIMESTAMP(6) WHERE component=?", component)
 			}
 		}

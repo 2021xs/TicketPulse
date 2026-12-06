@@ -60,7 +60,7 @@ func (r *Rebuilder) barrier(ctx context.Context, j *RebuildJob) error {
 		return err
 	}
 	id := hex.EncodeToString(raw)
-	tx, err := r.Store.DB.BeginTx(ctx, nil)
+	tx, err := r.controlBegin(ctx, nil)
 	if err != nil {
 		return err
 	}
@@ -94,9 +94,7 @@ func (r *Rebuilder) catchup(ctx context.Context, j *RebuildJob, es *search.Elast
 	}
 	confirmed := map[int32]bool{}
 	for ctx.Err() == nil {
-		if err = r.checkWriter(ctx, j.ID); err != nil {
-			return err
-		}
+
 		pollCtx, cancel := context.WithTimeout(ctx, time.Second)
 		fetched := client.PollRecords(pollCtx, j.Options.BatchSize)
 		cancel()
@@ -112,9 +110,7 @@ func (r *Rebuilder) catchup(ctx context.Context, j *RebuildJob, es *search.Elast
 			return fmt.Errorf("rebuild increment read failed: %w", err)
 		}
 		for _, record := range fetched.Records() {
-			if err = r.checkWriter(ctx, j.ID); err != nil {
-				return err
-			}
+
 			if record.Offset < j.NextOffsets[record.Partition] {
 				continue
 			}
@@ -128,7 +124,7 @@ func (r *Rebuilder) catchup(ctx context.Context, j *RebuildJob, es *search.Elast
 			if event.Commit != nil && event.Commit.ServerUUID != j.SourceUUID {
 				return fmt.Errorf("REBUILD_SOURCE_CHANGED: increment belongs to another MySQL UUID")
 			}
-			if err = r.apply(ctx, es, ck, event); err != nil {
+			if err = r.apply(ctx, *j, es, ck, event); err != nil {
 				_ = r.log(ctx, j.ID, "catchup", "record_failed", map[string]any{"record": Reference(record), "event_id": event.ID, "error": err.Error()})
 				return err
 			}
@@ -138,12 +134,11 @@ func (r *Rebuilder) catchup(ctx context.Context, j *RebuildJob, es *search.Elast
 				barrier = j.BarrierID
 				confirmed[record.Partition] = true
 			}
-			for _, lease := range r.writerLeases {
-				if err = lease.Check(ctx); err != nil {
-					return err
-				}
+
+			if err = r.verifyIdentities(ctx, *j, es, ck); err != nil {
+				return err
 			}
-			_, err = r.Store.DB.ExecContext(ctx, `UPDATE sync_rebuild_offsets SET next_offset=?,barrier_id=COALESCE(?,barrier_id) WHERE job_id=? AND partition_id=?`, record.Offset+1, barrier, j.ID, record.Partition)
+			_, err = r.controlExec(ctx, `UPDATE sync_rebuild_offsets SET next_offset=?,barrier_id=COALESCE(?,barrier_id) WHERE job_id=? AND partition_id=?`, record.Offset+1, barrier, j.ID, record.Partition)
 			if err != nil {
 				return err
 			}
@@ -165,7 +160,8 @@ func (r *Rebuilder) catchup(ctx context.Context, j *RebuildJob, es *search.Elast
 // live consumer group. A completed job is a point-in-time proof, not a daemon.
 func (r *Rebuilder) Follow(ctx context.Context, id string) (err error) {
 	operation := *r
-	operation.writerLeases = nil
+	operation.jobLock = nil
+
 	r = &operation
 	release, err := r.lock(ctx, id)
 	if err != nil {
@@ -176,11 +172,6 @@ func (r *Rebuilder) Follow(ctx context.Context, id string) (err error) {
 	if err != nil {
 		return err
 	}
-	closeTargets, err := r.acquireTargets(ctx, j)
-	if err != nil {
-		return err
-	}
-	defer closeTargets()
 	defer func() {
 		save, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 		defer cancel()

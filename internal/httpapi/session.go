@@ -23,7 +23,6 @@ type Options struct {
 	SearchObserver    func(search.Diagnostics)
 	Analytics         AnalyticsService
 	Readiness         func(context.Context) error
-	ReadIdentity      func() any
 }
 
 type SessionService interface {

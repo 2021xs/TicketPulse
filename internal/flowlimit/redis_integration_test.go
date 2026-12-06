@@ -4,17 +4,15 @@ package flowlimit
 
 import (
 	"context"
-	"encoding/json"
+	redis "github.com/redis/go-redis/v9"
+
 	"fmt"
 	"net"
 	"os"
-	"path/filepath"
-	"sync"
+
 	"sync/atomic"
 	"testing"
 	"time"
-
-	"github.com/redis/go-redis/v9"
 )
 
 // Test-only SDK/network observations, distinct from Lua's internal Redis commands.
@@ -59,7 +57,7 @@ func redisFor(t *testing.T, algorithm, tag string, g, o Limit) *Redis {
 	if address != "127.0.0.1:16381" {
 		t.Fatal("M6 Redis integration only permits its owned isolated endpoint")
 	}
-	r, err := NewRedis(address, "", Config{Global: g, Organization: o, Prefix: tag, Algorithm: algorithm})
+	r, err := NewRedis(address, "", Config{Global: g, Organization: o, Prefix: tag})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -70,7 +68,7 @@ func redisFor(t *testing.T, algorithm, tag string, g, o Limit) *Redis {
 	return r
 }
 func TestM603SharedAtomicWeightedQuota(t *testing.T) {
-	for _, algorithm := range []string{"token", "gcra"} {
+	for _, algorithm := range []string{"token"} {
 		t.Run(algorithm, func(t *testing.T) {
 			tag := fmt.Sprintf("atomic_%d", time.Now().UnixNano())
 			g, o := Limit{Rate: 1, Burst: 4}, Limit{Rate: .1, Burst: 2}
@@ -109,142 +107,9 @@ func TestM603SharedAtomicWeightedQuota(t *testing.T) {
 		})
 	}
 }
-func TestM603TwoClientsRateBurstAndLocalBaseline(t *testing.T) {
-	type result struct {
-		Mode              string
-		Allowed           int64
-		Rejected          int64
-		ElapsedSeconds    float64
-		Calls             int64
-		MeanCallMicros    float64
-		InputRate         float64
-		Rate              float64
-		Burst             int64
-		WireCommands      int64
-		WireSentBytes     int64
-		WireReceivedBytes int64
-	}
-	var results []result
-	for _, mode := range []string{"local", "token", "gcra"} {
-		tag := fmt.Sprintf("rate_%d", time.Now().UnixNano())
-		config := Config{Global: Limit{Rate: 10, Burst: 4}, Organization: Limit{Rate: 10, Burst: 4}, Prefix: tag, Algorithm: mode}
-		var clients [2]Limiter
-		var redisClients []*Redis
-		var counters []*wireCounter
-		if mode == "local" {
-			for i := range clients {
-				clients[i], _ = NewLocal(config)
-			}
-		} else {
-			for i := range clients {
-				if os.Getenv("TICKETPULSE_REDIS_ADDR") != "127.0.0.1:16381" {
-					t.Fatal("owned Redis required")
-				}
-				r, err := NewRedis(os.Getenv("TICKETPULSE_REDIS_ADDR"), "", config)
-				if err != nil {
-					t.Fatal(err)
-				}
-				t.Cleanup(func() { r.Close() })
-				wire := &wireCounter{}
-				r.Client.AddHook(wire)
-				if err = r.Client.Ping(context.Background()).Err(); err != nil {
-					t.Fatal(err)
-				}
-				counters = append(counters, wire)
-				clients[i] = r
-				redisClients = append(redisClients, r)
-			}
-		}
-		var mu sync.Mutex
-		allowed, rejected := int64(0), int64(0)
-		start := time.Now()
-		var wg sync.WaitGroup
-		for i := 0; i < 2; i++ {
-			wg.Add(1)
-			go func(index int) {
-				defer wg.Done()
-				for n := 0; n < 240; n++ {
-					at := start.Add(time.Duration(n) * 25 * time.Millisecond)
-					if d := time.Until(at); d > 0 {
-						time.Sleep(d)
-					}
-					ok, _, err := clients[index].Allow(context.Background(), 1, 1)
-					if err != nil {
-						t.Errorf("quota call: %v", err)
-						return
-					}
-					mu.Lock()
-					if ok {
-						allowed++
-					} else {
-						rejected++
-					}
-					mu.Unlock()
-				}
-			}(i)
-		}
-		wg.Wait()
-		elapsed := time.Since(start).Seconds()
-		upper := float64(config.Global.Burst) + elapsed*config.Global.Rate
-		if mode != "local" && float64(allowed) > upper+1 {
-			t.Fatal("shared quota overshoot", allowed, upper)
-		}
-		if mode == "local" && float64(allowed) <= upper+2 {
-			t.Fatal("baseline failed to show independent quota", allowed, upper)
-		}
-		if mode != "local" && allowed < 57 {
-			t.Fatal("shared quota underutilized", allowed)
-		}
-		r := result{Mode: mode, Allowed: allowed, Rejected: rejected, ElapsedSeconds: elapsed, InputRate: 80, Rate: 10, Burst: 4}
-		for _, c := range redisClients {
-			r.Calls += c.Calls.Load()
-			r.MeanCallMicros += float64(c.Nanos.Load()) / 1000
-		}
-		for _, c := range counters {
-			r.WireCommands += c.commands.Load()
-			r.WireSentBytes += c.sent.Load()
-			r.WireReceivedBytes += c.received.Load()
-		}
-		if r.Calls > 0 {
-			r.MeanCallMicros /= float64(r.Calls)
-		}
-		results = append(results, r)
-	}
-	b, _ := json.MarshalIndent(results, "", "  ")
-	t.Log(string(b))
-	dir := os.Getenv("TICKETPULSE_M6_EVIDENCE_DIR")
-	if dir == "" {
-		t.Fatal("evidence path required")
-	}
-	os.MkdirAll(dir, 0755)
-	os.WriteFile(filepath.Join(dir, "distributed-rate.json"), b, 0600)
-}
-func TestM603WaitCancelAndRedisUnavailable(t *testing.T) {
-	r := redisFor(t, "token", fmt.Sprintf("wait_%d", time.Now().UnixNano()), Limit{Rate: 1, Burst: 1}, Limit{Rate: 1, Burst: 1})
-	r.Allow(context.Background(), 1, 1)
-	ctx, cancel := context.WithCancel(context.Background())
-	time.AfterFunc(20*time.Millisecond, cancel)
-	start := time.Now()
-	if err := Wait(ctx, r, 1, 1, 2*time.Second); err != context.Canceled {
-		t.Fatal(err)
-	}
-	if time.Since(start) > 300*time.Millisecond {
-		t.Fatal("cancellation not bounded")
-	}
-	bad, err := NewRedis("127.0.0.1:16382", "", r.config)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer bad.Close()
-	start = time.Now()
-	ok, _, err := bad.Allow(context.Background(), 1, 1)
-	if ok || err == nil || time.Since(start) > 600*time.Millisecond {
-		t.Fatal("Redis fail-open or unbounded wait", ok, err, time.Since(start))
-	}
-}
 
 func TestM603ConfigMismatchAndCorruptedDimensionHaveNoPartialDebit(t *testing.T) {
-	for _, algorithm := range []string{"token", "gcra"} {
+	for _, algorithm := range []string{"token"} {
 		tag := fmt.Sprintf("bad_%d", time.Now().UnixNano())
 		a := redisFor(t, algorithm, tag, Limit{Rate: 2, Burst: 4}, Limit{Rate: 2, Burst: 4})
 		a.Allow(context.Background(), 1, 1)
@@ -253,14 +118,6 @@ func TestM603ConfigMismatchAndCorruptedDimensionHaveNoPartialDebit(t *testing.T)
 		if ok, _, err := different.Allow(context.Background(), 1, 1); ok || err == nil {
 			t.Fatal("mismatched config admitted")
 		}
-		other := "gcra"
-		if algorithm == "gcra" {
-			other = "token"
-		}
-		mixed := redisFor(t, other, tag, Limit{Rate: 2, Burst: 4}, Limit{Rate: 2, Burst: 4})
-		if ok, _, err := mixed.Allow(context.Background(), 1, 1); ok || err == nil {
-			t.Fatal("mixed algorithms doubled shared quota")
-		}
 		a.Client.Set(context.Background(), a.Keys(1)[1], "corrupted", time.Minute)
 		if ok, _, err := a.Allow(context.Background(), 1, 1); ok || err == nil {
 			t.Fatal("corrupt quota accepted")
@@ -268,5 +125,40 @@ func TestM603ConfigMismatchAndCorruptedDimensionHaveNoPartialDebit(t *testing.T)
 		if a.Client.Get(context.Background(), a.Keys(1)[0]).Val() != before {
 			t.Fatal("global partially consumed on failed dimension")
 		}
+	}
+}
+
+func TestRedisTwoClientsShareWeightedBurstAndRefill(t *testing.T) {
+	tag := fmt.Sprintf("shared_%d", time.Now().UnixNano())
+	a := redisFor(t, "token", tag, Limit{Rate: 20, Burst: 4}, Limit{Rate: 20, Burst: 4})
+	b := redisFor(t, "token", tag, Limit{Rate: 20, Burst: 4}, Limit{Rate: 20, Burst: 4})
+	ctx := context.Background()
+	if ok, _, err := a.Allow(ctx, 1, 3); !ok || err != nil {
+		t.Fatal(ok, err)
+	}
+	if ok, after, err := b.Allow(ctx, 1, 2); ok || after <= 0 || err != nil {
+		t.Fatal("clients did not share remaining burst", ok, after, err)
+	}
+	time.Sleep(120 * time.Millisecond)
+	if ok, _, err := b.Allow(ctx, 1, 2); !ok || err != nil {
+		t.Fatal("token refill unavailable", ok, err)
+	}
+}
+func TestRedisCanceledAndUnavailableFailClosed(t *testing.T) {
+	r := redisFor(t, "token", fmt.Sprintf("cancel_%d", time.Now().UnixNano()), Limit{Rate: 1, Burst: 1}, Limit{Rate: 1, Burst: 1})
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if ok, _, err := r.Allow(ctx, 1, 1); ok || err != context.Canceled {
+		t.Fatal("canceled quota request admitted", ok, err)
+	}
+	bad, err := NewRedis("127.0.0.1:16382", "", r.config)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer bad.Close()
+	start := time.Now()
+	ok, _, err := bad.Allow(context.Background(), 1, 1)
+	if ok || err == nil || time.Since(start) > 600*time.Millisecond {
+		t.Fatal("quota fail-open or unbounded attempt", ok, err)
 	}
 }

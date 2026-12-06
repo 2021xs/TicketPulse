@@ -81,7 +81,7 @@ func m6processor(t *testing.T, m *m2fixture) *syncpipe.AutoConsumer {
 	if _, err := syncpipe.Bootstrap(context.Background(), m.state, m.queue); err != nil {
 		t.Fatal(err)
 	}
-	c := &syncpipe.AutoConsumer{Store: m.store, State: m.state, Queue: m.queue, RetryBudget: time.Second}
+	c := &syncpipe.AutoConsumer{Store: m.store, State: m.state, Queue: m.queue, RetryBudget: time.Second, Quota: allowTestQuota{}}
 	if err := c.Init(context.Background()); err != nil {
 		t.Fatal(err)
 	}

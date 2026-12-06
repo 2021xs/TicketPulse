@@ -15,9 +15,7 @@ type AnalysisStatus struct {
 }
 
 func (a *AnalysisStatus) AnalyticsStatus(ctx context.Context) (analytics.SyncStatus, error) {
-	if a.Queue.Target != nil {
-		return (&TargetStatus{Target: a.Queue.Target}).AnalyticsStatus(ctx)
-	}
+
 	result := analytics.SyncStatus{State: "unknown", ObservedAt: time.Now().UTC(), Topic: a.Queue.Topic, ConsumerGroup: a.Queue.Group("ck"), PartitionOffsets: []analytics.PartitionOffset{}}
 	progress, err := a.Queue.Progress(ctx, "ck")
 	if err != nil {

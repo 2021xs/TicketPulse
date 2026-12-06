@@ -8,91 +8,20 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"os/exec"
-	"path/filepath"
-	"strings"
+
 	"sync"
 	"sync/atomic"
 	"testing"
 	"ticketpulse/internal/search"
 	"time"
 
-	"github.com/go-sql-driver/mysql"
 	"github.com/twmb/franz-go/pkg/kgo"
 	"ticketpulse/internal/syncpipe"
 	"ticketpulse/internal/syncpipe/linkerrors"
 	"ticketpulse/internal/ticket"
 )
 
-func TestM2KafkaCutoverRetainsLegacyBoundaryAndConcurrentWrites(t *testing.T) {
-	m := newM2(t)
-	original := m.create(t, 1, request("before-kafka-cutover"))
-	boundary, err := syncpipe.CurrentPosition(context.Background(), m.db)
-	if err != nil {
-		t.Fatal(err)
-	}
-	m.exec(t, "INSERT INTO sync_cdc_checkpoint(source_name,server_uuid,binlog_file,binlog_pos,bootstrap_complete,updated_at) VALUES('tickets-v1',?,?,?,TRUE,UTC_TIMESTAMP(6))", boundary.ServerUUID, boundary.File, boundary.Pos)
-	_, err = syncpipe.Bootstrap(context.Background(), m.state, m.queue)
-	if err == nil || !strings.Contains(err.Error(), "KAFKA_MIGRATION_REQUIRED") {
-		t.Fatal("legacy boundary bypassed", err)
-	}
-	// Real HTTP changes after the stopped legacy boundary are still captured.
-	var created ticket.CreateResult
-	json.Unmarshal(m.call(t, "local-alice", "POST", "/tickets", request("during-kafka-cutover"), 201), &created)
-	current := m.actionHTTP(t, "local-it-agent", "claim", created.Ticket.ID, 1, nil)
-	binaryPath := os.Getenv("TICKETPULSE_SYNC_BINARY")
-	if binaryPath == "" {
-		binaryPath = "../../bin/ticketpulse-sync"
-	}
-	binary, err := filepath.Abs(binaryPath)
-	if err != nil {
-		t.Fatal(err)
-	}
-	command := exec.Command(binary, "-mode=migrate-kafka")
-	command.Dir = "../.."
-	cfg, err := mysql.ParseDSN(os.Getenv("TICKETPULSE_TEST_DSN"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	cfg.DBName = m.name
-	command.Env = append(os.Environ(), "TICKETPULSE_SYNC_DSN="+cfg.FormatDSN(), "TICKETPULSE_SEARCH_INDEX="+m.name+"_tickets_v1")
-	output, err := command.CombinedOutput()
-	if err != nil {
-		t.Fatalf("real cutover CLI failed: %v %s", err, output)
-	}
-	migrated, err := m.state.Checkpoint(context.Background())
-	if err != nil {
-		t.Fatal(err)
-	}
-	if migrated.Position != boundary || !migrated.BootstrapComplete {
-		t.Fatal("cutover jumped legacy Binlog boundary", migrated, boundary)
-	}
-	repeat := exec.Command(binary, "-mode=migrate-kafka")
-	repeat.Dir = command.Dir
-	repeat.Env = command.Env
-	if output, err := repeat.CombinedOutput(); err != nil {
-		t.Fatalf("repeat migration failed: %v %s", err, output)
-	}
-	repeated, err := m.state.Checkpoint(context.Background())
-	if err != nil || repeated != migrated {
-		t.Fatal("repeat migration moved checkpoint", repeated, migrated, err)
-	}
-	current = m.actionHTTP(t, "local-it-agent", "start", current.ID, current.Version, nil)
-	m.startCapture(t)
-	m.startConsumer(t)
-	m.projected(t, original.Ticket.ID, 1)
-	m.projected(t, current.ID, 3)
-	var legacy syncpipe.Position
-	m.db.QueryRow("SELECT server_uuid,binlog_file,binlog_pos FROM sync_cdc_checkpoint WHERE source_name='tickets-v1'").Scan(&legacy.ServerUUID, &legacy.File, &legacy.Pos)
-	if legacy != boundary {
-		t.Fatal("legacy rollback checkpoint was rewritten")
-	}
-	detail, err := m.service.Detail(context.Background(), 1, current.ID)
-	if err != nil || len(detail.History) != 3 || detail.Ticket.Status != "in_progress" {
-		t.Fatal(detail, err)
-	}
-	t.Logf("RUNTIME real cutover CLI: old boundary=%+v preserved; original id=%d, during-cutover id=%d latest=v3, complete history=3; post-snapshot increment captured", boundary, original.Ticket.ID, current.ID)
-}
+// Real HTTP changes after the stopped legacy boundary are still captured.
 
 func TestM2KafkaPartialPublicationAndCheckpointReplay(t *testing.T) {
 	m := newM2(t)

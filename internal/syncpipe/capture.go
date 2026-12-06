@@ -16,7 +16,6 @@ import (
 	"github.com/go-mysql-org/go-mysql/replication"
 	sourcedriver "github.com/go-sql-driver/mysql"
 
-	"ticketpulse/internal/projection"
 	"ticketpulse/internal/search"
 	"ticketpulse/internal/ticket"
 )
@@ -33,7 +32,6 @@ type Capture struct {
 	// Optional boundary observer. Tests can interrupt immediately after an actual
 	// durable publication to verify partial-transaction replay; the CLI leaves it nil.
 	AfterPublished func(Event, RecordRef) error
-	Check          func(context.Context) error
 }
 
 // Startup source precheck, independent of optional projection control. It does
@@ -52,9 +50,8 @@ func (c *Capture) VerifySource(ctx context.Context, cp Checkpoint) error {
 	// Probe and BinlogSyncer use the same address/user/password and, currently,
 	// plain TCP without TLS. Never substitute state-DSN credentials or security.
 	if err := c.verifyCaptureEndpoint(ctx, cp.ServerUUID); err != nil {
-		if c.Check != nil { // retain the managed-mode error contract
-			return fmt.Errorf("%w: CDC source endpoint: %w", projection.ErrTargetMismatch, err)
-		}
+		// retain the managed-mode error contract
+
 		return fmt.Errorf("CDC source endpoint verification: %w", err)
 	}
 	rows, err := c.Store.DB.QueryContext(ctx, "SHOW BINARY LOGS")
@@ -111,11 +108,10 @@ func (c *Capture) verifyCaptureEndpoint(ctx context.Context, expectedUUID string
 }
 
 func (c *Capture) Run(ctx context.Context) (err error) {
-	if c.Check != nil {
-		if err := c.Check(ctx); err != nil {
-			return err
-		}
+	if err := c.Store.VerifyQueue(ctx, c.Queue); err != nil {
+		return err
 	}
+
 	release, err := c.Store.Lock(ctx, "cdc")
 	if err != nil {
 		return err
@@ -133,24 +129,22 @@ func (c *Capture) Run(ctx context.Context) (err error) {
 	// Before Bootstrap can persist a checkpoint or publish a source snapshot,
 	// verify the actual replication endpoint against the original source UUID.
 	cp, err := c.Store.Checkpoint(ctx)
-	if c.Check == nil && errors.Is(err, sql.ErrNoRows) {
+	if errors.Is(err, sql.ErrNoRows) {
 		cp.Position, err = CurrentPosition(ctx, c.Store.DB)
 	}
 	if err != nil {
 		return err
 	}
-	if c.Check != nil && !cp.BootstrapComplete {
-		return fmt.Errorf("managed capture requires a completed existing bootstrap")
-	}
+
 	if err := c.VerifySource(ctx, cp); err != nil {
 		return err
 	}
-	if c.Check == nil {
-		cp, err = Bootstrap(ctx, c.Store, c.Queue)
-		if err != nil {
-			return err
-		}
+
+	cp, err = Bootstrap(ctx, c.Store, c.Queue)
+	if err != nil {
+		return err
 	}
+
 	var analyticsEnabled bool
 	if err := c.Store.DB.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema=? AND table_name='sync_source_watermark')", c.Store.Schema).Scan(&analyticsEnabled); err != nil {
 		return err
@@ -186,11 +180,7 @@ func (c *Capture) Run(ctx context.Context) (err error) {
 	lastWatermark := time.Time{}
 	var watermark *Event
 	committed := func() error {
-		if c.Check != nil {
-			if err := c.Check(ctx); err != nil {
-				return err
-			}
-		}
+
 		if len(order) == 0 && watermark == nil {
 			histories = map[string]*ticket.History{}
 			safePosition = position

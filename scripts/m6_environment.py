@@ -2,10 +2,10 @@
 """Own fresh M6 native resources; retained environments are never selected."""
 import argparse, contextlib, io, json, os, secrets, shutil, subprocess, urllib.request
 from pathlib import Path
-import m403c3_environment as native
+from runtime import native as native
 ROOT=Path(__file__).resolve().parents[1]
 RUNTIME=ROOT/'.local/m6-final'
-OUT=ROOT/'artifacts/m6-final'
+OUT=ROOT/'.local/m6-final/evidence'
 PORTS=dict(mysql=33318,kafka=19114,controller=19115,es=19212,es_transport=19314,ck=18135,ck_native=19013,api=18103)
 def configure():
     native.RUNTIME,native.OUT=RUNTIME,OUT
@@ -17,7 +17,7 @@ def configure():
     native.ES_URL,native.CK_URL='http://127.0.0.1:'+str(PORTS['es']),'http://127.0.0.1:'+str(PORTS['ck'])
     native.ENV=RUNTIME/'environment.json'
     def safe():
-        if RUNTIME.resolve()!=ROOT/'.local/m6-final' or OUT.resolve()!=ROOT/'artifacts/m6-final' or len(set(PORTS.values()))!=len(PORTS):raise RuntimeError('M6 resource boundary differs')
+        if RUNTIME.resolve()!=ROOT/'.local/m6-final' or OUT.resolve()!=ROOT/'.local/m6-final/evidence' or len(set(PORTS.values()))!=len(PORTS):raise RuntimeError('M6 resource boundary differs')
     native.safe_paths=safe
     def budget():
         used=0

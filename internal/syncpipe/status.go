@@ -3,7 +3,7 @@ package syncpipe
 import (
 	"context"
 	"database/sql"
-	"fmt"
+
 	"time"
 )
 
@@ -36,9 +36,7 @@ type WorkerStatus struct {
 }
 
 func ReadStatus(ctx context.Context, store *StateStore, q *Queue) (Status, error) {
-	if q.Target != nil {
-		return Status{}, fmt.Errorf("candidate status requires version-scoped TargetStatus.Diagnostics")
-	}
+
 	result := Status{Database: store.Schema, Workers: []WorkerStatus{}, Deliveries: map[string]int64{}, CheckedAt: time.Now().UTC(), Completeness: "unknown: queue depth alone does not prove end-to-end synchronization"}
 	cp, err := store.Checkpoint(ctx)
 	if err != nil && err != sql.ErrNoRows {

@@ -14,6 +14,7 @@ import (
 	"ticketpulse/internal/causal"
 	"ticketpulse/internal/flowlimit"
 	"ticketpulse/internal/mysqlstore"
+	"ticketpulse/internal/projection"
 	"ticketpulse/internal/syncpipe/linkerrors"
 	"time"
 )
@@ -53,6 +54,9 @@ func (e *autoRetry) Error() string             { return e.err.Error() }
 func (e *autoRetry) Unwrap() error             { return e.err }
 func (e *autoRetry) RetryAfter() time.Duration { return e.after }
 func (c *AutoConsumer) Init(ctx context.Context) error {
+	if c.Quota == nil {
+		return fmt.Errorf("AUTO_SHARED_QUOTA_REQUIRED")
+	}
 	if c.Depth == 0 {
 		c.Depth = 8
 	}
@@ -71,6 +75,9 @@ func (c *AutoConsumer) Init(ctx context.Context) error {
 	c.pending = map[int32]autoPending{}
 	if c.Depth < 1 || c.Depth > causal.HardDepth || c.MaxCauseBytes < 512 || c.MaxCauseBytes > causal.HardBytes || c.Inflight < 1 || c.Inflight > 16 {
 		return fmt.Errorf("invalid Auto bounds")
+	}
+	if err := projection.RejectRetiredState(ctx, c.State.DB); err != nil {
+		return err
 	}
 	if !c.Store.AutomationInstalled() {
 		return fmt.Errorf("M6 migration required")
@@ -130,6 +137,9 @@ func (c *AutoConsumer) ruleSet(ctx context.Context, org, rev int64) (automation.
 	return loaded, nil
 }
 func (c *AutoConsumer) Process(ctx context.Context, r *kgo.Record) (err error) {
+	if c.Quota == nil {
+		return fmt.Errorf("AUTO_SHARED_QUOTA_REQUIRED")
+	}
 	c.mu.Lock()
 	p, exists := c.pending[r.Partition]
 	if !exists || p.offset != r.Offset {
@@ -243,7 +253,7 @@ func (c *AutoConsumer) Process(ctx context.Context, r *kgo.Record) (err error) {
 			needsQuota = false
 		}
 	}
-	if needsQuota && c.Quota != nil {
+	if needsQuota {
 		allowed, after, err := c.Quota.Allow(ctx, org, selected.Rule.Action.Weight)
 		if errors.Is(err, flowlimit.ErrWeight) {
 			selected.Rule = nil

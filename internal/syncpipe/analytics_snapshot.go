@@ -6,6 +6,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"ticketpulse/internal/projection"
 	"time"
 
 	"ticketpulse/internal/search"
@@ -15,6 +16,9 @@ import (
 // Historical versions come from immutable history snapshots, not a current-team reconstruction.
 // CDC already runs while this repeatable read is scanned; event/state keys deduplicate overlap.
 func AnalyticsSnapshot(ctx context.Context, s *StateStore, q *Queue) (int, map[int32]int64, error) {
+	if err := projection.RejectRetiredState(ctx, s.DB); err != nil {
+		return 0, nil, err
+	}
 	release, err := s.Lock(ctx, "analytics-snapshot")
 	if err != nil {
 		return 0, nil, err

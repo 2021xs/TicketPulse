@@ -12,7 +12,6 @@ type Service struct {
 	Auth   Authorizer
 	CK     *ClickHouse
 	Status StatusReader
-	Check  func(context.Context) error
 }
 
 func (s *Service) Query(ctx context.Context, userID int64, r Request) (Result, error) {
@@ -29,11 +28,7 @@ func (s *Service) Query(ctx context.Context, userID int64, r Request) (Result, e
 			return Result{}, ticket.Invalid("team_id 不属于当前组织")
 		}
 	}
-	if s.Check != nil {
-		if err := s.Check(ctx); err != nil {
-			return Result{}, ErrUnavailable
-		}
-	}
+
 	result := Result{Start: r.Start, End: r.End, Timezone: "Asia/Shanghai", Daily: []Day{}, Teams: []TeamMetrics{}, AvailableTeams: teams, RefreshedAt: time.Now().UTC(), BacklogScope: "current_latest_state_independent_of_date_range"}
 	if s.Status != nil {
 		result.Sync, err = s.Status.AnalyticsStatus(ctx)

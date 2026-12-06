@@ -1,4 +1,4 @@
-//go:build integration && m2 && m3 && m4 && m403a && m6
+//go:build integration && m2
 
 package mysqlstore_test
 
@@ -12,7 +12,7 @@ import (
 	"os/exec"
 	"reflect"
 	"testing"
-	"ticketpulse/internal/projection"
+
 	"ticketpulse/internal/syncpipe"
 	"ticketpulse/internal/ticket"
 	"time"
@@ -148,101 +148,31 @@ func TestFinalPolishCDCDefaultMismatchBeforeBootstrap(t *testing.T) {
 	}
 }
 
-func TestFinalPolishCDCManagedRealCheckRejectsSecondSource(t *testing.T) {
-	address := requirePolishSecondSource(t)
-	m403aOwned(t)
-	f, _ := newM4(t)
-	m403aInstall(t, f.fixture)
-	made := f.create(t, 1, request("polish-managed-cdc"))
-	f.startCapture(t)
-	f.startConsumer(t)
-	f.startCK(t)
-	f.projected(t, made.Ticket.ID, 1)
-	f.latest(t, made.Ticket.ID, 1)
-	gate := m403aFreeze(t, f.fixture)
-	control := m403aControlFor(f)
-	var version projection.Version
-	f.await(t, "managed enrollment", func() bool {
-		var err error
-		version, err = control.EnrollExisting(context.Background(), "polish_managed")
-		return err == nil
-	})
-	f.stopCapture(t)
-	f.stopConsumer(t)
-	f.stopCK(t)
-	managed, err := control.Managed(context.Background(), version.ID)
-	if err != nil {
-		t.Fatal(err)
-	}
-	before, err := f.state.Checkpoint(context.Background())
-	if err != nil {
-		t.Fatal(err)
-	}
-	ends := polishEndOffsets(t, f.m2fixture)
-	c := polishCapture(f.m2fixture, address)
-	c.Check = managed.Check
-	if err = c.Run(context.Background()); !errors.Is(err, syncpipe.ErrCaptureSourceMismatch) || !errors.Is(err, projection.ErrTargetMismatch) {
-		t.Fatal("managed different source not rejected", err)
-	}
-	after, readErr := f.state.Checkpoint(context.Background())
-	if readErr != nil || before != after || !reflect.DeepEqual(ends, polishEndOffsets(t, f.m2fixture)) {
-		t.Fatal("managed mismatch changed progress", before, after, readErr)
-	}
-	m6evidence(t, f.m2fixture, "managed-real-source-mismatch", map[string]any{"version": version.ID, "freeze": gate, "before": before, "after": after, "offsets_unchanged": ends, "error": err.Error(), "actual_source_uuid": os.Getenv("TICKETPULSE_POLISH_SOURCE_B_UUID")})
-}
-
-func polishCLIMismatch(t *testing.T, mode string, legacy bool) {
-	address := requirePolishSecondSource(t)
+func polishCLIMismatch(t *testing.T) {
 	m := newM2(t)
-	m.create(t, 1, request("polish-cli-mismatch"))
-	var old syncpipe.Position
-	if legacy {
-		var e error
-		old, e = syncpipe.CurrentPosition(context.Background(), m.db)
-		if e != nil {
-			t.Fatal(e)
-		}
-		if _, e = m.db.Exec("INSERT INTO sync_cdc_checkpoint(source_name,server_uuid,binlog_file,binlog_pos,bootstrap_complete,updated_at) VALUES('tickets-v1',?,?,?,TRUE,UTC_TIMESTAMP(6))", old.ServerUUID, old.File, old.Pos); e != nil {
-			t.Fatal(e)
-		}
-	}
-	cfg, err := mysql.ParseDSN(os.Getenv("TICKETPULSE_TEST_DSN"))
-	if err != nil {
-		t.Fatal(err)
+	address := requirePolishSecondSource(t)
+	before := polishEndOffsets(t, m)
+	cfg, parseErr := mysql.ParseDSN(os.Getenv("TICKETPULSE_TEST_DSN"))
+	if parseErr != nil {
+		t.Fatal(parseErr)
 	}
 	cfg.DBName = m.name
+	env := append(os.Environ(), "TICKETPULSE_SYNC_DSN="+cfg.FormatDSN(), "TICKETPULSE_CDC_ADDR="+address)
 	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
 	defer cancel()
-	command := exec.CommandContext(ctx, os.Getenv("TICKETPULSE_SYNC_BINARY"), "-mode="+mode, "-server-id=16062")
-	command.Dir = "../.."
-	command.Env = append(os.Environ(), "TICKETPULSE_SYNC_DSN="+cfg.FormatDSN(), "TICKETPULSE_CDC_ADDR="+address)
-	ends := polishEndOffsets(t, m)
-	output, err := command.CombinedOutput()
-	if err == nil || ctx.Err() != nil || !bytes.Contains(output, []byte("CDC_SOURCE_MISMATCH")) {
-		t.Fatal("CLI did not stop on mismatch", err, string(output))
+	cmd := exec.CommandContext(ctx, os.Getenv("TICKETPULSE_SYNC_BINARY"), "-mode=capture", "-server-id=16062")
+	cmd.Env = env
+	out, err := cmd.CombinedOutput()
+	if err == nil || ctx.Err() != nil || !bytes.Contains(out, []byte("CDC_SOURCE_MISMATCH")) {
+		t.Fatal("capture CLI did not refuse wrong source within budget", err)
 	}
-	if _, err = m.state.Checkpoint(context.Background()); !errors.Is(err, sql.ErrNoRows) {
-		t.Fatal("CLI created wrong progress", err)
+	if _, err = m.state.Checkpoint(context.Background()); err != sql.ErrNoRows {
+		t.Fatal("wrong source created checkpoint", err)
 	}
-	if !reflect.DeepEqual(ends, polishEndOffsets(t, m)) {
-		t.Fatal("CLI mismatch published")
+	if !reflect.DeepEqual(before, polishEndOffsets(t, m)) {
+		t.Fatal("wrong source published records")
 	}
-	if legacy {
-		var after syncpipe.Position
-		if err = m.db.QueryRow("SELECT server_uuid,binlog_file,binlog_pos FROM sync_cdc_checkpoint WHERE source_name='tickets-v1'").Scan(&after.ServerUUID, &after.File, &after.Pos); err != nil || after != old {
-			t.Fatal("legacy checkpoint altered", old, after, err)
-		}
-	}
-	m6evidence(t, m, "cli-source-mismatch", map[string]any{"exit_error": errText(command.ProcessState), "log": string(output), "checkpoint_absent": true, "offsets_unchanged": ends})
 }
-
 func errText(state *os.ProcessState) string { return state.String() }
 
-func TestFinalPolishCDCCLIMismatchStopsWithoutCheckpoint(t *testing.T) {
-	for _, c := range []struct {
-		name, mode string
-		legacy     bool
-	}{{"capture", "capture", false}, {"migration-fresh", "migrate-kafka", false}, {"migration-legacy", "migrate-kafka", true}} {
-		t.Run(c.name, func(t *testing.T) { polishCLIMismatch(t, c.mode, c.legacy) })
-	}
-}
+func TestFinalPolishCDCCLIMismatchStopsWithoutCheckpoint(t *testing.T) { polishCLIMismatch(t) }

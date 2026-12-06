@@ -42,8 +42,8 @@ type Queue struct {
 	Partitions        int32
 	ReplicationFactor int16
 	MinInSyncReplicas int
-	Target            *TargetConsumerConfig  // nil keeps the original ACTIVE group behavior.
-	LegacyObservation *LegacyProcessObserver // optional 015 identity evidence; never a writer lease.
+	// nil keeps the original ACTIVE group behavior.
+	// optional 015 identity evidence; never a writer lease.
 }
 
 func ConnectQueue(endpoint, schema string) (*Queue, error) {
@@ -295,9 +295,7 @@ func (q *Queue) PublishBarrier(ctx context.Context, e Event) (map[int32]int64, e
 	return offsets, nil
 }
 func (q *Queue) Group(component string) string {
-	if q.Target != nil {
-		return q.Target.Handoff.Group(component)
-	}
+
 	return q.Topic + "." + component + ".v1"
 }
 func (q *Queue) ConsumerClient(component string) (*kgo.Client, error) {
@@ -305,19 +303,13 @@ func (q *Queue) ConsumerClient(component string) (*kgo.Client, error) {
 		return nil, fmt.Errorf("unknown projection consumer")
 	}
 	reset := kgo.NoResetOffset().AtStart()
-	if q.Target != nil {
-		reset = kgo.NewOffset().AtCommitted()
-	}
+
 	opts := []kgo.Opt{kgo.SeedBrokers(q.Brokers...), kgo.ClientID("ticketpulse-" + component), kgo.ConsumerGroup(q.Group(component)), kgo.ConsumeTopics(q.Topic), kgo.ConsumeResetOffset(reset), kgo.DisableAutoCommit(), kgo.BlockRebalanceOnPoll(), kgo.SessionTimeout(10 * time.Second), kgo.RebalanceTimeout(60 * time.Second), kgo.FetchMaxWait(250 * time.Millisecond), kgo.FetchMaxBytes(4 << 20), kgo.FetchMaxPartitionBytes(1 << 20), kgo.RequestTimeoutOverhead(2 * time.Second), kgo.RequestRetries(3)}
-	if q.Target != nil {
-		opts = append(opts, q.Target.groupOptions(component)...)
-	}
+
 	return kgo.NewClient(opts...)
 }
 func (q *Queue) Progress(ctx context.Context, component string) ([]PartitionProgress, error) {
-	if q.Target != nil {
-		return q.Target.Control.committedProgress(ctx, q.Target.Handoff, q.Target.Version, component)
-	}
+
 	ends, err := q.Admin.ListEndOffsets(ctx, q.Topic)
 	if err != nil {
 		return nil, err
@@ -363,7 +355,7 @@ func (q *Queue) DeleteTestTopic(ctx context.Context) error {
 	if !strings.Contains(q.Topic, "ticketpulse_test_") {
 		return fmt.Errorf("refusing to delete non-test Kafka topic")
 	}
-	_, _ = q.Admin.DeleteGroups(ctx, q.Group("es"), q.Group("ck"))
+	_, _ = q.Admin.DeleteGroups(ctx, q.Group("es"), q.Group("ck"), q.Group("auto"))
 	responses, err := q.Admin.DeleteTopics(ctx, q.Topic)
 	if err != nil {
 		return err
@@ -397,15 +389,7 @@ func (q *Queue) ReadRecord(ctx context.Context, ref RecordRef) ([]byte, error) {
 // order. Only a failed partition rewinds; no successful commit passes its hole.
 func (q *Queue) Consume(ctx context.Context, component string, delay time.Duration, process func(context.Context, *kgo.Record) error, checks ...func(context.Context) error) error {
 	check := func(ctx context.Context) error {
-		if q.Target != nil {
-			writer := q.Target.writer.Load()
-			if writer == nil || writer.Claim.Component != component {
-				return fmt.Errorf("candidate queue requires a registered component writer")
-			}
-			if err := writer.Check(ctx); err != nil {
-				return err
-			}
-		}
+
 		for _, fn := range checks {
 			if fn != nil {
 				if err := fn(ctx); err != nil {
@@ -453,13 +437,7 @@ func (q *Queue) Consume(ctx context.Context, component string, delay time.Durati
 		pollCtx, cancel := context.WithTimeout(ctx, pollBudget)
 		fetched := client.PollRecords(pollCtx, 16)
 		cancel()
-		if q.LegacyObservation != nil {
-			member, generation := client.GroupMetadata()
-			if err := q.LegacyObservation.Membership(ctx, member, generation); err != nil {
-				client.AllowRebalance()
-				return err
-			}
-		}
+
 		if err := fetched.Err(); err != nil && fetched.NumRecords() == 0 {
 			client.AllowRebalance()
 			if errors.Is(err, context.DeadlineExceeded) {
@@ -497,14 +475,10 @@ func (q *Queue) Consume(ctx context.Context, component string, delay time.Durati
 						break
 					}
 					commitCtx, cancel := context.WithTimeout(batchCtx, 8*time.Second)
-					if q.Target != nil && q.Target.Observe != nil {
-						q.Target.Observe("before_record_commit", Reference(r))
-					}
+
 					err := client.CommitRecords(commitCtx, r)
 					cancel()
-					if q.Target != nil && q.Target.Observe != nil {
-						q.Target.Observe("record_commit_result", map[string]any{"record": Reference(r), "error": fmt.Sprint(err)})
-					}
+
 					if err != nil {
 						failures <- failure{r, fmt.Errorf("Kafka offset commit failed: %w", err)}
 						break

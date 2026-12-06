@@ -8,19 +8,14 @@ import (
 	"time"
 )
 
-func (r *Rebuilder) lock(ctx context.Context, id string) (func(), error) {
-	// GET_LOCK names have a 64-byte bound; a long test schema and job ID must
-	// remain isolated without truncating into another job's lock name.
-	key := fmt.Sprintf("%x", sha256.Sum256([]byte(r.Store.Schema+":"+id)))[:32]
-	return (&StateStore{DB: r.Store.DB, Schema: "rebuild"}).Lock(ctx, key)
-}
 func (r *Rebuilder) lockName(id string) string {
 	key := fmt.Sprintf("%x", sha256.Sum256([]byte(r.Store.Schema+":"+id)))[:32]
 	return "tp:rebuild:" + key
 }
 func (r *Rebuilder) Check(ctx context.Context, id string) (report ReconcileReport, err error) {
 	operation := *r
-	operation.writerLeases = nil
+	operation.jobLock = nil
+
 	r = &operation
 	release, err := r.lock(ctx, id)
 	if err != nil {
@@ -30,20 +25,13 @@ func (r *Rebuilder) Check(ctx context.Context, id string) (report ReconcileRepor
 	return r.checkLocked(ctx, id)
 }
 
-// Caller holds the M4 job lock. Keeping this path internal lets final
-// reconciliation and sealing share one uninterrupted target writer lease.
+// The caller retains one named-lock connection through final reconciliation.
 func (r *Rebuilder) checkLocked(ctx context.Context, id string) (report ReconcileReport, err error) {
 	j, err := r.Status(ctx, id)
 	if err != nil {
 		return report, err
 	}
-	if len(r.writerLeases) == 0 {
-		closeTargets, err := r.acquireTargets(ctx, j)
-		if err != nil {
-			return report, err
-		}
-		defer closeTargets()
-	}
+
 	defer func() {
 		if err != nil {
 			save, cancel := context.WithTimeout(context.Background(), 3*time.Second)
@@ -72,7 +60,7 @@ func (r *Rebuilder) checkLocked(ctx context.Context, id string) (report Reconcil
 	data, _ := json.Marshal(report)
 	saveCtx, saveCancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer saveCancel()
-	if _, saveErr := r.Store.DB.ExecContext(saveCtx, `UPDATE sync_rebuild_jobs SET report=?,updated_at=UTC_TIMESTAMP(6) WHERE job_id=?`, data, id); saveErr != nil {
+	if _, saveErr := r.controlExec(saveCtx, `UPDATE sync_rebuild_jobs SET report=?,updated_at=UTC_TIMESTAMP(6) WHERE job_id=?`, data, id); saveErr != nil {
 		return report, saveErr
 	}
 	if err != nil {

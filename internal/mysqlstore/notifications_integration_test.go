@@ -275,7 +275,7 @@ func TestM6ProductNotificationRealKafkaOffsetRecovery(t *testing.T) {
 	if _, err := syncpipe.Bootstrap(context.Background(), m.state, m.queue); err != nil {
 		t.Fatal(err)
 	}
-	consumer := &syncpipe.AutoConsumer{Store: m.store, State: m.state, Queue: m.queue, Depth: 8, Inflight: 2}
+	consumer := &syncpipe.AutoConsumer{Store: m.store, State: m.state, Queue: m.queue, Depth: 8, Inflight: 2, Quota: allowTestQuota{}}
 	var once sync.Once
 	consumer.Observe = func(e syncpipe.Event, r automation.Receipt) error {
 		var err error
@@ -299,7 +299,7 @@ func TestM6ProductNotificationRealKafkaOffsetRecovery(t *testing.T) {
 	}
 	cancel()
 	before, _ := m.queue.Progress(context.Background(), "auto")
-	consumer = &syncpipe.AutoConsumer{Store: m.store, State: m.state, Queue: m.queue, Depth: 8, Inflight: 2}
+	consumer = &syncpipe.AutoConsumer{Store: m.store, State: m.state, Queue: m.queue, Depth: 8, Inflight: 2, Quota: allowTestQuota{}}
 	ctx, cancel = context.WithCancel(context.Background())
 	done = make(chan error, 1)
 	go func() { done <- consumer.Run(ctx) }()

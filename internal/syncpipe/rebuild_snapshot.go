@@ -43,7 +43,7 @@ func (r *Rebuilder) freeze(ctx context.Context, j RebuildJob) (RebuildJob, error
 		return j, err
 	}
 	j.SourceUUID = j.SourcePosition.ServerUUID
-	tx, err := r.Store.DB.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelRepeatableRead})
+	tx, err := r.controlBegin(ctx, &sql.TxOptions{Isolation: sql.LevelRepeatableRead})
 	if err != nil {
 		return j, err
 	}

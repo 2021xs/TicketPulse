@@ -6,13 +6,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"reflect"
+
 	"time"
 
 	"github.com/twmb/franz-go/pkg/kgo"
 
 	"ticketpulse/internal/analytics"
-	"ticketpulse/internal/projection"
+
 	"ticketpulse/internal/syncpipe/linkerrors"
 	"ticketpulse/internal/ticket"
 )
@@ -22,8 +22,6 @@ type CKConsumer struct {
 	Queue           *Queue
 	CK              *analytics.ClickHouse
 	RedeliveryDelay time.Duration
-	Check           func(context.Context) error
-	Target          *TargetConsumerConfig
 }
 
 func AnalysisProjection(e Event) (*analytics.Fact, analytics.Current, error) {
@@ -72,34 +70,7 @@ func AnalysisProjection(e Event) (*analytics.Fact, analytics.Current, error) {
 
 func (c *CKConsumer) Run(ctx context.Context) (err error) {
 	store := c.Store.ForConsumer("ck")
-	check := c.Check
-	if c.Target == nil {
-		if err := rejectUnmanagedCandidate(ctx, store, "ck", c.CK.Endpoint(), c.CK.Database()); err != nil {
-			return err
-		}
-	}
-	if c.Target != nil {
-		if c.CK.Endpoint() != c.Target.Version.Contract.CK.Endpoint || c.CK.Database() != c.Target.Version.Contract.CK.Database || c.Queue.Target != c.Target || c.Queue.Topic != c.Target.Version.Contract.Kafka.Topic || c.Queue.Partitions != int32(len(c.Target.Version.Contract.Kafka.Partitions)) || !reflect.DeepEqual(c.Queue.Brokers, c.Target.Control.Queue.Brokers) {
-			return fmt.Errorf("%w: actual CK writer/queue differs from handoff", projection.ErrTargetMismatch)
-		}
-		var lease *projection.WriterLease
-		store, lease, err = c.Target.Acquire(ctx, "ck")
-		if err != nil {
-			return err
-		}
-		defer lease.Close()
-		check = func(ctx context.Context) error {
-			if err := c.Target.Check(ctx); err != nil {
-				return err
-			}
-			return lease.Check(ctx)
-		}
-	}
-	if check != nil {
-		if err := check(ctx); err != nil {
-			return err
-		}
-	}
+
 	defer func() {
 		shutdown, cancel := context.WithTimeout(context.Background(), time.Second)
 		defer cancel()
@@ -109,31 +80,29 @@ func (c *CKConsumer) Run(ctx context.Context) (err error) {
 		}
 		_ = store.Heartbeat(shutdown, "ck", state, nil, err)
 	}()
-	if check == nil {
-		if err := store.VerifyQueue(ctx, c.Queue); err != nil {
-			return err
-		}
+
+	if err := store.VerifyQueue(ctx, c.Queue); err != nil {
+		return err
 	}
-	if check == nil {
-		if err := c.CK.Ensure(ctx); err != nil {
-			return err
-		}
+
+	if err := c.CK.Ensure(ctx); err != nil {
+		return err
 	}
-	initialized := c.Target != nil // completeness comes from the sealed M4 report.
-	if c.Target == nil {
-		if err := store.DB.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM sync_kafka_analytics_bootstrap WHERE pipeline='ck-v1')").Scan(&initialized); err != nil {
-			return err
-		}
+
+	initialized := false
+
+	if err := store.DB.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM sync_kafka_analytics_bootstrap WHERE pipeline='ck-v1')").Scan(&initialized); err != nil {
+		return err
 	}
+
 	if !initialized {
-		if check != nil {
-			return fmt.Errorf("managed CK requires an existing analytics bootstrap; no takeover/bootstrap allowed")
-		}
+
 		for {
 			checkpoint, err := store.Checkpoint(ctx)
 			if err == nil && checkpoint.BootstrapComplete {
 				break
 			}
+
 			if err != nil && err != sql.ErrNoRows {
 				return err
 			}
@@ -148,33 +117,14 @@ func (c *CKConsumer) Run(ctx context.Context) (err error) {
 		}
 	}
 	workQueue := *c.Queue
-	if c.Target == nil {
-		observer, e := RegisterLegacyObservation(ctx, store, c.Queue, "ck", nil, c.CK)
-		if e != nil {
-			return e
-		}
-		workQueue.LegacyObservation = observer
-		if observer != nil {
-			defer observer.Close()
-		}
-	}
+
 	if err := store.Heartbeat(ctx, "ck", "running", nil, nil); err != nil {
 		return err
 	}
 	stop := store.KeepAlive(ctx, "ck")
 	defer stop()
 	return workQueue.Consume(ctx, "ck", c.RedeliveryDelay, func(ctx context.Context, record *kgo.Record) error {
-		if check != nil {
-			if err := check(ctx); err != nil {
-				return err
-			}
-		}
-		if c.Target != nil {
-			member, gen := c.Target.currentMembership()
-			if err := store.GroupMembership(ctx, member, gen); err != nil {
-				return err
-			}
-		}
+
 		ref := Reference(record)
 		var event Event
 		problem := json.Unmarshal(record.Value, &event)
@@ -183,9 +133,7 @@ func (c *CKConsumer) Run(ctx context.Context) (err error) {
 		if problem == nil {
 			fact, current, problem = AnalysisProjection(event)
 		}
-		if problem == nil && c.Target != nil && event.Commit != nil && event.Commit.ServerUUID != c.Target.Version.Contract.Source.ServerUUID {
-			return fmt.Errorf("%w: record source UUID differs", projection.ErrTargetMismatch)
-		}
+
 		if problem != nil {
 			if err := store.Delivery(ctx, ref, event, "isolated", 1, fmt.Errorf("invalid analysis input: %w", problem), record.Value); err != nil {
 				return err
@@ -211,20 +159,12 @@ func (c *CKConsumer) Run(ctx context.Context) (err error) {
 				return linkerrors.Transient("ck_unavailable", err)
 			}
 			if fact != nil {
-				if check != nil {
-					if err := check(ctx); err != nil {
-						return err
-					}
-				}
+
 				if err := c.CK.InsertFact(ctx, *fact); err != nil {
 					return classify(err)
 				}
 			}
-			if check != nil {
-				if err := check(ctx); err != nil {
-					return err
-				}
-			}
+
 			return classify(c.CK.InsertCurrent(ctx, current))
 		}, nil)
 		if problem != nil {
@@ -259,5 +199,5 @@ func (c *CKConsumer) Run(ctx context.Context) (err error) {
 			return store.Heartbeat(ctx, "ck", "running", &event.EventAt, nil)
 		}
 		return nil
-	}, check)
+	})
 }

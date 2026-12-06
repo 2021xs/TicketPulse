@@ -37,7 +37,6 @@ func run() error {
 	depth := flag.Int("max-depth", 8, "maximum causal path (1..16)")
 	bytes := flag.Int("max-cause-bytes", 2048, "causal payload bound (512..4096)")
 	inflight := flag.Int("inflight", 2, "maximum local business transactions (1..16)")
-	limiter := flag.String("limiter", "token", "token (default), gcra, local, or none (controlled comparison)")
 	rate := flag.Float64("global-rate", 20, "global weighted attempts per second")
 	burst := flag.Int64("global-burst", 10, "global weighted burst")
 	orgRate := flag.Float64("org-rate", 10, "organization weighted attempts per second")
@@ -45,6 +44,9 @@ func run() error {
 	namespace := flag.String("quota-namespace", "ticketpulse-auto", "shared namespace; same across all Auto instances")
 	retryBudget := flag.Duration("retry-budget", 30*time.Second, "cumulative retry budget per input; exhaustion stops without offset commit (1s..5m)")
 	flag.Parse()
+	if os.Getenv("TICKETPULSE_TARGET_VERSION") != "" {
+		return fmt.Errorf("managed target configuration is retired")
+	}
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
 	dsn := os.Getenv("TICKETPULSE_AUTO_DSN")
@@ -56,6 +58,9 @@ func run() error {
 		return err
 	}
 	defer db.Close()
+	if err := projection.RejectRetiredState(ctx, db); err != nil {
+		return err
+	}
 	store := mysqlstore.New(db)
 	if *mode == "migrate" {
 		if err = store.InstallAutomation(ctx); err != nil {
@@ -159,28 +164,20 @@ func run() error {
 			return emit(map[string]any{"original": r, "recovery": ref})
 		}
 		c := syncpipe.AutoConsumer{Store: store, State: state, Queue: q, Depth: *depth, MaxCauseBytes: *bytes, Inflight: *inflight, RetryBudget: *retryBudget}
-		config := flowlimit.Config{Global: flowlimit.Limit{Rate: *rate, Burst: *burst}, Organization: flowlimit.Limit{Rate: *orgRate, Burst: *orgBurst}, Prefix: *namespace, Algorithm: *limiter}
-		if *limiter == "local" {
-			l, e := flowlimit.NewLocal(config)
-			if e != nil {
-				return e
-			}
-			c.Quota = l
-		} else if *limiter != "none" {
-			address := os.Getenv("TICKETPULSE_REDIS_ADDR")
-			if address == "" {
-				return fmt.Errorf("Redis address required for shared quota; no automatic fail-open")
-			}
-			l, e := flowlimit.NewRedis(address, os.Getenv("TICKETPULSE_REDIS_PASSWORD"), config)
-			if e != nil {
-				return e
-			}
-			defer l.Close()
-			if e = l.Client.Ping(ctx).Err(); e != nil {
-				return fmt.Errorf("Redis quota unavailable")
-			}
-			c.Quota = l
+		config := flowlimit.Config{Global: flowlimit.Limit{Rate: *rate, Burst: *burst}, Organization: flowlimit.Limit{Rate: *orgRate, Burst: *orgBurst}, Prefix: *namespace}
+		address := os.Getenv("TICKETPULSE_REDIS_ADDR")
+		if address == "" {
+			return fmt.Errorf("Redis address required for shared quota")
 		}
+		l, e := flowlimit.NewRedis(address, os.Getenv("TICKETPULSE_REDIS_PASSWORD"), config)
+		if e != nil {
+			return e
+		}
+		defer l.Close()
+		if e = l.Client.Ping(ctx).Err(); e != nil {
+			return fmt.Errorf("Redis quota unavailable: %w", e)
+		}
+		c.Quota = l
 		return c.Run(ctx)
 	default:
 		return fmt.Errorf("unsupported Auto mode")

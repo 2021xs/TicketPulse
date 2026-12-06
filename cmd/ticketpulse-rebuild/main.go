@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"ticketpulse/internal/projection"
 	"time"
 
 	"github.com/go-sql-driver/mysql"
@@ -34,6 +35,9 @@ func run() error {
 	end := flag.String("end", "", "optional analytics Beijing end date, exclusive")
 	pageTrace := flag.String("page-trace", "", "new JSONL source page evidence file; optional")
 	flag.Parse()
+	if os.Getenv("TICKETPULSE_TARGET_VERSION") != "" {
+		return fmt.Errorf("managed target configuration is retired")
+	}
 	if *target != "es" && *target != "ck" && *target != "both" {
 		return fmt.Errorf("target must be es, ck or both")
 	}
@@ -52,6 +56,9 @@ func run() error {
 		return err
 	}
 	defer db.Close()
+	if err := projection.RejectRetiredState(ctx, db); err != nil {
+		return err
+	}
 	var traceError error
 	encode := func(value any) error {
 		if traceError != nil {

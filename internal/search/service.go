@@ -20,22 +20,9 @@ type Service struct {
 	freshness FreshnessReader
 	cipher    cipher.AEAD
 	target    string
-	check     func(context.Context) error
 }
 
-type ServiceOption func(*Service) error
-
-func WithTargetVersion(target string, check func(context.Context) error) ServiceOption {
-	return func(s *Service) error {
-		if target == "" {
-			return fmt.Errorf("search target version is required")
-		}
-		s.target, s.check = target, check
-		return nil
-	}
-}
-
-func NewService(auth Authorizer, es *Elasticsearch, freshness FreshnessReader, key []byte, options ...ServiceOption) (*Service, error) {
+func NewService(auth Authorizer, es *Elasticsearch, freshness FreshnessReader, key []byte) (*Service, error) {
 	if len(key) != 32 {
 		return nil, fmt.Errorf("search cursor key must be 32 bytes")
 	}
@@ -54,11 +41,6 @@ func NewService(auth Authorizer, es *Elasticsearch, freshness FreshnessReader, k
 	// new cursors carry a target; pre-M4-03A cursors must restart the search.
 	hash := sha256.Sum256([]byte(es.Endpoint() + "/" + es.Index()))
 	s := &Service{auth: auth, es: es, freshness: freshness, cipher: aead, target: fmt.Sprintf("unmanaged:%x", hash)}
-	for _, option := range options {
-		if err := option(s); err != nil {
-			return nil, err
-		}
-	}
 	return s, nil
 }
 
@@ -120,14 +102,7 @@ func (s *Service) Query(ctx context.Context, userID int64, r Request) (out Resul
 	if err := r.Validate(); err != nil {
 		return Result{}, err
 	}
-	if s.check != nil {
-		if d != nil {
-			d.Stage = "projection_identity"
-		}
-		if err := s.check(ctx); err != nil {
-			return Result{}, ErrUnavailable
-		}
-	}
+
 	// Freshness uses a pool connection. Read it before opening the authorization
 	// snapshot so concurrent searches never hold one connection while waiting
 	// for another from the same bounded pool. Current authorization remains in

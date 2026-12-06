@@ -35,18 +35,6 @@ var ReconcileIndexMigration string
 //go:embed migrations/011_projection_control.sql
 var ProjectionControlMigration string
 
-//go:embed migrations/012_projection_handoff.sql
-var ProjectionHandoffMigration string
-
-//go:embed migrations/013_projection_read_control.sql
-var ProjectionReadControlMigration string
-
-//go:embed migrations/014_projection_read_runtime.sql
-var ProjectionReadRuntimeMigration string
-
-//go:embed migrations/015_projection_read_rollback.sql
-var ProjectionReadRollbackMigration string
-
 //go:embed migrations/016_automation.sql
 var AutomationMigration string
 

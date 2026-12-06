@@ -17,9 +17,7 @@ func (s *StateStore) IssueWatermark(ctx context.Context) error {
 	return err
 }
 func (s *StateStore) ApplyWatermark(ctx context.Context, component string, ref RecordRef, e Event) error {
-	if s.VersionID != "" {
-		return s.targetWatermark(ctx, component, ref, e)
-	}
+
 	if e.Source != "binlog" {
 		return nil
 	}

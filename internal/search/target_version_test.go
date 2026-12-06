@@ -34,7 +34,7 @@ func TestCursorVersionUsesSameKeyAndRejectsOtherTarget(t *testing.T) {
 	defer server.Close()
 	es, _ := NewElasticsearch(server.URL, "cursor_tickets")
 	key := make([]byte, 32)
-	v1, _ := NewService(access, es, nil, key, WithTargetVersion("v1:uuid_a", nil))
+	v1, _ := NewService(access, es, nil, key)
 	request := Request{Sort: "id", Order: "asc", PageSize: 1}
 	first, err := v1.Query(context.Background(), 3, request)
 	if err != nil || !first.HasMore || first.Items[0].ID != 1 {
@@ -42,13 +42,14 @@ func TestCursorVersionUsesSameKeyAndRejectsOtherTarget(t *testing.T) {
 	}
 	request.Cursor = first.NextCursor
 	// Reconstruct the service with the identical encryption key and version.
-	restarted, _ := NewService(access, es, nil, key, WithTargetVersion("v1:uuid_a", nil))
+	restarted, _ := NewService(access, es, nil, key)
 	second, err := restarted.Query(context.Background(), 3, request)
 	if err != nil || len(second.Items) != 1 || second.Items[0].ID != 2 || second.HasMore {
 		t.Fatalf("same version=%+v err=%v", second, err)
 	}
 	before := calls
-	v2, _ := NewService(access, es, nil, key, WithTargetVersion("v2:uuid_b", nil))
+	other, _ := NewElasticsearch(server.URL, "cursor_tickets_v2")
+	v2, _ := NewService(access, other, nil, key)
 	if _, err := v2.Query(context.Background(), 3, request); !errors.Is(err, ErrCursorTargetChanged) {
 		t.Fatalf("old cursor error=%v", err)
 	}

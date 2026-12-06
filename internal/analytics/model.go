@@ -86,9 +86,6 @@ type StatusReader interface {
 }
 
 type SyncStatus struct {
-	VersionID           string            `json:"version_id,omitempty"`
-	ReadRevision        int64             `json:"read_revision,omitempty"`
-	StateNamespace      string            `json:"state_namespace,omitempty"`
 	Applied             int64             `json:"applied"`
 	ProcessingAttempts  int64             `json:"processing_attempts"`
 	State               string            `json:"state"`

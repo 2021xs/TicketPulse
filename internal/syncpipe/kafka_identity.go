@@ -4,11 +4,15 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"ticketpulse/internal/projection"
 )
 
 // A recreated Kafka topic invalidates offsets. Never silently resume a CDC
 // checkpoint against a fresh empty log of the same name.
 func (s *StateStore) VerifyQueue(ctx context.Context, q *Queue) error {
+	if err := projection.RejectRetiredState(ctx, s.DB); err != nil {
+		return err
+	}
 	return s.verifyQueue(ctx, q, true)
 }
 

@@ -2,7 +2,7 @@
 
 接口返回权威 MySQL 数据。Web 使用账号密码登录后的 Cookie 会话；原 `Authorization: Bearer <本地预置 token>` 路径继续支持回归。服务端从数据库取得有效账号、角色、组织与团队关系，请求中的身份字段/角色头部没有授权作用，创建 JSON 不允许 creator_id。有 Authorization 时只解析该头，不能用无效 Bearer 回退 Cookie 身份。
 
-## 登录、退出与当前用户（M1-04）
+## 登录、退出与当前用户
 
 `POST /api/v1/auth/login`，Content-Type 为 application/json，JSON 为 `{"username":"alice","password":"（本地合成测试密码，不公开展示）"}`。账号规范化为小写并去掉两端空白，长度 1–64，允许字母/数字/_ . -；密码按原字节验证，长度 1–72 字节，数据库存 bcrypt cost 12 哈希。不存在、错误密码、停用账号统一返回 401 INVALID_CREDENTIALS，不泄露具体账号存在性。
 
@@ -16,7 +16,7 @@ Cookie 的所有写请求，包括退出、创建和动作，必须同时满足�
 
 session-ttl 默认 8h，允许 1s–24h；有效期从密码和当前身份校验后开始，fixed expiry 不滑动续期。会话在 MySQL 持久化，服务重启无需重新登录；当前没有会话后台清理或账号管理界面。
 
-## 业务动作及候选数据（M1-04）
+## 业务动作及候选数据
 
 `GET /api/v1/tickets/{id}/options` 无额外查询参数。先按详情权限核验当前有效用户和工单，再返回 `{"actions":[...],"assignees":[...],"teams":[...],"current_team_active":true,"assignee_valid":true,"version":1}`。全部来自同一只读 MySQL 快照。
 
@@ -66,7 +66,7 @@ assignees 只为有同团队转派权者返回当前有效团队的有效 Agent�
 
 历史按 version 升序、id 升序排列。每条记录返回 id、ticket_id、action、operator_id、version、before、after、responsible_team_id、occurred_at，以及可空 reason、comment_id。M6 另返回 origin 和可空 causality，表示旧历史、用户根或自动化因果载荷；客户端不能在写请求中指定这些字段。创建记录 action=created、version=1、before=null；after 是创建完成时的业务状态。跨团队变更的 responsible_team_id 是变更生效后的目标团队，before/after 分别保存原团队和新团队；旧历史仍保留原归属。时间统一为 UTC，界面展示时可转换成 Asia/Shanghai。
 
-## 认领与开始处理（M1-02A）
+## 认领与开始处理
 
 | 接口 | JSON 输入 | 成功响应 |
 | --- | --- | --- |
@@ -81,7 +81,7 @@ assignees 只为有同团队转派权者返回当前有效团队的有效 Agent�
 
 动作没有 request_id 返回原结果的合同。一次成功动作即便丢失响应，沿用旧 expected_version 重试也不会再次变更；当前仍有权限时返回 VERSION_CONFLICT，转派后已失权的调用者按权限拒绝。客户端读取详情确认当前负责人、状态与历史。不能自动换成新版本并继续发送同一操作，重新执行应是读取后明确的新操作意图。
 
-## 解决、重开与确认关闭（M1-02B）
+## 解决、重开与确认关闭
 
 | 接口 | JSON 输入 | 成功行为 |
 | --- | --- | --- |
@@ -103,7 +103,7 @@ assignees 只为有同团队转派权者返回当前有效团队的有效 Agent�
 
 解决说明通过迁移 003 保存；迁移 004 增加评论及历史原因，不改写旧历史 JSON。服务以每次请求的数据库身份为准。下面接口允许的 team_id、assignee_id 仅表示受校验的转派目标，不表示调用者身份。
 
-## 转派与管理例外（M1-03）
+## 转派与管理例外
 
 全部接口为 POST，输入包含正整数 ticket_id、expected_version，成功返回 200 和 `{"ticket": {...}}`。
 
@@ -120,7 +120,7 @@ assignees 只为有同团队转派权者返回当前有效团队的有效 Agent�
 
 同团队转派历史为 assignee_transferred，跨团队为 team_transferred，人工关闭为 manually_closed。历史含操作者、原因、前后负责人/团队/状态。主管和管理员没有默认处理或解决权，需把工单交给有效 Agent。旧负责人在同团队转派后失去处理/解决权，仍可凭团队成员关系查看和评论；跨团队后旧团队普通成员失去详情、评论和团队列表权限，创建人及组织主管权限保留。
 
-## 评论（M1-03）
+## 评论
 
 `POST /api/v1/tickets/comments`，JSON 为 ticket_id、expected_version、content。content 为 1–5,000 个 Unicode 字符，不能全部为空白，保存原文、换行和前后空格。成功返回 200、`{"ticket": {...}, "comment": {...}}`。
 
@@ -130,7 +130,7 @@ assignees 只为有同团队转派权者返回当前有效团队的有效 Agent�
 
 评论也沿用旧版本冲突合同：响应丢失后保留原 expected_version 并回读详情，不能自动换新版本再次提交同一内容。M2 已从工单版本/历史的已提交变更发布投影事件；评论正文不进入 ES 全文索引。M6 自动评论同样提升版本并产生带原根的后续事件。
 
-## 基础列表（M1-03）
+## 基础列表
 
 `GET /api/v1/tickets?view=created_by_me&page=1&page_size=20`。
 
@@ -180,7 +180,7 @@ created_by_me 只查询当前有效用户创建的工单。assigned_to_me 查询
 
 提交成功响应丢失与 Commit 结果未知都不能通过生成新的 request_id 解决。客户端保留原逻辑创建身份，服务端用数据库唯一约束与已提交结果安全重放。
 
-## 工单搜索（M2-02 Kafka 链路）
+## 工单搜索
 
 GET /api/v1/search/tickets 复用 Bearer/HttpOnly Cookie 的服务端身份，无请求角色/用户覆盖参数。搜索使用 ES 投影匹配，返回当前 MySQL 已授权且版本追平的列表字段；详情仍调用原 GET /tickets/{id}。
 
@@ -235,9 +235,9 @@ GET /api/v1/search/options 返回当前身份可选的有效团队与 Agent，�
 | 503 SEARCH_TIMEOUT | ES/请求超时，不把部分响应当完整结果 |
 | 422 SEARCH_TOO_BROAD | 授权扫描预算不足，需缩小范围 |
 
-开启搜索所需配置、CDC/Kafka/ES 数据流及隔离恢复命令见 [M2-02 交付](m2-02-delivery.md)。M1 只依赖 MySQL 的运行入口保留；搜索不可用时仍能操作基础列表、创建和详情。
+开启搜索所需配置、CDC/Kafka/ES 数据流及隔离恢复命令见 [同步架构](architecture.md)。M1 只依赖 MySQL 的运行入口保留；搜索不可用时仍能操作基础列表、创建和详情。
 
-## 运营分析（M3-01）
+## 运营分析
 
 `GET /api/v1/analytics` 使用原 Bearer 或有限期 Cookie 身份。服务端重新读取当前 MySQL 有效账号、组织和角色，仅允许 Supervisor/Admin。普通用户添加 role 或身份 header 无法读取统计。团队候选由服务端生成，包含停用团队的历史，跨组织 team_id 拒绝。
 
@@ -287,19 +287,7 @@ ready 代表已确认当前观察点追平，empty 代表追平且组织无工�
 
 只有当前积压返回 `/search?current_team_id=...&status=pending&status=in_progress`，不带历史日期。历史新增与首次解决没有精确 Search 下钻。搜索异步，未同步时明细可能暂少于 CK 当前积压，页面明确提示；追平样本核对四张正确工单。详情始终由当前 MySQL 提供。
 
-## M4-03A 维护和目标版本
-
-业务冻结后的创建、认领、处理、解决、关闭、重开、转派和评论返回 HTTP 503，业务错误为 BUSINESS_WRITES_FROZEN。详情、基础列表、登录和退出继续可用。维护操作只由持有独立 MySQL 控制权限的命令行执行，没有冻结、恢复或目标推广的 HTTP API。
-
-新搜索游标绑定目标版本、当前用户、组织、查询条件和有效期。相同目标版本可正常续页；不同目标版本或升级前未携带目标字段的游标返回 HTTP 409 / SEARCH_CURSOR_TARGET_CHANGED，客户端必须重新搜索。授权、版本复核、排序、lookahead 和 2000 个候选上限保持原合同。修改加密密钥仍会使游标解密失败，目标变化的判定不依赖修改密钥。
-
-GET /healthz 返回进程存活状态。GET /readyz 在普通模式检查 MySQL 连接，在受管理模式实时核对统一目标合同、源身份、Kafka Topic／分区、ES 索引 UUID、CK 两张表 UUID、消费进度及状态来源；失败返回 HTTP 503 和 state=not_ready。就绪响应不包含端点、业务数据或内部错误。冻结期间只读服务可以保持 ready；ready 不代表投影实时追平或消费位置已经交接。
-
-受管理模式的开启、安装前提及本轮安全边界见 [M4-03A 交付](m4-03a-delivery.md)。
-
-M4-03B 新增的交接只通过维护 CLI 操作候选。DRAINING、PINNED、OFFSETS_READY、CONSUMING 任一未完成阶段都会拒绝恢复业务写入；VERIFIED 后仍需显式提供 freeze_id 解除冻结。候选消费及状态读取按目标版本和新 Group ID 隔离，VERIFIED 不会修改 API 的 ACTIVE 目标、搜索游标或统计查询空间。维护命令和真实故障证据见 [M4-03B 交付](m4-03b-delivery.md)。
-
-## 有限自动化配置（M6）
+## 有限自动化配置
 
 [CODE] 安装016并由API启动检测通过后，提供以下接口。正常Cookie写请求仍需同源Origin及X-CSRF-Token；读取和写入均要求当前组织的有效Supervisor/Admin。没有客户端organization_id、operator_id授权入口。
 
@@ -318,7 +306,7 @@ Trigger支持created、assignee_changed、commented，以及已有状态变化aw
 
 [CODE/RUNTIME] 原用户事务冻结完整集合修订；级联事件继承原版本、根及执行路径。旧snapshot、watermark和安装边界内的legacy不触发；已知自动化来源却缺载荷会隔离。当前业务版本已改变时stale_input终态跳过，不覆盖用户修改。短暂MySQL/Redis故障保留Kafka输入，累计预算耗尽停止供操作者恢复，不能通过编辑消息继续旧因果链。
 
-因果字段、执行状态和恢复边界见 [最终合同](m6-contract.md)、[运行手册](m6-runbook.md) 与 [最终数据结构](final-data-model.md)。
+因果字段、执行状态和恢复边界见 [最终合同](design.md)、[运行手册](runbook.md) 与 [最终数据结构](data-model.md)。
 
 ## 站内通知与执行记录（最终产品补全）
 
@@ -333,7 +321,7 @@ Trigger支持created、assignee_changed、commented，以及已有状态变化aw
 
 [CODE] 无权访问的旧通知仅保留本人的消息ID、时间及已读状态，显示占位；不返回关联工单ID、标题、正文或来源。用户可标记自己的占位消息已读。标记他人通知为403，客户端recipient_id等未定义身份字段为400。点击消息仍走原详情接口授权。
 
-## Final Polish原查询最小扩展
+## 列表与历史执行筛选
 
 [CODE] GET /api/v1/tickets继续原view/page/page_size，增加status重复参数（最多4个合法不重复状态，或关系）和unassigned=true/false（单值）。权限与所有筛选为且关系，在同一RR快照COUNT/LIMIT前应用。省略参数保持原API行为，不用前端过滤已分页结果。
 

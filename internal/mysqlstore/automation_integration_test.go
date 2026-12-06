@@ -208,7 +208,7 @@ func TestM601KafkaCDCOffsetAndPostCommitRecovery(t *testing.T) {
 	if _, err := syncpipe.Bootstrap(context.Background(), m.state, m.queue); err != nil {
 		t.Fatal(err)
 	}
-	consumer := &syncpipe.AutoConsumer{Store: m.store, State: m.state, Queue: m.queue, Depth: 8, Inflight: 2}
+	consumer := &syncpipe.AutoConsumer{Store: m.store, State: m.state, Queue: m.queue, Depth: 8, Inflight: 2, Quota: allowTestQuota{}}
 	var once sync.Once
 	var injected bool
 	consumer.Observe = func(e syncpipe.Event, r automation.Receipt) error {
@@ -231,7 +231,7 @@ func TestM601KafkaCDCOffsetAndPostCommitRecovery(t *testing.T) {
 	}
 	cancel()
 	before, _ := m.queue.Progress(context.Background(), "auto")
-	consumer = &syncpipe.AutoConsumer{Store: m.store, State: m.state, Queue: m.queue, Depth: 8, Inflight: 2}
+	consumer = &syncpipe.AutoConsumer{Store: m.store, State: m.state, Queue: m.queue, Depth: 8, Inflight: 2, Quota: allowTestQuota{}}
 	ctx, cancel = context.WithCancel(context.Background())
 	defer cancel()
 	done = make(chan error, 1)

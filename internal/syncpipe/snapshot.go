@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"database/sql"
 	"fmt"
+	"ticketpulse/internal/projection"
 
 	"ticketpulse/internal/search"
 	"ticketpulse/internal/ticket"
@@ -48,13 +49,6 @@ func Bootstrap(ctx context.Context, store *StateStore, q *Queue) (Checkpoint, er
 	}
 	cp, err := store.Checkpoint(ctx)
 	if err == sql.ErrNoRows {
-		var legacyExists bool
-		if err := store.DB.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM sync_cdc_checkpoint WHERE source_name='tickets-v1')").Scan(&legacyExists); err != nil {
-			return cp, err
-		}
-		if legacyExists {
-			return cp, fmt.Errorf("KAFKA_MIGRATION_REQUIRED: retained legacy CDC checkpoint exists; run migrate-kafka before starting capture")
-		}
 		p, err := CurrentPosition(ctx, store.DB)
 		if err != nil {
 			return cp, err
@@ -80,6 +74,9 @@ func Bootstrap(ctx context.Context, store *StateStore, q *Queue) (Checkpoint, er
 
 // Re-runnable import. Existing documents retain their ID; it never moves the CDC checkpoint.
 func Snapshot(ctx context.Context, store *StateStore, q *Queue) (int, error) {
+	if err := projection.RejectRetiredState(ctx, store.DB); err != nil {
+		return 0, err
+	}
 	release, err := store.Lock(ctx, "snapshot")
 	if err != nil {
 		return 0, err

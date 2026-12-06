@@ -183,7 +183,7 @@ func TestM602ActualAPI_CDCAutoProcessRestartAndReplay(t *testing.T) {
 		timeline = append(timeline, map[string]any{"at": time.Now().UTC(), "stage": stage})
 	}
 	cdc := m6StartBinary(t, m, os.Getenv("TICKETPULSE_SYNC_BINARY"), []string{"-mode=capture", "-server-id=16002"}, "cdc-1")
-	auto := m6StartBinary(t, m, os.Getenv("TICKETPULSE_AUTO_BINARY"), []string{"-limiter=none"}, "auto-1")
+	auto := m6StartBinary(t, m, os.Getenv("TICKETPULSE_AUTO_BINARY"), []string{"-quota-namespace=slim-process-test", "-global-rate=1000", "-global-burst=100", "-org-rate=1000", "-org-burst=100"}, "auto-1")
 	api, url := m6APIProcess(t, m, "api-1")
 	m.http.URL = url
 	// The fixture server remains owned by its original cleanup; requests use the child URL.
@@ -209,7 +209,7 @@ func TestM602ActualAPI_CDCAutoProcessRestartAndReplay(t *testing.T) {
 	api, url = m6APIProcess(t, m, "api-2")
 	m.http.URL = url
 	cdc = m6StartBinary(t, m, os.Getenv("TICKETPULSE_SYNC_BINARY"), []string{"-mode=capture", "-server-id=16002"}, "cdc-2")
-	auto = m6StartBinary(t, m, os.Getenv("TICKETPULSE_AUTO_BINARY"), []string{"-limiter=none"}, "auto-2")
+	auto = m6StartBinary(t, m, os.Getenv("TICKETPULSE_AUTO_BINARY"), []string{"-quota-namespace=slim-process-test", "-global-rate=1000", "-global-burst=100", "-org-rate=1000", "-org-burst=100"}, "auto-2")
 	mark("three-binaries-restarted")
 	m.wait(t, "pending replay after restart", func() bool {
 		d, e := m.service.Detail(context.Background(), 5, pending.Ticket.ID)

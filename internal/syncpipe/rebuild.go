@@ -8,11 +8,12 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+	"ticketpulse/internal/projection"
 	"time"
 
 	assets "ticketpulse/db"
 	"ticketpulse/internal/analytics"
-	"ticketpulse/internal/projection"
+
 	"ticketpulse/internal/search"
 	"ticketpulse/internal/syncpipe/linkerrors"
 )
@@ -58,10 +59,8 @@ type Rebuilder struct {
 	// Optional observer after a real durable batch. No synthetic success path.
 	AfterBatch  func(RebuildJob) error
 	ObservePage func(ReconcilePageObservation)
-	// Owned only by the active Run/Check/Follow call. The handoff controller uses
-	// the same locks and admissions for its final bounded check.
-	writerLeases []*projection.WriterLease
-	handoffID    string
+	// Owned by one Run/Check/Follow call; no persistent owner/epoch platform.
+	jobLock *rebuildLock
 }
 
 // Explicit additive migration, separate from running a job. It installs control
@@ -92,10 +91,13 @@ func (r *Rebuilder) log(ctx context.Context, id, phase, outcome string, details 
 	if err != nil {
 		return err
 	}
-	_, err = r.Store.DB.ExecContext(ctx, `INSERT INTO sync_rebuild_log(job_id,phase,outcome,details,occurred_at) VALUES(?,?,?,?,UTC_TIMESTAMP(6))`, id, phase, outcome, data)
+	_, err = r.controlExec(ctx, `INSERT INTO sync_rebuild_log(job_id,phase,outcome,details,occurred_at) VALUES(?,?,?,?,UTC_TIMESTAMP(6))`, id, phase, outcome, data)
 	return err
 }
 func (r *Rebuilder) Create(ctx context.Context, o RebuildOptions) (RebuildJob, error) {
+	if err := projection.RejectRetiredState(ctx, r.Store.DB); err != nil {
+		return RebuildJob{}, err
+	}
 	if !regexp.MustCompile(`^[a-z][a-z0-9_]{0,31}$`).MatchString(o.ID) || !regexp.MustCompile(`^[a-z0-9_]+$`).MatchString(r.Store.Schema) {
 		return RebuildJob{}, fmt.Errorf("invalid rebuild job/schema identity")
 	}
@@ -142,7 +144,7 @@ func (r *Rebuilder) Create(ctx context.Context, o RebuildOptions) (RebuildJob, e
 		return RebuildJob{}, fmt.Errorf("rebuild target namespace too long")
 	}
 	data, _ := json.Marshal(o)
-	_, err = r.Store.DB.ExecContext(ctx, `INSERT INTO sync_rebuild_jobs(job_id,target,options,es_index,ck_database,status,phase,created_at,updated_at) VALUES(?,?,?,?,?,'created','freeze',UTC_TIMESTAMP(6),UTC_TIMESTAMP(6))`, o.ID, o.Target, data, base+"_tickets", base)
+	_, err = r.controlExec(ctx, `INSERT INTO sync_rebuild_jobs(job_id,target,options,es_index,ck_database,status,phase,created_at,updated_at) VALUES(?,?,?,?,?,'created','freeze',UTC_TIMESTAMP(6),UTC_TIMESTAMP(6))`, o.ID, o.Target, data, base+"_tickets", base)
 	if err != nil {
 		return RebuildJob{}, err
 	}
@@ -192,7 +194,7 @@ func (r *Rebuilder) state(ctx context.Context, id, status, phase string, problem
 	if problem != nil {
 		message = safeText(problem.Error(), 1000)
 	}
-	_, err := r.Store.DB.ExecContext(ctx, `UPDATE sync_rebuild_jobs SET status=?,phase=?,last_error=?,updated_at=UTC_TIMESTAMP(6),completed_at=IF(?='completed',UTC_TIMESTAMP(6),NULL) WHERE job_id=?`, status, phase, message, status, id)
+	_, err := r.controlExec(ctx, `UPDATE sync_rebuild_jobs SET status=?,phase=?,last_error=?,updated_at=UTC_TIMESTAMP(6),completed_at=IF(?='completed',UTC_TIMESTAMP(6),NULL) WHERE job_id=?`, status, phase, message, status, id)
 	if err != nil {
 		return err
 	}
@@ -200,7 +202,8 @@ func (r *Rebuilder) state(ctx context.Context, id, status, phase string, problem
 }
 func (r *Rebuilder) Run(ctx context.Context, id string) (job RebuildJob, err error) {
 	operation := *r
-	operation.writerLeases = nil
+	operation.jobLock = nil
+
 	r = &operation
 	release, err := r.lock(ctx, id)
 	if err != nil {
@@ -211,11 +214,6 @@ func (r *Rebuilder) Run(ctx context.Context, id string) (job RebuildJob, err err
 	if err != nil {
 		return job, err
 	}
-	closeTargets, err := r.acquireTargets(ctx, job)
-	if err != nil {
-		return job, err
-	}
-	defer closeTargets()
 	defer func() {
 		if err != nil {
 			save, cancel := context.WithTimeout(context.Background(), 3*time.Second)
@@ -234,7 +232,7 @@ func (r *Rebuilder) Run(ctx context.Context, id string) (job RebuildJob, err err
 			}
 		}
 	}()
-	if _, err = r.Store.DB.ExecContext(ctx, `UPDATE sync_rebuild_jobs SET attempts=attempts+1 WHERE job_id=?`, id); err != nil {
+	if _, err = r.controlExec(ctx, `UPDATE sync_rebuild_jobs SET attempts=attempts+1 WHERE job_id=?`, id); err != nil {
 		return job, err
 	}
 	if job.Phase == "freeze" {
@@ -296,22 +294,21 @@ func (r *Rebuilder) Run(ctx context.Context, id string) (job RebuildJob, err err
 		if err = r.verifyIdentities(ctx, job, es, ck); err != nil {
 			return job, err
 		}
-		if err = r.checkWriter(ctx, id); err != nil {
-			return job, err
-		}
+
 		events := make([]Event, 0, len(batch))
 		for _, item := range batch {
 			events = append(events, item.event)
 		}
-		if err = r.applyBatch(ctx, es, ck, events); err != nil {
+		if err = r.applyBatch(ctx, job, es, ck, events); err != nil {
 			_ = r.log(ctx, id, "snapshot", "batch_failed", map[string]any{"first_sequence": batch[0].seq, "last_sequence": batch[len(batch)-1].seq, "error": err.Error()})
 			return job, err
 		}
-		job.Applied = batch[len(batch)-1].seq
-		if err = r.checkWriter(ctx, id); err != nil {
+		if err = r.verifyIdentities(ctx, job, es, ck); err != nil {
 			return job, err
 		}
-		tx, e := r.Store.DB.BeginTx(ctx, nil)
+		job.Applied = batch[len(batch)-1].seq
+
+		tx, e := r.controlBegin(ctx, nil)
 		if e != nil {
 			return job, e
 		}
@@ -359,7 +356,7 @@ func (r *Rebuilder) Run(ctx context.Context, id string) (job RebuildJob, err err
 			return job, e
 		}
 		saveCtx, saveCancel := context.WithTimeout(context.Background(), 3*time.Second)
-		_, e = r.Store.DB.ExecContext(saveCtx, `UPDATE sync_rebuild_jobs SET report=?,updated_at=UTC_TIMESTAMP(6) WHERE job_id=?`, data, id)
+		_, e = r.controlExec(saveCtx, `UPDATE sync_rebuild_jobs SET report=?,updated_at=UTC_TIMESTAMP(6) WHERE job_id=?`, data, id)
 		saveCancel()
 		if e != nil {
 			return job, e
@@ -383,7 +380,7 @@ func (r *Rebuilder) Run(ctx context.Context, id string) (job RebuildJob, err err
 		}
 	}
 }
-func (r *Rebuilder) apply(ctx context.Context, es *search.Elasticsearch, ck *analytics.ClickHouse, e Event) error {
+func (r *Rebuilder) apply(ctx context.Context, job RebuildJob, es *search.Elasticsearch, ck *analytics.ClickHouse, e Event) error {
 	if err := e.Validate(); err != nil {
 		return fmt.Errorf("invalid rebuild input: %w", err)
 	}
@@ -411,32 +408,23 @@ func (r *Rebuilder) apply(ctx context.Context, es *search.Elasticsearch, ck *ana
 		return linkerrors.Transient("rebuild_projection", err)
 	}
 	return Retry(ctx, RetryPolicy{MaxAttempts: 3, BaseBackoff: 100 * time.Millisecond}, func() error {
+		if err := r.verifyIdentities(ctx, job, es, ck); err != nil {
+			return err
+		}
 		if es != nil {
-			for _, w := range r.writerLeases {
-				if err := w.Check(ctx); err != nil {
-					return err
-				}
-			}
+
 			if _, err := es.Put(ctx, e.Document); err != nil {
 				return classify(err)
 			}
 		}
 		if ck != nil {
 			if fact != nil {
-				for _, w := range r.writerLeases {
-					if err := w.Check(ctx); err != nil {
-						return err
-					}
-				}
+
 				if err := ck.InsertFact(ctx, *fact); err != nil {
 					return classify(err)
 				}
 			}
-			for _, w := range r.writerLeases {
-				if err := w.Check(ctx); err != nil {
-					return err
-				}
-			}
+
 			if err := ck.InsertCurrent(ctx, current); err != nil {
 				return classify(err)
 			}
@@ -448,7 +436,7 @@ func (r *Rebuilder) apply(ctx context.Context, es *search.Elasticsearch, ck *ana
 // Snapshot transport alone is batched. Frozen inputs, source boundary and the
 // all-targets-success-before-cursor contract remain unchanged. Tail events still
 // use the individual apply path and independent partition progress.
-func (r *Rebuilder) applyBatch(ctx context.Context, es *search.Elasticsearch, ck *analytics.ClickHouse, events []Event) error {
+func (r *Rebuilder) applyBatch(ctx context.Context, job RebuildJob, es *search.Elasticsearch, ck *analytics.ClickHouse, events []Event) error {
 	if len(events) > 500 {
 		return fmt.Errorf("rebuild snapshot batch exceeds 500 events")
 	}
@@ -488,30 +476,21 @@ func (r *Rebuilder) applyBatch(ctx context.Context, es *search.Elasticsearch, ck
 		return linkerrors.Transient("rebuild_batch_projection", err)
 	}
 	return Retry(ctx, RetryPolicy{MaxAttempts: 3, BaseBackoff: 100 * time.Millisecond}, func() error {
+		if err := r.verifyIdentities(ctx, job, es, ck); err != nil {
+			return err
+		}
 		if es != nil {
-			for _, w := range r.writerLeases {
-				if err := w.Check(ctx); err != nil {
-					return err
-				}
-			}
+
 			if err := es.PutBatch(ctx, documents); err != nil {
 				return classify(err)
 			}
 		}
 		if ck != nil {
-			for _, w := range r.writerLeases {
-				if err := w.Check(ctx); err != nil {
-					return err
-				}
-			}
+
 			if err := ck.InsertFacts(ctx, facts); err != nil {
 				return classify(err)
 			}
-			for _, w := range r.writerLeases {
-				if err := w.Check(ctx); err != nil {
-					return err
-				}
-			}
+
 			if err := ck.InsertCurrents(ctx, currents); err != nil {
 				return classify(err)
 			}

@@ -1,0 +1,18 @@
+# 新安装、旧实例及退役边界
+
+[CODE] 当前新安装不创建5张JetStream表或14张候选/交接/读切换表。已有实例不会自动DROP，旧工单、用户、配置、历史、通知和回执不被瘦身操作改写。
+
+只有空旧兼容表、已建立tickets-v1且bootstrap_complete的Kafka边界的M6源可继续按当前合同使用；已初始化退役投影状态会明确拒绝。检查覆盖旧目标版本、绑定、handoff、owner、处置/水位、读选择、boot记录及登记/安装/启用审计；查询失败也拒绝。仅有旧JetStream证据、尚未初始化Kafka边界的源不会从新日志头隐式bootstrap。
+
+[CODE] 检查不解释、修复或恢复旧协议，`TICKETPULSE_TARGET_VERSION`与旧CLI参数也不会被静默忽略。已有Kafka Checkpoint和原日志保留合同不变；实际复制端点UUID预检依然在初始化前执行。
+
+## 可审查的旧表清理方案（本轮未执行）
+
+先备份业务库及下列控制数据，记录源UUID、Topic身份、每分区位置、冻结ID、原版本及所有进程。用原`v1.0.0-final`完成未结束的旧协议/接续或明确放弃；停止全部相关旧worker，禁止未知重启。独立保留回滚能力与原始控制证据，再由操作者审阅清理：
+
+- JetStream：sync_cdc_checkpoint、sync_deliveries、sync_ck_deliveries、sync_consumer_watermarks、sync_analytics_bootstrap。
+- 旧M4B：sync_projection_versions、sync_projection_progress_bindings、sync_projection_handoffs、sync_projection_handoff_partitions、sync_projection_target_owners、sync_projection_handoff_log、sync_projection_deliveries、sync_projection_worker_state、sync_projection_watermarks、sync_projection_read_selection、sync_projection_read_switches、sync_projection_read_execution、sync_projection_api_boots、sync_projection_legacy_boots。
+
+先处理外键引用方再处理版本主表；不得删除sync_business_write_gate、sync_projection_control_log、009作业表、Kafka控制表或Auto/通知表。历史登记/安装/启用审计必须备份并经明确退役审查处理；只DROP旧表但保留未知安装来源不会绕过拒绝检查。不能把删除审计当作修复丢失元数据。
+
+[UNKNOWN] 本轮没有实际清理现有旧数据库，也没有运行旧完整M4实例的迁移；不承诺任意部分损坏旧库自动可升级。源码/表级方案是操作者评审入口，不能直接照抄DROP命令。需要保留旧能力时使用原封存版本，不新增兼容层。

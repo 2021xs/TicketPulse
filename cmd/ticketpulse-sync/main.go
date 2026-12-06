@@ -29,13 +29,20 @@ func main() {
 	}
 }
 func run() error {
-	mode := flag.String("mode", "all", "all, capture, consume, ck, snapshot, analytics-snapshot, status, analytics-status, replay, cleanup-test, migrate-kafka")
+	mode := flag.String("mode", "all", "all, capture, consume, ck, snapshot, analytics-snapshot, status, analytics-status, replay")
 	projection := flag.String("consumer", "es", "es or ck for replay")
-	handoff := flag.String("handoff", "", "M4-03B candidate handoff; only consume/ck/status/analytics-status")
 	partition := flag.Int("partition", -1, "isolated Kafka partition to replay")
 	offset := flag.Int64("offset", -1, "isolated Kafka offset to replay")
 	id := flag.Uint("server-id", 1001, "unique MySQL replica server ID")
 	flag.Parse()
+	switch *mode {
+	case "all", "capture", "consume", "ck", "snapshot", "analytics-snapshot", "status", "analytics-status", "replay":
+	default:
+		return fmt.Errorf("unsupported sync mode; legacy cutover and handoff are retired")
+	}
+	if os.Getenv("TICKETPULSE_TARGET_VERSION") != "" {
+		return fmt.Errorf("managed target configuration is retired")
+	}
 	if *id < 2 || uint64(*id) > uint64(1<<32-1) {
 		return fmt.Errorf("server-id must be 2–4294967295 and unique among consumers")
 	}
@@ -51,6 +58,9 @@ func run() error {
 		return err
 	}
 	defer db.Close()
+	if err := projectioncontrol.RejectRetiredState(ctx, db); err != nil {
+		return err
+	}
 	if *projection != "es" && *projection != "ck" {
 		return fmt.Errorf("consumer must be es or ck")
 	}
@@ -60,44 +70,13 @@ func run() error {
 		return err
 	}
 	defer q.Close()
-	if *handoff != "" {
-		return runHandoff(ctx, store, q, *handoff, *mode)
-	}
-	var managed *syncpipe.ManagedProjection
-	var managedCK *analytics.ClickHouse
-	var managedES *search.Elasticsearch
-	if version := os.Getenv("TICKETPULSE_TARGET_VERSION"); version != "" {
-		// Managed operation never creates targets or accepts bootstrap/replay/
-		// cleanup/migration commands. Existing standard groups only, no handoff.
-		if *mode != "all" && *mode != "capture" && *mode != "consume" && *mode != "ck" && *mode != "status" && *mode != "analytics-status" {
-			return fmt.Errorf("managed mode only permits existing workers and read-only status")
-		}
-		managedES, err = search.NewElasticsearch(os.Getenv("TICKETPULSE_ES_URL"), os.Getenv("TICKETPULSE_SEARCH_INDEX"))
-		if err != nil {
-			return err
-		}
-		managedCK, err = analytics.NewClickHouse(os.Getenv("TICKETPULSE_CK_URL"), os.Getenv("TICKETPULSE_CK_DATABASE"))
-		if err != nil {
-			return err
-		}
-		control := &syncpipe.ProjectionControl{Store: store, Queue: q, ES: managedES, CK: managedCK}
-		managed, err = control.Managed(ctx, version)
-		if err != nil {
-			return err
-		}
-		checkpoint, err := store.Checkpoint(ctx)
-		if err != nil || !checkpoint.BootstrapComplete {
-			return fmt.Errorf("managed mode requires an existing CDC checkpoint; no bootstrap allowed")
-		}
-	}
-	if managed == nil && *mode != "status" && *mode != "analytics-status" && *mode != "cleanup-test" {
+	if *mode != "status" && *mode != "analytics-status" {
 		if err := q.Ensure(ctx); err != nil {
 			return err
 		}
 	}
 	var es *search.Elasticsearch
 	if *mode == "all" || *mode == "consume" {
-		es = managedES
 		if es == nil {
 			es, err = search.NewElasticsearch(os.Getenv("TICKETPULSE_ES_URL"), os.Getenv("TICKETPULSE_SEARCH_INDEX"))
 		}
@@ -123,16 +102,6 @@ func run() error {
 			return err
 		}
 		return encode(map[string]any{"published": count, "end_offsets": seq, "cdc_checkpoint_unchanged": true})
-	case "cleanup-test":
-		if !strings.HasPrefix(cfg.DBName, "ticketpulse_test_search_") {
-			return fmt.Errorf("cleanup-test only accepts owned random search fixture schemas")
-		}
-		if err := q.DeleteTestTopic(ctx); err != nil {
-			return err
-		}
-		return encode(map[string]any{"removed_test_topic": q.Topic})
-	case "migrate-kafka":
-		return migrateKafka(ctx, store, q, encode)
 	case "status":
 		status, err := syncpipe.ReadStatus(ctx, store, q)
 		if err != nil {
@@ -160,10 +129,6 @@ func run() error {
 	}
 	capture := &syncpipe.Capture{Store: store, Queue: q, Config: syncpipe.CaptureConfig{Address: os.Getenv("TICKETPULSE_CDC_ADDR"), User: os.Getenv("TICKETPULSE_CDC_USER"), Password: os.Getenv("TICKETPULSE_CDC_PASSWORD"), ServerID: uint32(*id)}, Log: slog.Default()}
 	consumer := &syncpipe.Consumer{Store: store, Queue: q, ES: es}
-	if managed != nil {
-		capture.Check = managed.Check
-		consumer.Check = managed.Check
-	}
 	done := make(chan error, 3)
 	workers := 0
 	if *mode == "all" || *mode == "capture" {
@@ -175,7 +140,7 @@ func run() error {
 		go func() { done <- supervise(ctx, store, "es", consumer.Run) }()
 	}
 	if (*mode == "all" && os.Getenv("TICKETPULSE_CK_URL") != "") || *mode == "ck" {
-		ck := managedCK
+		var ck *analytics.ClickHouse
 		if ck == nil {
 			ck, err = analytics.NewClickHouse(os.Getenv("TICKETPULSE_CK_URL"), os.Getenv("TICKETPULSE_CK_DATABASE"))
 		}
@@ -183,9 +148,6 @@ func run() error {
 			return err
 		}
 		consumer := &syncpipe.CKConsumer{Store: store, Queue: q, CK: ck}
-		if managed != nil {
-			consumer.Check = managed.Check
-		}
 		workers++
 		go func() { done <- supervise(ctx, store, "ck", consumer.Run) }()
 	}
@@ -210,7 +172,7 @@ func supervise(ctx context.Context, store *syncpipe.StateStore, component string
 			err = fmt.Errorf("worker exited unexpectedly")
 		}
 		// Never silently reset a missing checkpoint/log or continue through incompatible data.
-		if errors.Is(err, syncpipe.ErrCaptureSourceMismatch) || errors.Is(err, projectioncontrol.ErrTargetMismatch) || strings.Contains(err.Error(), "CDC_BINLOG_EXPIRED") || strings.Contains(err.Error(), "already running") || strings.Contains(err.Error(), "decode committed") || strings.Contains(err.Error(), "config differs") || strings.Contains(err.Error(), "physical deletion") || strings.Contains(err.Error(), "Kafka topic identity") || strings.Contains(err.Error(), "KAFKA_OFFSET_EXPIRED") || strings.Contains(err.Error(), "KAFKA_MIGRATION_REQUIRED") {
+		if errors.Is(err, syncpipe.ErrCaptureSourceMismatch) || errors.Is(err, projectioncontrol.ErrRetiredState) || strings.Contains(err.Error(), "CDC_BINLOG_EXPIRED") || strings.Contains(err.Error(), "already running") || strings.Contains(err.Error(), "decode committed") || strings.Contains(err.Error(), "config differs") || strings.Contains(err.Error(), "physical deletion") || strings.Contains(err.Error(), "Kafka topic identity") || strings.Contains(err.Error(), "KAFKA_OFFSET_EXPIRED") {
 			return err
 		}
 		slog.Error("sync worker will retry", "component", component, "error", err)

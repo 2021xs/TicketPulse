@@ -1,5 +1,12 @@
--- M2-02. Requires 006 and 007. Re-runnable; legacy records and all business data stay intact.
-CREATE TABLE IF NOT EXISTS sync_kafka_cdc_checkpoint LIKE sync_cdc_checkpoint;
+-- Kafka-only metadata. Requires worker/barrier migrations 006 and 007. No business rows rewritten.
+CREATE TABLE IF NOT EXISTS sync_kafka_cdc_checkpoint (
+ source_name VARCHAR(64) NOT NULL PRIMARY KEY,
+ server_uuid VARCHAR(64) NOT NULL,
+ binlog_file VARCHAR(255) NOT NULL,
+ binlog_pos BIGINT UNSIGNED NOT NULL,
+ bootstrap_complete BOOLEAN NOT NULL DEFAULT FALSE,
+ updated_at DATETIME(6) NOT NULL
+) ENGINE=InnoDB;
 CREATE TABLE IF NOT EXISTS sync_kafka_pipeline (
     pipeline_name VARCHAR(64) NOT NULL PRIMARY KEY,
     topic VARCHAR(249) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,

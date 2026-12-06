@@ -71,31 +71,7 @@ func NewWithOptions(service TicketService, auth Authenticator, logger *slog.Logg
 		}
 		respond(w, http.StatusOK, map[string]string{"state": "ready"})
 	})
-	if options.ReadIdentity != nil {
-		mux.HandleFunc("GET /api/v1/read-target", func(w http.ResponseWriter, r *http.Request) {
-			userID, err := a.user(r)
-			if err != nil {
-				a.fail(w, r, err)
-				return
-			}
-			profile, err := a.service.CurrentUser(r.Context(), userID)
-			if err != nil {
-				a.fail(w, r, err)
-				return
-			}
-			if !profile.User.IsManager() {
-				a.fail(w, r, ticket.ErrForbidden)
-				return
-			}
-			if a.options.Readiness != nil {
-				if err = a.options.Readiness(r.Context()); err != nil {
-					respond(w, http.StatusServiceUnavailable, map[string]string{"state": "not_ready"})
-					return
-				}
-			}
-			respond(w, http.StatusOK, a.options.ReadIdentity())
-		})
-	}
+
 	mux.HandleFunc("POST /api/v1/tickets", a.create)
 	mux.HandleFunc("GET /api/v1/tickets/{id}", a.detail)
 	mux.HandleFunc("POST /api/v1/tickets/claim", a.claim)

@@ -17,7 +17,7 @@ func TestM603RedisFailureKeepsOffsetAndProtectsMySQL(t *testing.T) {
 	m6save(t, m, []automation.Rule{m6rule(1, "created", "assign", 3)}, 0, true)
 	syncpipe.Bootstrap(context.Background(), m.state, m.queue)
 	m.startCapture(t)
-	config := flowlimit.Config{Global: flowlimit.Limit{Rate: 10, Burst: 2}, Organization: flowlimit.Limit{Rate: 10, Burst: 2}, Prefix: fmt.Sprintf("auto_%d", time.Now().UnixNano()), Algorithm: "token"}
+	config := flowlimit.Config{Global: flowlimit.Limit{Rate: 10, Burst: 2}, Organization: flowlimit.Limit{Rate: 10, Burst: 2}, Prefix: fmt.Sprintf("auto_%d", time.Now().UnixNano())}
 	bad, err := flowlimit.NewRedis("127.0.0.1:16382", "", config)
 	if err != nil {
 		t.Fatal(err)

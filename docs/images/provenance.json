@@ -1,0 +1,65 @@
+{
+  "screenshots": [
+    {
+      "file": "docs/images/workbench.jpg",
+      "source_sha256": "69c230016519547634d70c6c08f3e47031c68beaacb5f75cb95eb1081cd32bfa",
+      "published_sha256": "442880b5200c5b1714c98bd5d2784cc02f3c58143f73244472abc6246636c1ec",
+      "width": 1280,
+      "height": 838,
+      "capture": "actual isolated Final Slim working build via CUA in-app browser, 2026-12-06",
+      "method": "JPEG encoding of original real page; no generated content",
+      "redactions": []
+    },
+    {
+      "file": "docs/images/ticket-detail.jpg",
+      "source_sha256": "9189904eb4dff9153b463c3017299560b25b4566076df5c04e93e2b532c089a7",
+      "published_sha256": "01e70d0bbce1336c4640d608e03d56b507a1b3f5950a15978a9e63188019ef94",
+      "width": 1280,
+      "height": 1417,
+      "capture": "actual isolated Final Slim working build via CUA in-app browser, 2026-12-06",
+      "method": "JPEG encoding of original real page; no generated content",
+      "redactions": []
+    },
+    {
+      "file": "docs/images/analytics.jpg",
+      "source_sha256": "061bd653e58d86395e8d3bc295b6ada582c85fc6ed5717a5be3f7f0ca4433ef3",
+      "published_sha256": "8d943cc4694ec93599aef6c9968f633f45296e6bc3419c4d6b449c44263dc094",
+      "width": 1280,
+      "height": 1681,
+      "capture": "actual isolated Final Slim working build via CUA in-app browser, 2026-12-06",
+      "method": "JPEG encoding of original real page; no generated content",
+      "redactions": []
+    },
+    {
+      "file": "docs/images/automation.jpg",
+      "source_sha256": "487550a37377d98888f9ce1a41d81621f5d1030e43902145228ca252658b20cb",
+      "published_sha256": "8a75db5e51821305bdb1c2bfeb0d86c6d7620d29693932574694d3a0d34c0c8d",
+      "width": 1280,
+      "height": 739,
+      "capture": "actual isolated Final Slim working build via CUA in-app browser, 2026-12-06",
+      "method": "JPEG encoding of original real page; no generated content",
+      "redactions": []
+    },
+    {
+      "file": "docs/images/notification.jpg",
+      "source_sha256": "899c29f97413ef52e45df01261c4b91c9587017315e82739cc0d4bef8c8cbd36",
+      "published_sha256": "ebbf5f6553b1734cf04f11f793a2b09a36c0a79fade7d3264e271b8666a3c6b9",
+      "width": 1280,
+      "height": 720,
+      "capture": "actual isolated Final Slim working build via CUA in-app browser, 2026-12-06",
+      "method": "JPEG encoding of original real page; no generated content",
+      "redactions": []
+    },
+    {
+      "file": "docs/images/cycle.jpg",
+      "source_sha256": "791de4d06bf9ba54e8dac750aabe3c0104e2b128d6becfc08b5d7eb7c2d4f82a",
+      "published_sha256": "9dd1c940eb70fe651e8dcbb9adc2ee6e4291e1e829b9b8ca1f7f02c8f05d721e",
+      "width": 1280,
+      "height": 835,
+      "capture": "actual isolated Final Slim working build via CUA in-app browser, 2026-12-06",
+      "method": "JPEG encoding of original real page; no generated content",
+      "redactions": []
+    }
+  ],
+  "originals": "retained in private Final Slim browser evidence"
+}

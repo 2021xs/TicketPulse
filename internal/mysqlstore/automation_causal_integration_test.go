@@ -29,7 +29,7 @@ func TestM602RealIndirectLoopReplayAndRestart(t *testing.T) {
 	m.startCapture(t)
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan error, 1)
-	auto := &syncpipe.AutoConsumer{Store: m.store, State: m.state, Queue: m.queue, Depth: 8}
+	auto := &syncpipe.AutoConsumer{Store: m.store, State: m.state, Queue: m.queue, Depth: 8, Quota: allowTestQuota{}}
 	go func() { done <- auto.Run(ctx) }()
 	created := m.create(t, 1, request("m6-loop-real"))
 	m.wait(t, "A B C then B cycle refusal", func() bool {
@@ -67,7 +67,7 @@ func TestM602RealIndirectLoopReplayAndRestart(t *testing.T) {
 	m.startCapture(t)
 	ctx, cancel = context.WithCancel(context.Background())
 	done = make(chan error, 1)
-	auto = &syncpipe.AutoConsumer{Store: store, State: m.state, Queue: m.queue}
+	auto = &syncpipe.AutoConsumer{Store: store, State: m.state, Queue: m.queue, Quota: allowTestQuota{}}
 	go func() { done <- auto.Run(ctx) }()
 	// Same immutable body under a new Kafka offset; execution identity stays unchanged.
 	original := d.History[3]
@@ -127,7 +127,7 @@ func TestM602RealDepthMissingIdentitySnapshotAndSourceIsolation(t *testing.T) {
 	m.startCapture(t)
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan error, 1)
-	auto := &syncpipe.AutoConsumer{Store: m.store, State: m.state, Queue: m.queue, Depth: 1}
+	auto := &syncpipe.AutoConsumer{Store: m.store, State: m.state, Queue: m.queue, Depth: 1, Quota: allowTestQuota{}}
 	go func() { done <- auto.Run(ctx) }()
 	created := m.create(t, 1, request("m6-depth-real"))
 	m.wait(t, "depth refusal", func() bool {
@@ -141,7 +141,7 @@ func TestM602RealDepthMissingIdentitySnapshotAndSourceIsolation(t *testing.T) {
 		t.Fatal("stop")
 	}
 	d, _ := m.service.Detail(context.Background(), 5, created.Ticket.ID)
-	auto = &syncpipe.AutoConsumer{Store: m.store, State: m.state, Queue: m.queue}
+	auto = &syncpipe.AutoConsumer{Store: m.store, State: m.state, Queue: m.queue, Quota: allowTestQuota{}}
 	if err := auto.Init(context.Background()); err != nil {
 		t.Fatal(err)
 	}

@@ -155,14 +155,10 @@ type Options struct {
 }
 
 type Freshness struct {
-	VersionID      string     `json:"version_id,omitempty"`
-	ReadRevision   int64      `json:"read_revision,omitempty"`
-	ConsumerGroup  string     `json:"consumer_group,omitempty"`
-	StateNamespace string     `json:"state_namespace,omitempty"`
-	State          string     `json:"state"`
-	LastEventAt    *time.Time `json:"last_projected_event_at"`
-	LastSuccessAt  *time.Time `json:"last_success_at"`
-	CaughtUp       *bool      `json:"caught_up"` // nil unless end-to-end completeness has actually been established.
+	State         string     `json:"state"`
+	LastEventAt   *time.Time `json:"last_projected_event_at"`
+	LastSuccessAt *time.Time `json:"last_success_at"`
+	CaughtUp      *bool      `json:"caught_up"` // nil unless end-to-end completeness has actually been established.
 }
 type FreshnessReader interface {
 	SearchFreshness(context.Context) (Freshness, error)
