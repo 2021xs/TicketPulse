@@ -24,7 +24,7 @@ import (
 
 func m403c1Owned(t *testing.T) {
 	t.Helper()
-	if os.Getenv("TICKETPULSE_ISOLATED_SUITE") != "m4-03c1" && os.Getenv("TICKETPULSE_ISOLATED_SUITE") != "m4-03c2" && os.Getenv("TICKETPULSE_ISOLATED_SUITE") != "m4-03c3" {
+	if os.Getenv("TICKETPULSE_ISOLATED_SUITE") != "m6-final" && os.Getenv("TICKETPULSE_ISOLATED_SUITE") != "m4-03c1" && os.Getenv("TICKETPULSE_ISOLATED_SUITE") != "m4-03c2" && os.Getenv("TICKETPULSE_ISOLATED_SUITE") != "m4-03c3" {
 		t.Fatal("C1 requires the new private instance")
 	}
 	m403bOwned(t)

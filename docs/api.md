@@ -1,4 +1,4 @@
-# TicketPulse M1 Web 与业务 API 合同
+# TicketPulse Web 与业务 API 合同（M1–M6）
 
 接口返回权威 MySQL 数据。Web 使用账号密码登录后的 Cookie 会话；原 `Authorization: Bearer <本地预置 token>` 路径继续支持回归。服务端从数据库取得有效账号、角色、组织与团队关系，请求中的身份字段/角色头部没有授权作用，创建 JSON 不允许 creator_id。有 Authorization 时只解析该头，不能用无效 Bearer 回退 Cookie 身份。
 
@@ -64,7 +64,7 @@ assignees 只为有同团队转派权者返回当前有效团队的有效 Agent�
 
 详情权限依据 PRD `3.5：有效提单人查看本人创建的工单；有效 Agent 还需是当前有效团队的有效成员；Supervisor/Admin 查看其组织内工单。当前团队变更后，不再使用初始团队作为普通成员的授权依据。其他组织中的相同 ID 返回找不到工单，不返回对象字段。同组织无权访问返回明确拒绝且只含错误信息。
 
-历史按 version 升序、id 升序排列。每条记录返回 id、ticket_id、action、operator_id、version、before、after、responsible_team_id、occurred_at，以及可空 reason、comment_id。创建记录 action=created、version=1、before=null；after 是创建完成时的业务状态。跨团队变更的 responsible_team_id 是变更生效后的目标团队，before/after 分别保存原团队和新团队；旧历史仍保留原归属。时间统一为 UTC，界面展示时可转换成 Asia/Shanghai。
+历史按 version 升序、id 升序排列。每条记录返回 id、ticket_id、action、operator_id、version、before、after、responsible_team_id、occurred_at，以及可空 reason、comment_id。M6 另返回 origin 和可空 causality，表示旧历史、用户根或自动化因果载荷；客户端不能在写请求中指定这些字段。创建记录 action=created、version=1、before=null；after 是创建完成时的业务状态。跨团队变更的 responsible_team_id 是变更生效后的目标团队，before/after 分别保存原团队和新团队；旧历史仍保留原归属。时间统一为 UTC，界面展示时可转换成 Asia/Shanghai。
 
 ## 认领与开始处理（M1-02A）
 
@@ -128,7 +128,7 @@ assignees 只为有同团队转派权者返回当前有效团队的有效 Agent�
 
 一次成功评论在同一个事务插入评论、递增 ticket.version 和 updated_at、写一条 commented 历史，历史 comment_id 指向对应评论。正文由评论表保存，历史快照表示评论发生时的工单状态，不复制正文。详情在同一快照按 created_at ASC、id ASC 返回评论。无修改/删除评论接口、私密备注、附件或富文本。
 
-评论也沿用旧版本冲突合同：响应丢失后保留原 expected_version 并回读详情，不能自动换新版本再次提交同一内容。M2 可以从工单版本/历史及评论表的已提交变更识别此次业务操作，本轮没有 CDC 或投影实现。
+评论也沿用旧版本冲突合同：响应丢失后保留原 expected_version 并回读详情，不能自动换新版本再次提交同一内容。M2 已从工单版本/历史的已提交变更发布投影事件；评论正文不进入 ES 全文索引。M6 自动评论同样提升版本并产生带原根的后续事件。
 
 ## 基础列表（M1-03）
 
@@ -298,3 +298,45 @@ GET /healthz 返回进程存活状态。GET /readyz 在普通模式检查 MySQL 
 受管理模式的开启、安装前提及本轮安全边界见 [M4-03A 交付](m4-03a-delivery.md)。
 
 M4-03B 新增的交接只通过维护 CLI 操作候选。DRAINING、PINNED、OFFSETS_READY、CONSUMING 任一未完成阶段都会拒绝恢复业务写入；VERIFIED 后仍需显式提供 freeze_id 解除冻结。候选消费及状态读取按目标版本和新 Group ID 隔离，VERIFIED 不会修改 API 的 ACTIVE 目标、搜索游标或统计查询空间。维护命令和真实故障证据见 [M4-03B 交付](m4-03b-delivery.md)。
+
+## 有限自动化配置（M6）
+
+[CODE] 安装016并由API启动检测通过后，提供以下接口。正常Cookie写请求仍需同源Origin及X-CSRF-Token；读取和写入均要求当前组织的有效Supervisor/Admin。没有客户端organization_id、operator_id授权入口。
+
+| 接口 | 输入/返回 | 合同 |
+| --- | --- | --- |
+| GET /api/v1/automation | 返回catalog与当前rule_set | 当前组织目录、不可变修订和规则；没有回执或任务正文 |
+| PUT /api/v1/automation | expected_revision、enabled、rules；返回新RuleSet | 完整替换规则集合，当前修订不符409 VERSION_CONFLICT；冻结503 |
+
+规则包含id、name、可选description、priority、enabled、trigger、condition、action。id为正整数且集合内唯一，名字最多200字节，description最多1000字符，priority为0–1000，最多32条。generation和operator_id由服务器保存，提交非零客户端值返回400；不能把GET对象原样当编辑请求。rule_set.revision由服务器递增，新发布semantics=2，已冻结semantics=1保持原解释。
+
+Trigger支持created、assignee_changed、commented，以及已有状态变化awaiting_confirmation、reopened、closed。Condition是状态、优先级、类别、团队、负责人及unassigned的有限AND条件，缺省字段不参与匹配；读取不可变History的After，变化比较Before/After。Action支持assign、comment和notify；assign提供当前团队目标Agent的assignee_id，comment正文为1–2000字符，weight为1–100。若权重大于部署突发额度，输入以weight_exceeds_quota_burst终态拒绝，不无限等待。
+
+可提交的初始示例见 [automation.example.json](../configs/automation.example.json)。配置编辑用已知expected_revision；相同Rule ID的普通编辑保持取消代次，影响随后新用户根。停用/删除/重新加入/重新启用取消旧代次；模块停用取消之前的集合，重新启用不复活旧输入。配置提交响应不确定时先GET核对当前修订和内容，不能自动增加expected_revision重复发布。
+
+[CODE] 同一输入只选择最高优先级规则，最高并列保存priority_tie且不修改工单；胜出规则无效时不改选次优规则。用户创建及动作响应只证明本次MySQL提交；工单修改通过详情新版本和History观察，通知通过消息与回执观察。Web提供有限执行记录页面，隔离与重放继续由ticketpulse-auto CLI操作。
+
+[CODE/RUNTIME] 原用户事务冻结完整集合修订；级联事件继承原版本、根及执行路径。旧snapshot、watermark和安装边界内的legacy不触发；已知自动化来源却缺载荷会隔离。当前业务版本已改变时stale_input终态跳过，不覆盖用户修改。短暂MySQL/Redis故障保留Kafka输入，累计预算耗尽停止供操作者恢复，不能通过编辑消息继续旧因果链。
+
+因果字段、执行状态和恢复边界见 [最终合同](m6-contract.md)、[运行手册](m6-runbook.md) 与 [最终数据结构](final-data-model.md)。
+
+## 站内通知与执行记录（最终产品补全）
+
+[CODE/RUNTIME] 017 在安装016后显式安装，API启动检测通过才开启通知接口。notify 使用 recipient=creator 或 assignee，title 为1–200字符，content 为1–2000字符，assignee_id 必须省略。固定文本只允许 {{ticket_no}}、{{title}}、{{status}}、{{priority}}；未知变量和空文本为400，实际展开超长保存 notification_content_invalid 终态。
+
+| 接口 | 输入/返回 | 权限与边界 |
+| --- | --- | --- |
+| GET /api/v1/automation/records | page（1–1000）、rule_id、ticket_id；每页25及has_more | 当前组织主管；冻结规则名/修订、触发/完成时间、结果/原因、Root与当前/父执行、路径 |
+| GET /api/v1/notifications | before（可选非负ID）；25条、has_more、next_before、unread | 仅服务器当前用户；内容在同一只读快照复核当前工单权限 |
+| POST /api/v1/notifications/read | {id:正整数} 或 {all:true} | Cookie写需Origin/CSRF；只修改当前用户，重复已读保持原read_at |
+| GET /api/v1/me | 增加automation_enabled、notifications_enabled | 只表示接口已安装，不代表主管权限或规则模块当前启用 |
+
+[CODE] 无权访问的旧通知仅保留本人的消息ID、时间及已读状态，显示占位；不返回关联工单ID、标题、正文或来源。用户可标记自己的占位消息已读。标记他人通知为403，客户端recipient_id等未定义身份字段为400。点击消息仍走原详情接口授权。
+
+## Final Polish原查询最小扩展
+
+[CODE] GET /api/v1/tickets继续原view/page/page_size，增加status重复参数（最多4个合法不重复状态，或关系）和unassigned=true/false（单值）。权限与所有筛选为且关系，在同一RR快照COUNT/LIMIT前应用。省略参数保持原API行为，不用前端过滤已分页结果。
+
+[CODE] GET /api/v1/automation/records继续page（1–1000，每页25）、rule_id、ticket_id，增加rule_name（最多200字节，字面包含原冻结胜出规则名称）、ticket_no（最多64字节，精确）、state（applied/skipped）。所有参数单值、有界且在LIMIT前过滤；无胜出规则的并列拒绝不匹配名称，可用状态查看。响应增加rule原冻结配置，不使用当前配置替代历史。当前有效同组织主管/管理员权限保留；未知/重复/非法参数拒绝。
+
+[CODE] 浏览器角色默认不改变API授权；搜索返回保存原同源路径，游标仍由原AEAD用户/组织/查询/目标/到期校验。失败必须明确重新搜索，不能忽略校验继续旧游标。通知仍沿原输入版本/原子回执，不增加History/版本；若人工操作先改版本，通知可stale_input未执行。

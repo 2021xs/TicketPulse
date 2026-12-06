@@ -210,7 +210,7 @@ func supervise(ctx context.Context, store *syncpipe.StateStore, component string
 			err = fmt.Errorf("worker exited unexpectedly")
 		}
 		// Never silently reset a missing checkpoint/log or continue through incompatible data.
-		if errors.Is(err, projectioncontrol.ErrTargetMismatch) || strings.Contains(err.Error(), "CDC_BINLOG_EXPIRED") || strings.Contains(err.Error(), "already running") || strings.Contains(err.Error(), "decode committed") || strings.Contains(err.Error(), "config differs") || strings.Contains(err.Error(), "physical deletion") || strings.Contains(err.Error(), "Kafka topic identity") || strings.Contains(err.Error(), "KAFKA_OFFSET_EXPIRED") || strings.Contains(err.Error(), "KAFKA_MIGRATION_REQUIRED") {
+		if errors.Is(err, syncpipe.ErrCaptureSourceMismatch) || errors.Is(err, projectioncontrol.ErrTargetMismatch) || strings.Contains(err.Error(), "CDC_BINLOG_EXPIRED") || strings.Contains(err.Error(), "already running") || strings.Contains(err.Error(), "decode committed") || strings.Contains(err.Error(), "config differs") || strings.Contains(err.Error(), "physical deletion") || strings.Contains(err.Error(), "Kafka topic identity") || strings.Contains(err.Error(), "KAFKA_OFFSET_EXPIRED") || strings.Contains(err.Error(), "KAFKA_MIGRATION_REQUIRED") {
 			return err
 		}
 		slog.Error("sync worker will retry", "component", component, "error", err)

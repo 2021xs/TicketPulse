@@ -82,7 +82,7 @@ func m403c2Save(t *testing.T, name string, value any) {
 func m403c2New(t *testing.T) *m403c2Fixture { return m403c2NewAt(t, "") }
 func m403c2NewAt(t *testing.T, endpoint string, prepare ...func(*m3fixture)) *m403c2Fixture {
 	t.Helper()
-	if os.Getenv("TICKETPULSE_ISOLATED_SUITE") != "m4-03c2" && os.Getenv("TICKETPULSE_ISOLATED_SUITE") != "m4-03c3" {
+	if os.Getenv("TICKETPULSE_ISOLATED_SUITE") != "m6-final" && os.Getenv("TICKETPULSE_ISOLATED_SUITE") != "m4-03c2" && os.Getenv("TICKETPULSE_ISOLATED_SUITE") != "m4-03c3" {
 		t.Fatal("C2 requires new private instances")
 	}
 	workers := []readruntime.Process{}

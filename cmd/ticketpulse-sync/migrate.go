@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"os"
 	"ticketpulse/internal/syncpipe"
 	"time"
 )
@@ -22,7 +23,9 @@ func migrateKafka(ctx context.Context, store *syncpipe.StateStore, q *syncpipe.Q
 	if err != nil && err != sql.ErrNoRows {
 		return err
 	}
-	source := &syncpipe.Capture{Store: store, Queue: q}
+	// Migration can bootstrap/publish too, so it must use the actual replication
+	// endpoint contract rather than a metadata-only Capture with empty config.
+	source := &syncpipe.Capture{Store: store, Queue: q, Config: syncpipe.CaptureConfig{Address: os.Getenv("TICKETPULSE_CDC_ADDR"), User: os.Getenv("TICKETPULSE_CDC_USER"), Password: os.Getenv("TICKETPULSE_CDC_PASSWORD")}}
 	if err == nil {
 		if err := source.VerifySource(ctx, existing); err != nil {
 			return err

@@ -385,7 +385,9 @@ func TestM3PartialWritesPreACKInterruptionAndIndependentConsumers(t *testing.T) 
 	restored = true
 	f.applied(t, failedSequence)
 	f.latest(t, id, 1)
-	if got := f.stats(t, "start=2026-11-01&end=2026-12-01"); got.Overview.Created != 2 || got.Overview.Backlog != 2 {
+	// These rows are created now, unlike the independently frozen PRD Gold.
+	end := time.Now().In(analytics.Shanghai).AddDate(0, 0, 1).Format("2006-01-02")
+	if got := f.stats(t, "start=2026-11-01&end="+end); got.Overview.Created != 2 || got.Overview.Backlog != 2 {
 		t.Fatal(got.Overview)
 	}
 	// Fail durable disposition after both CK tables wrote: Run exits without ACK.

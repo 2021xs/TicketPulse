@@ -136,6 +136,8 @@ CREATE TABLE ticket_histories (
     occurred_at DATETIME(6) NOT NULL,
     reason TEXT NULL,
     comment_id BIGINT NULL,
+    origin VARCHAR(8) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT 'legacy',
+    causality JSON NULL,
     PRIMARY KEY (id),
     UNIQUE KEY uk_history_ticket_version (ticket_id, version),
     KEY idx_history_reconcile (organization_id, ticket_id, version),

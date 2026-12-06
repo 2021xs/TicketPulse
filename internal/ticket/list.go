@@ -12,9 +12,11 @@ const (
 )
 
 type ListRequest struct {
-	View     string
-	Page     int
-	PageSize int
+	View       string
+	Page       int
+	PageSize   int
+	Statuses   []string
+	Unassigned bool
 }
 
 func (r ListRequest) Validate() error {
@@ -23,6 +25,16 @@ func (r ListRequest) Validate() error {
 	}
 	if r.Page < 1 || r.Page > 10000 || r.PageSize < 1 || r.PageSize > 100 {
 		return Invalid("page 必须为 1–10000，page_size 必须为 1–100")
+	}
+	if len(r.Statuses) > 4 {
+		return Invalid("最多允许4个工单状态")
+	}
+	seen := map[string]bool{}
+	for _, status := range r.Statuses {
+		if seen[status] || (status != StatusPending && status != StatusInProgress && status != StatusAwaitingConfirmation && status != StatusClosed) {
+			return Invalid("工单状态无效或重复")
+		}
+		seen[status] = true
 	}
 	return nil
 }

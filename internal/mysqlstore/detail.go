@@ -46,7 +46,11 @@ func (s *Store) Detail(ctx context.Context, userID, ticketID int64) (ticket.Deta
 		}
 		result.Assignee = &assignee
 	}
-	rows, err := tx.QueryContext(ctx, `SELECT id, ticket_id, action, operator_id, version, before_state, after_state, responsible_team_id, occurred_at, reason, comment_id FROM ticket_histories WHERE organization_id = ? AND ticket_id = ? ORDER BY version ASC, id ASC`, t.OrganizationID, t.ID)
+	autoColumns := ""
+	if s.automationReady.Load() {
+		autoColumns = ",origin,causality"
+	}
+	rows, err := tx.QueryContext(ctx, `SELECT id, ticket_id, action, operator_id, version, before_state, after_state, responsible_team_id, occurred_at, reason, comment_id`+autoColumns+` FROM ticket_histories WHERE organization_id = ? AND ticket_id = ? ORDER BY version ASC, id ASC`, t.OrganizationID, t.ID)
 	if err != nil {
 		return ticket.Detail{}, fmt.Errorf("read history: %w", err)
 	}
@@ -54,8 +58,18 @@ func (s *Store) Detail(ctx context.Context, userID, ticketID int64) (ticket.Deta
 	for rows.Next() {
 		var h ticket.History
 		var before, after []byte
-		if err := rows.Scan(&h.ID, &h.TicketID, &h.Action, &h.OperatorID, &h.Version, &before, &after, &h.ResponsibleTeamID, &h.OccurredAt, &h.Reason, &h.CommentID); err != nil {
+		var cause []byte
+		scan := []any{&h.ID, &h.TicketID, &h.Action, &h.OperatorID, &h.Version, &before, &after, &h.ResponsibleTeamID, &h.OccurredAt, &h.Reason, &h.CommentID}
+		if autoColumns != "" {
+			scan = append(scan, &h.Origin, &cause)
+		}
+		if err := rows.Scan(scan...); err != nil {
 			return ticket.Detail{}, fmt.Errorf("scan history: %w", err)
+		}
+		if len(cause) > 0 {
+			if err := json.Unmarshal(cause, &h.Cause); err != nil {
+				return ticket.Detail{}, err
+			}
 		}
 		if before != nil {
 			h.Before = &ticket.State{}

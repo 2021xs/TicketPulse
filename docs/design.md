@@ -1,6 +1,6 @@
 # TicketPulse 数据模型与事务设计
 
-工单、创建历史和创建幂等结果必须同时提交。实现使用单个 MySQL InnoDB 数据库和 Go database/sql 的原生事务，业务写入不依赖 RPC、消息队列或跨库事务。M2 增加独立 Binlog → Kafka → 独立 ES／CK 投影，权威写入仍只依赖 MySQL。本地实例已在 MySQL Community Server 8.4.5 验证；DDL 使用的 CHECK 约束要求 MySQL 8.0.16+，其他版本尚未执行验证。
+工单、创建历史和创建幂等结果必须同时提交。实现使用单个 MySQL InnoDB 数据库和 Go database/sql 的原生事务，用户业务写入不依赖 RPC、消息队列或跨库事务。M2 增加独立 Binlog → Kafka → ES／CK 投影；M6 增加独立 Auto 组，先完成因果与 Redis 额度判断，再以本库事务提交效果和回执。MySQL 仍是业务权威。本地实例已在 MySQL Community Server 8.4.5 验证；DDL 使用的 CHECK 约束要求 MySQL 8.0.16+，其他版本尚未执行验证。完整当前表和索引见 [最终数据结构](final-data-model.md)。
 
 ## 数据模型
 
@@ -157,3 +157,33 @@ DRAINING 持久请求 M4 follower 排空，阻止普通 Run／Check／Follow 再
 [ClickHouse DDL](../db/clickhouse.sql) 是两张表的结构来源。[统计 SQL](../internal/analytics/clickhouse.go) 按业务版本归并，普通 MergeTree 不承担去重承诺。历史以组织／工单／版本唯一，当前快照按最大版本选择；同版本旧 schema 的不完整行优先级较低。重复会增加物理行，每次查询先归并，暂停合并时结果也正确。
 
 历史初始化在 MySQL 一致快照中读不可变前后状态，再补当前行。初始团队、事件团队、首次解决时间来自历史版本；JOIN 当前工单仅取不可变身份和创建时间。旧历史经同一 Kafka Topic 入库，重叠增量按事件键和版本去重。先写事实再写状态，两者成功才提交 Offset；部分成功重读两表，最终恢复一致。授权、时间与下钻口径见 [API](api.md) 和 [M3-01 交付](m3-01-delivery.md)。
+
+## 最终自动化与持久因果边界（M6）
+
+[CODE] DIRECT_KAFKA复用原Topic和消费框架，Auto是独立组。Kafka保留未完成输入，不在MySQL另建Inbox/任务状态机。配置目录、不可变集合、终态回执、非法输入隔离四张表在016，安装要求011，官方安装器增加缺失History列并保存来源，最后保留冻结。DDL中途失败不能假装整体回滚；旧写入进程替换后才显式恢复。
+
+用户事务在工单写入前以FOR SHARE读取完整目录修订，直到事务提交后发布者才可以FOR UPDATE改变目录；它为新用户根冻结配置。安装之后无规则/未启用仍增加一次目录SELECT及History因果字节，不额外开事务。自动化子事件继承原修订，不重新选择当前集合。禁用的当前代次在输入处理和效果事务中分别检查，普通编辑和取消是两个合同。
+
+[CODE] Auto先验证不可变输入和源身份，再读取准确集合缓存，确定唯一优先规则。有匹配输入先读稳定键回执；已处理直接验证摘要。因果Next检查RuleID+TicketID和最大深度，成功候选在事务外向Redis申请全局/组织权重额度，再申请本地在途。额度不足只暂停对应分区；等待不持有SQL连接/行锁。
+
+执行事务按闸门→当前目录→规则操作者→工单顺序获取锁。当前版本必须等于输入版本，当前操作者须仍是有效组织主管，目标团队/Agent按原领域校验。修改工单、递增版本、评论（如有）、完整有界History和最终回执同事务。回执唯一(org,ticket,input_version)是稳定业务键，冲突必须先回滚全部效果再读胜者。提交结果不明时读回；仍不明保留原Offset。
+
+[CODE] History的origin和causality同业务写入。原根身份以dataset/org/ticket/version派生；当前/父执行身份及有界路径在JSON中，CDC直接恢复并放入既有Kafka正文，Header不是权威。用户独立操作开新根，子事件追加一格；不需要逐层查询历史恢复路径。路径默认8、硬16，JSON默认2048字节、硬4096，每输入输出固定1，所以本合同每根最大实际效果D、业务事件最大1+D。仅限单工单单分支；不同Ticket节点的算法测试不表示正式支持跨工单合流。
+
+[CODE/INFER] Redis令牌桶/GCRA以TIME、Lua和一个MSET共同判定/扣减两额度；不与MySQL形成分布式事务，也不存业务幂等。失败可能浪费额度，重启可能重置burst；在途/退避/Context和Kafka保留共同保护恢复。当前没有峰值容量、严格公平或故障切换强一致限流承诺。
+
+最终源码、真实故障与成本口径见 [M6最终交付](m6-final-delivery.md) 和 [学习手册](ticketpulse-technical-study-manual.md)。冻结后不新增调度器、任务Topic、外部动作或中间件。
+
+## 最终产品补全：事务通知
+
+[CODE/RUNTIME] notify 复用原执行身份、配置冻结、取消代次、主管/组织/工单版本、因果约束和事务外额度检查。工单修改仍更新版本和 History；通知分支只 INSERT 一条通知，再执行原最终回执 INSERT 与 COMMIT。通知唯一键为组织/执行身份，回执唯一键仍为组织/工单/输入版本。唯一冲突完整回滚，提交不明按持久回执恢复。
+
+[CODE] 通知保存输入因果和当前执行身份，是当前执行的终端效果。它不把 Next 的结果写入 History，也没有子事件；原 Auto 的“工单版本减路径长度”根校验仍成立。执行成功和版本递增不再等价，回执用 effect_kind 区分 ticket_update 与 notification，通知省略 output_version。CDC忽略通知与回执表，ES/CK保持原工单口径。
+
+[CODE/RUNTIME] 新集合 semantics=2，旧 semantics=1 不改写、不重新解释。查询消息在当前身份、工单权限和消息正文的同一快照里读取，权限失效返回占位。已读修改锁定当前用户，限定组织和接收人。前端仅在可见页面每30秒轮询，同一会话复用在途请求，跨会话不复用消息结果。详细边界见产品补全合同及最终产品交付。
+
+## Final Polish：保持原事务，前置实际源校验
+
+[CODE/RUNTIME] 实际源UUID预检与可选managed.Check解耦，Capture.Run在首次Bootstrap、快照及Checkpoint写之前校验；旧CP和未完成CP沿原源验证。migrate-kafka也使用完整复制Config预检，再保存原接续边界。默认错配sentinel终止监督器，受管原错误兼容保留；一次预检不提供同连接/运行期间fencing，详见[CDC RCA](cdc-source-identity-rca.md)。
+
+[CODE] 角色页面仅组合原列表/搜索/统计。列表状态/未分配在COUNT与LIMIT前应用；执行名称由JSON_TABLE关联原冻结修订和胜出RuleID，state/工单号同样分页前筛选。没有新表/索引/投影。默认新演示接手用notify终端效果，正式comment/assign/notify、expected_version、冻结集合/取消与事务回执不变。

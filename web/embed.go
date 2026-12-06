@@ -6,16 +6,16 @@ import (
 	"strings"
 )
 
-//go:embed index.html app.js app.css
+//go:embed index.html app.js app.css product.js experience.js
 var assets embed.FS
 
 func Handler() http.Handler {
 	files := http.FileServer(http.FS(assets))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
-		case "/app.js", "/app.css":
+		case "/app.js", "/app.css", "/product.js", "/experience.js":
 			files.ServeHTTP(w, r)
-		case "/", "/login", "/workspace", "/tickets/new", "/search", "/analytics":
+		case "/", "/login", "/workspace", "/tickets/new", "/search", "/analytics", "/automation", "/automation/records", "/notifications":
 			serveIndex(w)
 		default:
 			if strings.HasPrefix(r.URL.Path, "/tickets/") {

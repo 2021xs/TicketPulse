@@ -242,7 +242,7 @@ func TestM403C3LegacyFaultMatrixRefusesRollbackKeepsB(t *testing.T) {
 }
 func c3New(t *testing.T) *m403c2Fixture {
 	t.Helper()
-	if os.Getenv("TICKETPULSE_ISOLATED_SUITE") != "m4-03c3" {
+	if os.Getenv("TICKETPULSE_ISOLATED_SUITE") != "m6-final" && os.Getenv("TICKETPULSE_ISOLATED_SUITE") != "m4-03c3" {
 		t.Fatal("new C3 instances required")
 	}
 	f := m403c2NewAt(t, "", func(s *m3fixture) {

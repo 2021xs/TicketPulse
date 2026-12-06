@@ -16,8 +16,10 @@ import (
 )
 
 type Store struct {
-	db           *sql.DB
-	gateRequired atomic.Bool
+	db                 *sql.DB
+	gateRequired       atomic.Bool
+	automationReady    atomic.Bool
+	notificationsReady atomic.Bool
 }
 
 func New(db *sql.DB) *Store { return &Store{db: db} }

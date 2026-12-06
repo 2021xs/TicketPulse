@@ -58,6 +58,9 @@ func run() error {
 		return err
 	}
 	store := mysqlstore.New(db)
+	if err := store.DetectAutomation(ctx); err != nil {
+		return err
+	}
 	if os.Getenv("TICKETPULSE_REQUIRE_WRITE_GATE") == "true" {
 		store.RequireBusinessGate()
 		if _, err := projection.ReadGate(ctx, db); err != nil {
@@ -69,6 +72,13 @@ func run() error {
 		return err
 	}
 	options := httpapi.Options{SessionTTL: *sessionTTL, SecureCookies: *secureCookies}
+	if store.AutomationInstalled() {
+		options.Automation = store
+		options.AutomationRecords = store
+	}
+	if store.NotificationsInstalled() {
+		options.Notifications = store
+	}
 	var ckClient *analytics.ClickHouse
 	var esClient *search.Elasticsearch
 	var statusQueue *syncpipe.Queue

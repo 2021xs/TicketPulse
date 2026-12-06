@@ -116,6 +116,17 @@ func NewWithOptions(service TicketService, auth Authenticator, logger *slog.Logg
 	mux.HandleFunc("GET /api/v1/search/tickets", a.searchTickets)
 	mux.HandleFunc("GET /api/v1/search/options", a.searchOptions)
 	mux.HandleFunc("GET /api/v1/analytics", a.analytics)
+	if options.Automation != nil {
+		mux.HandleFunc("GET /api/v1/automation", a.automationConfig)
+		mux.HandleFunc("PUT /api/v1/automation", a.saveAutomation)
+	}
+	if options.AutomationRecords != nil {
+		mux.HandleFunc("GET /api/v1/automation/records", a.automationRecords)
+	}
+	if options.Notifications != nil {
+		mux.HandleFunc("GET /api/v1/notifications", a.notifications)
+		mux.HandleFunc("POST /api/v1/notifications/read", a.readNotifications)
+	}
 	mux.Handle("GET /", web.Handler())
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")

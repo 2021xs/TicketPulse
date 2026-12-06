@@ -28,6 +28,10 @@ func (s *Store) Create(ctx context.Context, userID int64, request ticket.CreateR
 	if err != nil {
 		return ticket.CreateResult{}, err
 	}
+	catalog, err := s.rootCatalog(ctx, tx, user.OrganizationID)
+	if err != nil {
+		return ticket.CreateResult{}, err
+	}
 	now := time.Now().UTC().Truncate(time.Microsecond)
 	reservation, err := tx.ExecContext(ctx, `INSERT INTO ticket_create_requests (organization_id, creator_id, request_id, payload_hash, created_at) VALUES (?, ?, ?, ?, ?)`, user.OrganizationID, user.ID, request.RequestID, hash[:], now)
 	if err != nil {
@@ -60,7 +64,11 @@ func (s *Store) Create(ctx context.Context, userID int64, request ticket.CreateR
 	if err != nil {
 		return ticket.CreateResult{}, fmt.Errorf("insert ticket: %w", err)
 	}
-	if err := insertHistory(ctx, tx, user.ID, ticket.ActionCreated, nil, t); err != nil {
+	cause, err := rootCause(catalog, t)
+	if err != nil {
+		return ticket.CreateResult{}, err
+	}
+	if err := insertActionHistoryCause(ctx, tx, user.ID, ticket.ActionCreated, nil, t, nil, nil, cause); err != nil {
 		return ticket.CreateResult{}, fmt.Errorf("insert creation history: %w", err)
 	}
 	updated, err := tx.ExecContext(ctx, "UPDATE ticket_create_requests SET ticket_id = ? WHERE id = ? AND ticket_id IS NULL", t.ID, id)

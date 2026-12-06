@@ -141,7 +141,7 @@ func TestInvalidLoginExpiryDisabledAndRotation(t *testing.T) {
 	server := collaborationServer(f)
 	defer server.Close()
 	c := newBrowserClient(server)
-	for _, r := range []ticket.LoginRequest{{"alice", "wrong"}, {"missing", "TicketPulse!2026"}, {"disabled", "TicketPulse!2026"}} {
+	for _, r := range []ticket.LoginRequest{{Username: "alice", Password: "wrong"}, {Username: "missing", Password: "TicketPulse!2026"}, {Username: "disabled", Password: "TicketPulse!2026"}} {
 		response, body := c.send(t, http.MethodPost, "/api/v1/auth/login", r, server.URL, "")
 		if response.StatusCode != 401 || !bytes.Contains(body, []byte("INVALID_CREDENTIALS")) || len(response.Cookies()) != 0 {
 			t.Fatal("invalid login accepted")

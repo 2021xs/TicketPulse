@@ -1,0 +1,10 @@
+import { defineConfig } from '@playwright/test';
+import { readFileSync, mkdirSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
+if(!process.env.TICKETPULSE_M6_PROJECT_MARKER)throw Error('Explicit owned M6 marker required');
+const marker=JSON.parse(readFileSync(resolve(root,process.env.TICKETPULSE_M6_PROJECT_MARKER)));
+if(!marker.runtime.startsWith(root+'/.local/m6-final/project-runs/')||marker.api!=='127.0.0.1:18106'||!/^ticketpulse_test_m6_[a-f0-9]{16}$/.test(marker.schema))throw Error('Product checks require the separate owned fixture');
+const output=resolve(root,'artifacts/m6-product-20261205/browser',new Date().toISOString().replace(/[:.]/g,'-'));mkdirSync(output,{recursive:true});
+export default defineConfig({testDir:dirname(fileURLToPath(import.meta.url)),testMatch:'m6-product.spec.js',workers:1,fullyParallel:false,retries:0,timeout:90000,expect:{timeout:15000},outputDir:resolve(output,'results'),reporter:[['list'],['json',{outputFile:resolve(output,'report.json')}]],use:{baseURL:'http://'+marker.api,channel:'chrome',headless:true,viewport:{width:1440,height:1000},trace:'off',video:'off',screenshot:'only-on-failure'}});

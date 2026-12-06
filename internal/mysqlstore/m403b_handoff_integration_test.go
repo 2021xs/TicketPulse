@@ -35,6 +35,14 @@ import (
 
 func m403bOwned(t *testing.T) {
 	t.Helper()
+	if os.Getenv("TICKETPULSE_ISOLATED_SUITE") == "m6-final" {
+		for key, want := range map[string]string{"TICKETPULSE_ES_URL": "http://127.0.0.1:19212", "TICKETPULSE_CK_URL": "http://127.0.0.1:18135", "TICKETPULSE_KAFKA_BROKERS": "127.0.0.1:19114", "TICKETPULSE_CDC_ADDR": "127.0.0.1:33318"} {
+			if os.Getenv(key) != want {
+				t.Fatal("M6 handoff endpoint mismatch")
+			}
+		}
+		return
+	}
 	if os.Getenv("TICKETPULSE_ISOLATED_SUITE") == "m4-03c3" {
 		for key, want := range map[string]string{"TICKETPULSE_ES_URL": "http://127.0.0.1:19209", "TICKETPULSE_CK_URL": "http://127.0.0.1:18132", "TICKETPULSE_KAFKA_BROKERS": "127.0.0.1:19108", "TICKETPULSE_CDC_ADDR": "127.0.0.1:33315"} {
 			if os.Getenv(key) != want {

@@ -47,6 +47,12 @@ var ProjectionReadRuntimeMigration string
 //go:embed migrations/015_projection_read_rollback.sql
 var ProjectionReadRollbackMigration string
 
+//go:embed migrations/016_automation.sql
+var AutomationMigration string
+
+//go:embed migrations/017_notifications.sql
+var NotificationsMigration string
+
 //go:embed clickhouse.sql
 var ClickHouseSchema string
 

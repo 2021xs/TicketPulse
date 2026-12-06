@@ -13,14 +13,17 @@ import (
 const sessionCookie = "ticketpulse_session"
 
 type Options struct {
-	SessionTTL     time.Duration
-	SecureCookies  bool
-	Search         SearchService
-	SearchOptions  SearchOptionsService
-	SearchObserver func(search.Diagnostics)
-	Analytics      AnalyticsService
-	Readiness      func(context.Context) error
-	ReadIdentity   func() any
+	Automation        AutomationService
+	AutomationRecords AutomationRecordService
+	Notifications     NotificationService
+	SessionTTL        time.Duration
+	SecureCookies     bool
+	Search            SearchService
+	SearchOptions     SearchOptionsService
+	SearchObserver    func(search.Diagnostics)
+	Analytics         AnalyticsService
+	Readiness         func(context.Context) error
+	ReadIdentity      func() any
 }
 
 type SessionService interface {
@@ -136,7 +139,9 @@ func (a *API) me(w http.ResponseWriter, r *http.Request) {
 	}
 	respond(w, http.StatusOK, struct {
 		ticket.Profile
-		CSRFToken string     `json:"csrf_token"`
-		ExpiresAt *time.Time `json:"expires_at"`
-	}{profile, csrf, expires})
+		CSRFToken            string     `json:"csrf_token"`
+		ExpiresAt            *time.Time `json:"expires_at"`
+		AutomationEnabled    bool       `json:"automation_enabled"`
+		NotificationsEnabled bool       `json:"notifications_enabled"`
+	}{profile, csrf, expires, a.options.Automation != nil, a.options.Notifications != nil})
 }

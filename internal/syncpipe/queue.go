@@ -301,7 +301,7 @@ func (q *Queue) Group(component string) string {
 	return q.Topic + "." + component + ".v1"
 }
 func (q *Queue) ConsumerClient(component string) (*kgo.Client, error) {
-	if component != "es" && component != "ck" {
+	if component != "es" && component != "ck" && component != "auto" {
 		return nil, fmt.Errorf("unknown projection consumer")
 	}
 	reset := kgo.NoResetOffset().AtStart()
@@ -437,7 +437,20 @@ func (q *Queue) Consume(ctx context.Context, component string, delay time.Durati
 				delete(paused, partition)
 			}
 		}
-		pollCtx, cancel := context.WithTimeout(ctx, time.Second)
+		pollBudget := time.Second
+		if component == "auto" {
+			// A 125ms quota retry must not wait behind an unrelated 1s idle poll.
+			for _, until := range paused {
+				remaining := time.Until(until)
+				if remaining < 10*time.Millisecond {
+					remaining = 10 * time.Millisecond
+				}
+				if remaining < pollBudget {
+					pollBudget = remaining
+				}
+			}
+		}
+		pollCtx, cancel := context.WithTimeout(ctx, pollBudget)
 		fetched := client.PollRecords(pollCtx, 16)
 		cancel()
 		if q.LegacyObservation != nil {
@@ -509,7 +522,18 @@ func (q *Queue) Consume(ctx context.Context, component string, delay time.Durati
 			}
 			client.SetOffsets(map[string]map[int32]kgo.EpochOffset{q.Topic: {failed.record.Partition: {Epoch: failed.record.LeaderEpoch, Offset: failed.record.Offset}}})
 			client.PauseFetchPartitions(map[string][]int32{q.Topic: {failed.record.Partition}})
-			paused[failed.record.Partition] = time.Now().Add(delay)
+			pause := delay
+			var retryAfter interface{ RetryAfter() time.Duration }
+			if errors.As(failed.err, &retryAfter) {
+				pause = retryAfter.RetryAfter()
+				if pause < 10*time.Millisecond {
+					pause = 10 * time.Millisecond
+				}
+				if pause > 2*time.Second {
+					pause = 2 * time.Second
+				}
+			}
+			paused[failed.record.Partition] = time.Now().Add(pause)
 		}
 		client.AllowRebalance()
 	}

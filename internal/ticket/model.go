@@ -1,6 +1,9 @@
 package ticket
 
-import "time"
+import (
+	"ticketpulse/internal/causal"
+	"time"
+)
 
 const (
 	StatusPending              = "pending"
@@ -96,17 +99,19 @@ func (t Ticket) State() State {
 }
 
 type History struct {
-	ID                int64     `json:"id"`
-	TicketID          int64     `json:"ticket_id"`
-	Action            string    `json:"action"`
-	OperatorID        int64     `json:"operator_id"`
-	Version           int64     `json:"version"`
-	Before            *State    `json:"before"`
-	After             State     `json:"after"`
-	ResponsibleTeamID int64     `json:"responsible_team_id"`
-	OccurredAt        time.Time `json:"occurred_at"`
-	Reason            *string   `json:"reason"`
-	CommentID         *int64    `json:"comment_id"`
+	ID                int64         `json:"id"`
+	TicketID          int64         `json:"ticket_id"`
+	Action            string        `json:"action"`
+	OperatorID        int64         `json:"operator_id"`
+	Version           int64         `json:"version"`
+	Before            *State        `json:"before"`
+	After             State         `json:"after"`
+	ResponsibleTeamID int64         `json:"responsible_team_id"`
+	OccurredAt        time.Time     `json:"occurred_at"`
+	Reason            *string       `json:"reason"`
+	CommentID         *int64        `json:"comment_id"`
+	Origin            string        `json:"origin,omitempty"`
+	Cause             *causal.Cause `json:"causality,omitempty"`
 }
 
 type Comment struct {

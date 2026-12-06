@@ -1,3 +1,5 @@
+import { createProductPages } from './product.js';
+import { defaultRoute, internalRoute, searchReturn } from './experience.js';
 const app = document.querySelector('#app');
 const views = {created_by_me:'我提交的',assigned_to_me:'分配给我的',team_pending:'本团队待处理'};
 const statusNames = {pending:'待处理',in_progress:'处理中',awaiting_confirmation:'待确认',closed:'已关闭'};
@@ -16,6 +18,8 @@ const avatar = (name,green=false) => '<span class="avatar '+(green?'green':'')+'
 function readDraft(key) { try {return JSON.parse(sessionStorage.getItem(key) || 'null');} catch {return memoryDrafts.get(key) || null;} }
 function saveDraft(key,value) { memoryDrafts.set(key,value); try {sessionStorage.setItem(key,JSON.stringify(value));} catch {} }
 function removeDraft(key) { memoryDrafts.delete(key); try {sessionStorage.removeItem(key);} catch {} }
+function workspaceLink(view) {return '/workspace?view='+view+(view==='assigned_to_me'?'&status=pending&status=in_progress':view==='team_pending'?'&unassigned=true':'');}
+function detailReturnPath(id) {const saved=readDraft('ticketpulse:detail-return:'+profile.user.id+':'+id);return searchReturn(saved,location.origin)||workspacePath();}
 function workspacePath() { const value=readDraft('ticketpulse:workspace:'+profile.user.id);return typeof value==='string'&&/^\/workspace(?:\?|$)/.test(value)?value:'/workspace'; }
 function toast(message) { const el=document.querySelector('#toast'); el.textContent=message; el.hidden=false; clearTimeout(toast.timer); toast.timer=setTimeout(()=>el.hidden=true,4000); }
 function navigate(path,replace=false) { history[replace?'replaceState':'pushState']({},'',path); renderRoute(); }
@@ -23,7 +27,7 @@ function expire(code='SESSION_EXPIRED') {
   if (!profile) return;
   saveCurrentInputs();
   profile=null;detailState=null;operationBusy=false;clearTimeout(expiresTimer);
-  navigate('/login?reason='+encodeURIComponent(code==='SESSION_EXPIRED'?'expired':'unauthenticated'),true);
+  navigate('/login?reason='+encodeURIComponent(code==='SESSION_EXPIRED'?'expired':'unauthenticated')+'&return_to='+encodeURIComponent(location.pathname+location.search),true);
 }
 async function api(path,{method='GET',body,auth=true}={}) {
   const requestUser=profile?.user.id;
@@ -60,12 +64,12 @@ function setSession(value) {
   if (value.expires_at) saveDraft('ticketpulse:last-expiry',value.expires_at);
   if (value.expires_at) expiresTimer=setTimeout(()=>expire(),Math.max(0,new Date(value.expires_at)-Date.now()));
 }
-function brand() {return '<a class="brand" href="/workspace" data-nav><span class="brandmark">tp</span>TicketPulse</a>';}
+function brand() {return '<a class="brand" href="'+e(defaultRoute(profile?.user.role))+'" data-nav><span class="brandmark">tp</span>TicketPulse</a>';}
 const isManager = () => ['supervisor','admin'].includes(profile?.user.role);
 function shell(content,crumb='工作台') {
-  const current=new URL(location.href).searchParams.get('view') || 'created_by_me';
-  app.innerHTML='<div class="layout"><aside class="sidebar">'+brand()+'<div class="brand-caption">SUPPORT, IN SYNC</div><div class="nav-label">工作空间</div><nav class="nav">'+Object.entries(views).map(([key,label],i)=>'<a href="/workspace?view='+key+'" data-nav class="'+(location.pathname==='/workspace'&&current===key?'active':'')+'"><span class="nav-icon">'+['▤','▣','◷'][i]+'</span>'+label+'</a>').join('')+'<a href="/search" data-nav class="'+(location.pathname==='/search'?'active':'')+'"><span class="nav-icon" aria-hidden="true">⌕</span>搜索工单</a>'+(isManager()?'<a href="/analytics" data-nav class="'+(location.pathname==='/analytics'?'active':'')+'"><span class="nav-icon" aria-hidden="true">▥</span>运营分析</a>':'')+'<a href="/tickets/new" data-nav class="'+(location.pathname==='/tickets/new'?'active':'')+'"><span class="nav-icon">＋</span>创建工单</a></nav><div class="sidebar-foot"><span class="live-dot"></span>服务工作空间<br><br>让每一次支持，都有迹可循。</div></aside><main class="main"><header class="topbar"><span class="crumb">工作空间 <span> / </span> <strong>'+e(crumb)+'</strong></span><div class="user-menu">'+avatar(profile.user.name)+'<div><div class="user-name">'+e(profile.user.name)+'</div><div class="user-role">'+e(roleNames[profile.user.role])+'</div></div><button class="plain small" id="logout">退出登录</button></div></header><div class="content">'+(flash?'<div class="notice success" role="status">'+e(flash)+'</div>':'')+content+'</div></main></div>';
-  flash='';
+  const current=new URL(location.href).searchParams.get('view') || (profile.user.role==='agent'?'assigned_to_me':'created_by_me');
+  app.innerHTML='<div class="layout"><aside class="sidebar">'+brand()+'<div class="brand-caption">SUPPORT, IN SYNC</div><div class="nav-label">工作空间</div><nav class="nav">'+Object.entries(views).filter(([key])=>profile.user.role==='agent'||key==='created_by_me'||(isManager()&&key==='team_pending')).map(([key,label])=>'<a href="'+e(workspaceLink(key))+'" data-nav class="'+(location.pathname==='/workspace'&&current===key?'active':'')+'"><span class="nav-icon">▤</span>'+e(key==='team_pending'?'团队待认领':label)+'</a>').join('')+'<a href="/search" data-nav class="'+(location.pathname==='/search'?'active':'')+'"><span class="nav-icon" aria-hidden="true">⌕</span>搜索工单</a>'+(isManager()?'<a href="/analytics" data-nav class="'+(location.pathname==='/analytics'?'active':'')+'"><span class="nav-icon" aria-hidden="true">▥</span>运营分析</a>':'')+(isManager()&&profile.automation_enabled?'<a href="/automation" data-nav class="'+(location.pathname.startsWith('/automation')?'active':'')+'"><span class="nav-icon" aria-hidden="true">⚡</span>自动化规则</a>':'')+'<a href="/tickets/new" data-nav class="'+(location.pathname==='/tickets/new'?'active':'')+'"><span class="nav-icon">＋</span>创建工单</a></nav><div class="sidebar-foot"><span class="live-dot"></span>服务工作空间<br><br>让每一次支持，都有迹可循。</div></aside><main class="main"><header class="topbar"><span class="crumb">工作空间 <span> / </span> <strong>'+e(crumb)+'</strong></span><div class="user-menu">'+(profile.notifications_enabled?'<a id="message-link" class="message-icon" href="/notifications" data-nav aria-label="消息中心"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-2 7-2 9h16c0-2-2-2-2-9Z"/><path d="M10 21h4"/></svg><span id="unread-count" class="unread-count" hidden></span></a>':'')+''+avatar(profile.user.name)+'<div><div class="user-name">'+e(profile.user.name)+'</div><div class="user-role">'+e(roleNames[profile.user.role])+'</div></div><button class="plain small" id="logout">退出登录</button></div></header><div class="content">'+(flash?'<div class="notice success" role="status">'+e(flash)+'</div>':'')+content+'</div></main></div>';
+  flash=''; productPages.refreshUnread();
   document.querySelector('#logout').onclick=async()=>{saveCurrentInputs();try{await api('/auth/logout',{method:'POST',body:{}});profile=null;detailState=null;removeDraft('ticketpulse:last-expiry');clearTimeout(expiresTimer);navigate('/login',true);}catch(error){if(profile)toast(errorText(error));}};
 }
 function loginPage(message='') {
@@ -74,7 +78,7 @@ function loginPage(message='') {
   app.innerHTML='<div class="login-layout"><section class="login-story">'+brand()+'<div class="story-main"><div class="story-kicker">ONE WORKSPACE. EVERY REQUEST.</div><h1>让问题有回应，<br>让协作有进展。</h1><p>从一张工单开始，连接提单人和支持团队。清晰的负责人、可追溯的进展，让每一次服务都有着落。</p><div class="story-line"></div><div class="story-flow"><span>提出问题</span><span>团队协作</span><span>解决与确认</span></div></div><div class="login-foot">TicketPulse · 企业支持工作空间</div></section><section class="login-form-area"><div class="login-card"><div class="eyebrow">WELCOME BACK</div><h1>登录工作台</h1><p class="subtitle">使用你的本地测试账号，继续团队协作。</p>'+(notice?'<div class="notice login-expiry" role="status">'+e(notice)+'</div>':'')+'<form id="login-form"><div class="field"><label for="username">账号</label><input id="username" name="username" autocomplete="username" required maxlength="64" placeholder="例如 alice"></div><div class="field"><label for="password">密码</label><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="72" placeholder="输入账号密码"></div><div id="login-error" class="error-line" role="alert" hidden></div><button class="primary" type="submit">登录</button></form><div class="login-help"><strong>本地体验账号</strong><br>提单人 alice · 工程师 it-agent / device-agent<br>主管 supervisor · 管理员 admin<br>请使用演示负责人提供的账号和密码。</div></div></section></div>';
   document.querySelector('#login-form').onsubmit=async event=>{
     event.preventDefault();const form=event.currentTarget,button=form.querySelector('button');if(button.disabled)return;button.disabled=true;button.textContent='正在登录…';
-    try {const login=await api('/auth/login',{method:'POST',body:{username:form.username.value,password:form.password.value},auth:false});setSession(login);const me=await api('/me');setSession(me);navigate('/workspace',true);}catch(error){const el=document.querySelector('#login-error');if(el){el.hidden=false;el.textContent=errorText(error);button.disabled=false;button.textContent='登录';}}
+    try {const login=await api('/auth/login',{method:'POST',body:{username:form.username.value,password:form.password.value},auth:false});setSession(login);const me=await api('/me');setSession(me);navigate(internalRoute(new URL(location.href).searchParams.get('return_to'),location.origin)||defaultRoute(profile.user.role),true);}catch(error){const el=document.querySelector('#login-error');if(el){el.hidden=false;el.textContent=errorText(error);button.disabled=false;button.textContent='登录';}}
   };
 }
 function pageError(error,retry) {
@@ -82,21 +86,56 @@ function pageError(error,retry) {
   document.querySelector('#page-retry').onclick=retry;
 }
 async function workspace(run) {
-  const url=new URL(location.href),view=views[url.searchParams.get('view')]?url.searchParams.get('view'):'created_by_me';
+  const url=new URL(location.href),role=profile.user.role;
+  const fallback=role==='agent'?'assigned_to_me':isManager()?'team_pending':'created_by_me';
+  const view=views[url.searchParams.get('view')]?url.searchParams.get('view'):fallback;
   const page=Math.max(1,Number(url.searchParams.get('page'))||1),pageSize=10;
-  saveDraft('ticketpulse:workspace:'+profile.user.id,'/workspace?view='+view+'&page='+page);
-  shell('<div class="page-head"><div><div class="eyebrow">YOUR SERVICE DESK</div><h1>个人工作台</h1><p class="subtitle">'+e(profile.teams?.length?profile.teams.map(t=>t.name).join(' · '):'跟进你的请求，查看团队最新进展')+'</p></div><button class="primary" data-go="/tickets/new">＋ 创建工单</button></div><div id="workspace-data" class="loading">正在加载工单…</div>');
+  const current=new URLSearchParams(url.search);current.set('view',view);current.set('page',String(page));
+  // A plain /workspace is a role default; an explicit view/filter is a deep link.
+  if(!url.searchParams.has('view')&&!url.searchParams.has('status')&&role==='agent'){
+    current.append('status','pending');current.append('status','in_progress');
+  }
+  saveDraft('ticketpulse:workspace:'+profile.user.id,'/workspace?'+current);
+  const visibleViews=Object.keys(views).filter(key=>role==='agent'||key==='created_by_me'||(isManager()&&key==='team_pending'));
+  const cards=role==='agent'?[
+    ['待我处理','assigned_to_me',['pending','in_progress'],false,'需要开始或继续处理的任务'],
+    ['待用户确认','assigned_to_me',['awaiting_confirmation'],false,'解决结果等待创建人确认'],
+    ['团队待认领','team_pending',[],true,'有效团队内尚未分配负责人']
+  ]:isManager()?[
+    ['团队待处理','team_pending',[],false,'当前有效团队的待处理工单'],
+    ['团队待认领','team_pending',[],true,'尚未分配负责人的待处理工单'],
+    ['我提交的','created_by_me',[],false,'本人提交的全部工单']
+  ]:[
+    ['我提交的','created_by_me',[],false,'本人提交的全部工单'],
+    ['待受理 / 处理中','created_by_me',['pending','in_progress'],false,'支持团队正在跟进'],
+    ['待我确认','created_by_me',['awaiting_confirmation'],false,'验证后关闭，未解决可重新打开']
+  ];
+  const listQuery=(v,statuses=[],unassigned=false,p=1,size=1)=>{
+    const q=new URLSearchParams({view:v,page:String(p),page_size:String(size)});
+    statuses.forEach(x=>q.append('status',x));if(unassigned)q.set('unassigned','true');return q;
+  };
+  const statuses=current.getAll('status'),unassigned=current.get('unassigned')==='true';
+  const statusOptions=[['','全部状态'],['actionable','待处理与处理中'],['open','全部未关闭'],...Object.entries(statusNames)];
+  let selection=statuses.length===2&&statuses.includes('pending')&&statuses.includes('in_progress')?'actionable':statuses.length===3&&!statuses.includes('closed')?'open':statuses.length===1?statuses[0]:'';
+  if(statuses.length&&!selection){selection='custom';statusOptions.splice(1,0,['custom','当前筛选：'+statuses.map(x=>statusNames[x]||x).join('、')]);}
+  shell('<div class="page-head"><div><div class="eyebrow">YOUR SERVICE DESK</div><h1>'+(isManager()?'团队工作台':role==='agent'?'个人工作台':'我的工单')+'</h1><p class="subtitle">'+e(role==='agent'?'优先处理自己的待办，待确认工单由创建人验证。':isManager()?'查看待处理队列，通过搜索和运营分析干预团队任务。':'查看处理进度；待确认时，请验证结果后关闭或重新打开。')+'</p></div><button class="primary" data-go="/tickets/new">＋ 创建工单</button></div><div id="workspace-data" class="loading">正在加载工单…</div>');
   try {
-    const values=await Promise.all(Object.keys(views).map(key=>api('/tickets?view='+key+'&page='+(key===view?page:1)+'&page_size='+(key===view?pageSize:1))));
+    const currentRequest=api('/tickets?'+listQuery(view,statuses,unassigned,page,pageSize));
+    const scope=(v,st,un)=>JSON.stringify([v,[...st].sort(),un]);
+    const [result,...values]=await Promise.all([currentRequest,
+      ...cards.map(([,v,st,un])=>scope(v,st,un)===scope(view,statuses,unassigned)?currentRequest:api('/tickets?'+listQuery(v,st,un)))
+    ]);
     if(run!==routeRun)return;
-    const result=values[Object.keys(views).indexOf(view)];
-    const stats='<div class="cards">'+Object.entries(views).map(([key,label],i)=>'<div class="stat"><div><div class="stat-label">'+label+'</div><div class="stat-value">'+values[i].total+'</div><div class="stat-caption">'+['本人提交的全部工单','当前分配给我的工单','当前有效团队的待处理工单'][i]+'</div></div><span class="stat-icon">'+['▤','▣','◷'][i]+'</span></div>').join('')+'</div>';
+    const stats='<div class="cards">'+cards.map(([label,v,st,un,note],i)=>'<a class="stat" href="/workspace?'+e(listQuery(v,st,un,1,pageSize))+'" data-nav><div><div class="stat-label">'+label+'</div><div class="stat-value">'+values[i].total+'</div><div class="stat-caption">'+note+'</div></div><span class="stat-icon">→</span></a>').join('')+'</div>';
     const rows=result.items.map(t=>'<tr><td><a class="ticket-link" href="/tickets/'+t.id+'" data-nav>'+e(t.title)+'</a><span class="ticket-no">'+e(t.ticket_no)+'</span></td><td>'+badge(t.priority,priorityNames)+'</td><td>'+badge(t.status,statusNames)+'</td><td>'+e(t.current_team_name)+'</td><td><span class="owner-cell">'+(t.assignee_name?avatar(t.assignee_name,true)+e(t.assignee_name):'<span class="section-note">尚未分配</span>')+'</span></td><td class="cell-date">'+e(date(t.updated_at))+'</td></tr>').join('');
-    document.querySelector('#workspace-data').className='';
-    document.querySelector('#workspace-data').innerHTML=stats+'<section class="panel"><div class="panel-head"><div class="tabs">'+Object.entries(views).map(([key,label])=>'<button class="'+(view===key?'active':'')+'" data-view="'+key+'">'+label+'</button>').join('')+'</div><button id="list-refresh" class="plain small">↻ 刷新</button></div>'+(rows?'<div class="table-wrap"><table><thead><tr><th>工单</th><th>优先级</th><th>状态</th><th>负责团队</th><th>负责人</th><th>更新时间</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<div class="empty"><div class="empty-icon">▤</div><strong>这里还没有工单</strong><span>新的请求和团队任务会显示在这里。</span></div>')+'<div class="pagination"><span>共 '+result.total+' 张工单 · 每页 '+pageSize+' 条</span><div class="page-controls"><button class="small" id="prev-page" '+(page===1?'disabled':'')+'>上一页</button><span class="page-index">'+page+'</span><button class="small" id="next-page" '+(!result.has_more?'disabled':'')+'>下一页</button></div></div></section>';
+    const nav='<div class="tabs">'+visibleViews.map(key=>'<button data-workspace-path="'+e(workspaceLink(key))+'" class="'+(view===key?'active':'')+'">'+e(key==='team_pending'?'团队待认领':views[key])+'</button>').join('')+'</div>';
+    const controls='<div class="workspace-filter"><label for="workspace-status">状态</label><select id="workspace-status">'+statusOptions.map(([v,label])=>'<option value="'+v+'" '+(selection===v?'selected':'')+'>'+e(label)+'</option>').join('')+'</select><label class="check-row"><input id="workspace-unassigned" type="checkbox" '+(unassigned?'checked':'')+'>仅未分配</label><a href="/workspace?view='+view+'" data-nav>全部'+e(view==='assigned_to_me'?'分配工单':views[view])+'</a><a href="/search" data-nav>全部相关工单与搜索</a></div>';
+    const data=document.querySelector('#workspace-data');data.className='';
+    data.innerHTML=stats+'<section class="panel"><div class="panel-head">'+nav+'<button id="list-refresh" class="plain small">↻ 刷新</button></div>'+controls+(rows?'<div class="table-wrap"><table><thead><tr><th>工单</th><th>优先级</th><th>状态</th><th>负责团队</th><th>负责人</th><th>更新时间</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<div class="empty"><strong>当前筛选下没有工单</strong><span>可切换状态或查看全部相关工单。</span></div>')+'<div class="pagination"><span>共 '+result.total+' 张工单 · 每页 '+pageSize+' 条</span><div class="page-controls"><button class="small" id="prev-page" '+(page===1?'disabled':'')+'>上一页</button><span class="page-index">'+page+'</span><button class="small" id="next-page" '+(!result.has_more?'disabled':'')+'>下一页</button></div></div></section>';
+    function filter(){const next=new URLSearchParams(current);next.delete('status');next.set('page','1');const value=document.querySelector('#workspace-status').value;const states=value==='custom'?statuses:value==='actionable'?['pending','in_progress']:value==='open'?['pending','in_progress','awaiting_confirmation']:value?[value]:[];states.forEach(v=>next.append('status',v));next.delete('unassigned');if(document.querySelector('#workspace-unassigned').checked)next.set('unassigned','true');navigate('/workspace?'+next);}
+    document.querySelector('#workspace-status').onchange=filter;document.querySelector('#workspace-unassigned').onchange=filter;
     document.querySelector('#list-refresh').onclick=()=>renderRoute();
-    document.querySelector('#prev-page').onclick=()=>navigate('/workspace?view='+view+'&page='+(page-1));
-    document.querySelector('#next-page').onclick=()=>navigate('/workspace?view='+view+'&page='+(page+1));
+    for(const [id,p] of [['prev-page',page-1],['next-page',page+1]])document.querySelector('#'+id).onclick=()=>{const next=new URLSearchParams(current);next.set('page',String(p));navigate('/workspace?'+next);};
   }catch(error){if(run===routeRun&&profile)pageError(error,()=>renderRoute());}
 }
 async function searchPage(run) {
@@ -130,7 +169,7 @@ async function searchPage(run) {
     document.querySelector('#search-prev').onclick=()=>{const previous=readDraft(pagingKey+(page-1));if(previous)navigate(previous);else{const first=new URLSearchParams(params);first.delete('cursor');first.delete('page');navigate('/search?'+first);}};
     document.querySelector('#search-next').onclick=()=>{saveDraft(pagingKey+page,location.pathname+location.search);const next=new URLSearchParams(params);next.set('cursor',result.next_cursor);next.set('page',String(page+1));navigate('/search?'+next);};
   }catch(error){if(run===routeRun&&profile){
-    const targetChanged=error.code==='SEARCH_CURSOR_TARGET_CHANGED';
+    const targetChanged=error.code==='SEARCH_CURSOR_TARGET_CHANGED'||(params.has('cursor')&&error.code==='INVALID_ARGUMENT');
     const data=document.querySelector('#search-data');data.className='panel';
     data.innerHTML='<div class="empty"><strong>'+e(errorText(error))+'</strong><span>可修改查询条件，或使用工作台和工单详情。</span><p><button id="search-retry">'+(targetChanged?'重新搜索':'重试搜索')+'</button></p></div>';
     document.querySelector('#search-retry').onclick=()=>{
@@ -164,7 +203,7 @@ async function analyticsPage(run) {
   const start=params.get('start')||day(-6),end=params.get('end')||day(1);
   if(!isManager()){shell('<section class="panel"><div class="empty"><strong>运营分析仅对当前有效主管或管理员开放</strong><span>你可以在工作台跟进工单。</span><p><a href="/workspace" data-nav>返回工作台</a></p></div></section>','运营分析');return;}
   const selected=params.getAll('team_id');
-  shell('<div class="page-head"><div><div class="eyebrow">SUPPORT OPERATIONS</div><h1>运营分析</h1><p class="subtitle">了解团队工作量、首次解决效率和当前待处理积压。</p></div><button id="analytics-refresh" class="small">↻ 刷新数据</button></div><section class="panel analytics-filters"><div class="panel-body"><form id="analytics-form"><div class="analytics-filter-grid"><div class="field"><label for="analytics-start">开始日期（北京时间）</label><input id="analytics-start" name="start" type="date" required value="'+e(start)+'"></div><div class="field"><label for="analytics-end">结束日期（不含）</label><input id="analytics-end" name="end" type="date" required value="'+e(end)+'"></div><div class="field"><label for="analytics-teams">团队（可多选）</label><select id="analytics-teams" name="team_id" multiple size="3">'+selected.map(id=>'<option selected value="'+e(id)+'">团队 '+e(id)+'</option>').join('')+'</select><small>不选择表示全部团队</small></div><button class="primary" type="submit">应用筛选</button></div><p class="section-note">日期按左闭右开窗口统计历史事件；当前积压始终按最新状态计算，不受日期筛选影响。</p></form></div></section><div id="analytics-freshness" class="notice" role="status">正在读取统计同步状态…</div><div id="analytics-data" class="loading" role="status">正在加载运营指标…</div>','运营分析');
+  shell('<div class="page-head"><div><div class="eyebrow">SUPPORT OPERATIONS</div><h1>运营分析</h1><p class="subtitle">了解团队工作量、首次解决效率和当前业务积压。</p></div><div class="product-actions"><a href="/search?status=pending&status=in_progress" data-nav>团队积压与任务干预</a><a href="/search?status=awaiting_confirmation" data-nav>待用户确认工单</a><a href="/automation" data-nav>自动化管理</a><button id="analytics-refresh" class="small">↻ 刷新数据</button></div></div><section class="panel analytics-filters"><div class="panel-body"><form id="analytics-form"><div class="analytics-filter-grid"><div class="field"><label for="analytics-start">开始日期（北京时间）</label><input id="analytics-start" name="start" type="date" required value="'+e(start)+'"></div><div class="field"><label for="analytics-end">结束日期（不含）</label><input id="analytics-end" name="end" type="date" required value="'+e(end)+'"></div><div class="field"><label for="analytics-teams">团队（可多选）</label><select id="analytics-teams" name="team_id" multiple size="3">'+selected.map(id=>'<option selected value="'+e(id)+'">团队 '+e(id)+'</option>').join('')+'</select><small>不选择表示全部团队</small></div><button class="primary" type="submit">应用筛选</button></div><p class="section-note">日期按左闭右开窗口统计历史事件；当前积压始终按最新状态计算，不受日期筛选影响。</p></form></div></section><div id="analytics-freshness" class="notice" role="status">正在读取统计同步状态…</div><div id="analytics-data" class="loading" role="status">正在加载运营指标…</div>','运营分析');
   document.querySelector('#analytics-refresh').onclick=()=>renderRoute();
   document.querySelector('#analytics-form').onsubmit=event=>{event.preventDefault();const next=new URLSearchParams(new FormData(event.currentTarget));navigate('/analytics?'+next);};
   try {
@@ -175,10 +214,10 @@ async function analyticsPage(run) {
     const sync=result.sync,stateNames={running:'已追平',catching_up:'同步追赶中',retrying:'正在重试',degraded:'存在隔离记录',stalled:'同步未运行',not_started:'尚未初始化',broker_unavailable:'消息服务暂不可用',unknown:'水位未确认',stopped:'同步已停止'};
     const freshness=document.querySelector('#analytics-freshness');
     freshness.className='notice analytics-sync '+(sync.caught_up?'success':'');
-    freshness.innerHTML='<div class="sync-heading"><strong id="analytics-sync-state">'+e(sync.caught_up?'分析数据已追平':stateNames[sync.state]||'数据尚未追平')+'</strong><span>积压 '+sync.pending+' · 待确认 '+sync.ack_pending+' · 重试 '+sync.retrying+' · 隔离 '+sync.isolated+'</span></div><div class="sync-times"><span>页面刷新：<time id="analytics-refreshed">'+e(preciseTime(result.refreshed_at))+'</time></span><span>分析确认水位：<time id="analytics-watermark">'+e(preciseTime(sync.confirmed_through))+'</time></span><span>源端水位：'+e(preciseTime(sync.source_watermark_at))+'</span></div>'+(!sync.caught_up?'<p>下方是当前可观测数据，仍可能缺少尚未同步的事件；页面刷新不代表分析数据已追平。</p>':'');
+    freshness.innerHTML='<div class="sync-heading"><strong>数据同步进度 · </strong><strong id="analytics-sync-state">'+e(sync.caught_up?'分析数据已追平':stateNames[sync.state]||'数据尚未追平')+'</strong><span>Kafka消息积压 '+sync.pending+' · Offset确认中 '+sync.ack_pending+' · 同步重试 '+sync.retrying+' · 隔离消息 '+sync.isolated+'</span></div><div class="sync-times"><span>页面刷新：<time id="analytics-refreshed">'+e(preciseTime(result.refreshed_at))+'</time></span><span>分析确认水位：<time id="analytics-watermark">'+e(preciseTime(sync.confirmed_through))+'</time></span><span>源端水位：'+e(preciseTime(sync.source_watermark_at))+'</span></div>'+(!sync.caught_up?'<p>下方是当前可观测数据，仍可能缺少尚未同步的事件；页面刷新不代表分析数据已追平。</p>':'');
     const data=document.querySelector('#analytics-data');data.className='';
     const overview=result.overview;
-    const cards=[['created','新增工单',overview.created,'所选日期 · 创建时初始团队'],['resolved','首次解决',overview.first_resolved,'所选日期 · 首次解决时团队'],['duration','平均首次解决时长',resolutionDuration(overview.average_first_resolution_seconds),'从创建到第一次待确认'],['backlog','当前待处理积压',overview.current_backlog,'待处理 + 处理中 · 当前团队']];
+    const cards=[['created','新增工单',overview.created,'所选日期 · 创建时初始团队'],['resolved','首次解决',overview.first_resolved,'所选日期 · 首次解决时团队'],['duration','平均首次解决时长',resolutionDuration(overview.average_first_resolution_seconds),'从创建到第一次待确认'],['backlog','当前业务积压',overview.current_backlog,'待处理 + 处理中 · 不含待用户确认与已关闭']];
     const teamRows=result.teams.map(t=>'<tr><td>'+e(t.team_name)+(t.active?'':'<span class="badge">已停用</span>')+'</td><td>'+t.created+'</td><td>'+t.first_resolved+'</td><td>'+e(resolutionDuration(t.average_first_resolution_seconds))+'</td><td><strong>'+t.current_backlog+'</strong></td><td>'+(t.current_backlog?'<a data-nav class="backlog-link" data-team="'+t.team_id+'" href="'+e(t.backlog_drilldown_url)+'">查看当前明细 →</a>':'<span class="section-note">无待处理积压</span>')+'</td></tr>').join('');
     const dayRows=result.daily.map(d=>'<tr><td>'+e(d.date)+'</td><td>'+d.created+'</td><td>'+d.first_resolved+'</td><td>'+e(resolutionDuration(d.average_first_resolution_seconds))+'</td></tr>').join('');
     const noHistory=overview.created===0&&overview.first_resolved===0;
@@ -249,12 +288,14 @@ function historyLine(h) {
   const note=h.action==='resolved'?after.resolution_note:h.reason;
   return '<li><div class="timeline-title"><strong>'+e(participant(h.operator_id))+'</strong> '+e(historyNames[h.action]||h.action)+'</div>'+(extra?'<div class="section-note">'+e(extra)+'</div>':'')+(note?'<div class="timeline-reason">'+e(note)+'</div>':'')+'<div class="timeline-time">'+e(date(h.occurred_at))+' · v'+h.version+' · '+e(teamName(h.responsible_team_id))+'</div></li>';
 }
+function clearSuccess(){flash='';document.querySelectorAll('.content .notice.success').forEach(el=>el.remove());const el=document.querySelector('#toast');if(el)el.hidden=true;}
 function drawDetail(options) {
   const d=detailState,t=d.ticket;
+  const nextStep=t.status==='awaiting_confirmation'?(t.creator_id===profile.user.id?'请验证解决结果。问题已解决可确认关闭；仍未解决可重新打开。':'等待创建人验证解决结果并确认关闭；若仍有问题，创建人可以重新打开。'):'';
   const commentDraft=readDraft(inputKey(t.id,'comment'))||'';
   const row=(label,value)=>'<div class="info-row"><span class="label">'+label+'</span><span class="value">'+e(value)+'</span></div>';
   const comments=d.comments.length?d.comments.map(c=>'<article class="comment">'+avatar(participant(c.author_id),true)+'<div class="comment-main"><div class="comment-top"><span class="comment-name">'+e(participant(c.author_id))+'</span><time class="comment-date">'+e(date(c.created_at))+'</time></div><div class="comment-box text-body">'+e(c.content)+'</div></div></article>').join(''):'<div class="empty"><strong>还没有评论</strong><span>补充信息，让团队协作更顺畅。</span></div>';
-  shell('<div class="page-head"><div><div class="detail-number">'+e(t.ticket_no)+' <span>·</span> <span id="ticket-version">v'+t.version+'</span></div><h1>工单详情</h1></div><div class="form-actions"><a href="'+e(workspacePath())+'" data-nav>返回列表</a><button id="detail-refresh" class="small">↻ 刷新最新状态</button></div></div><div id="detail-error" class="notice error" role="alert" hidden></div><div class="detail-layout"><div class="detail-left"><section class="panel"><div class="panel-body"><h2 class="detail-title">'+e(t.title)+'</h2><div class="detail-meta">'+badge(t.status,statusNames)+badge(t.priority,priorityNames)+'<span class="badge">'+e(categoryNames[t.category])+'</span></div><h3>问题描述</h3><div class="text-body" id="ticket-description">'+e(t.description)+'</div>'+(t.resolution_note?'<div class="info-divider"></div><h3>最近解决说明</h3><div class="text-body" id="resolution-note">'+e(t.resolution_note)+'</div>':'')+'</div></section><section class="panel"><div class="panel-head"><h2>沟通评论</h2><span class="section-note">'+d.comments.length+' 条评论</span></div><div class="panel-body"><div id="comment-list">'+comments+'</div><form id="comment-form" class="comment-compose"><div class="field"><label for="comment-content">补充评论</label><textarea id="comment-content" data-draft="comment" required maxlength="5000" placeholder="补充问题信息，或记录最新进展。">'+e(commentDraft)+'</textarea></div><div class="compose-footer"><span>所有有权查看此工单的人可见</span><button class="primary small" type="submit">发送评论</button></div></form></div></section><section class="panel"><div class="panel-head"><h2>操作历史</h2><span class="section-note">'+d.history.length+' 次操作 · 时间为北京时间</span></div><div class="panel-body"><ol class="timeline" id="history-list">'+d.history.slice().reverse().map(historyLine).join('')+'</ol></div></section></div><aside class="detail-right"><section class="panel"><div class="panel-head"><h2>工单信息</h2></div><div class="panel-body">'+row('创建人',participant(t.creator_id))+row('当前团队',d.current_team.name+(d.current_team.active?'':'（已停用）'))+row('当前负责人',d.assignee?d.assignee.name+(options.assignee_valid?'':'（已失效）'):'尚未分配')+row('初始受理团队',teamName(t.initial_team_id))+'<div class="info-divider"></div>'+row('创建时间',date(t.created_at))+row('更新时间',date(t.updated_at))+row('首次解决',date(t.first_resolved_at))+row('关闭时间',date(t.closed_at))+row('重开次数',String(t.reopen_count))+'</div></section><section class="panel"><div class="panel-head"><h2>执行操作</h2></div><div class="panel-body"><div class="action-buttons">'+options.actions.filter(a=>a!=='comments').map(a=>'<button class="small '+(a==='close'||a==='resolve'?'primary':'')+'" data-action="'+e(a)+'">'+e(actionNames[a])+'</button>').join('')+'</div>'+(options.actions.length===1?'<p class="subtitle">当前没有可执行的状态操作。</p>':'')+(!options.current_team_active?'<div class="notice error">负责团队已停用，待确认工单需要主管选择有效团队恢复。</div>':'')+'<div id="action-area"></div></div></section></aside></div>','工单详情');
+  shell('<div class="page-head"><div><div class="detail-number">'+e(t.ticket_no)+' <span>·</span> <span id="ticket-version">v'+t.version+'</span></div><h1>工单详情</h1></div><div class="form-actions"><a href="'+e(detailReturnPath(t.id))+'" data-nav>返回列表</a><button id="detail-refresh" class="small">↻ 刷新最新状态</button></div></div><div id="detail-error" class="notice error" role="alert" hidden></div>'+(nextStep?'<div class="notice" id="confirmation-next-step">'+e(nextStep)+'</div>':'')+'<div class="detail-layout"><div class="detail-left"><section class="panel"><div class="panel-body"><h2 class="detail-title">'+e(t.title)+'</h2><div class="detail-meta">'+badge(t.status,statusNames)+badge(t.priority,priorityNames)+'<span class="badge">'+e(categoryNames[t.category])+'</span></div><h3>问题描述</h3><div class="text-body" id="ticket-description">'+e(t.description)+'</div>'+(t.resolution_note?'<div class="info-divider"></div><h3>最近解决说明</h3><div class="text-body" id="resolution-note">'+e(t.resolution_note)+'</div>':'')+'</div></section><section class="panel"><div class="panel-head"><h2>沟通评论</h2><span class="section-note">'+d.comments.length+' 条评论</span></div><div class="panel-body"><div id="comment-list">'+comments+'</div><form id="comment-form" class="comment-compose"><div class="field"><label for="comment-content">补充评论</label><textarea id="comment-content" data-draft="comment" required maxlength="5000" placeholder="补充问题信息，或记录最新进展。">'+e(commentDraft)+'</textarea></div><div class="compose-footer"><span>所有有权查看此工单的人可见</span><button class="primary small" type="submit">发送评论</button></div></form></div></section><section class="panel"><div class="panel-head"><h2>操作历史</h2><span class="section-note">'+d.history.length+' 次操作 · 时间为北京时间</span></div><div class="panel-body"><ol class="timeline" id="history-list">'+d.history.slice().reverse().map(historyLine).join('')+'</ol></div></section></div><aside class="detail-right"><section class="panel"><div class="panel-head"><h2>工单信息</h2></div><div class="panel-body">'+row('创建人',participant(t.creator_id))+row('当前团队',d.current_team.name+(d.current_team.active?'':'（已停用）'))+row('当前负责人',d.assignee?d.assignee.name+(options.assignee_valid?'':'（已失效）'):'尚未分配')+row('初始受理团队',teamName(t.initial_team_id))+'<div class="info-divider"></div>'+row('创建时间',date(t.created_at))+row('更新时间',date(t.updated_at))+row('首次解决',date(t.first_resolved_at))+row('关闭时间',date(t.closed_at))+row('重开次数',String(t.reopen_count))+'</div></section><section class="panel"><div class="panel-head"><h2>执行操作</h2></div><div class="panel-body"><div class="action-buttons">'+options.actions.filter(a=>a!=='comments').map(a=>'<button class="small '+(a==='close'||a==='resolve'?'primary':'')+'" data-action="'+e(a)+'">'+e(actionNames[a])+'</button>').join('')+'</div>'+(options.actions.length===1?'<p class="subtitle">当前没有可执行的状态操作。</p>':'')+(!options.current_team_active?'<div class="notice error">负责团队已停用，待确认工单需要主管选择有效团队恢复。</div>':'')+'<div id="action-area"></div></div></section></aside></div>','工单详情');
   document.querySelector('#detail-refresh').onclick=()=>{saveCurrentInputs();renderRoute();};
   document.querySelector('#comment-content').oninput=event=>saveDraft(inputKey(t.id,'comment'),event.target.value);
   document.querySelector('#comment-form').onsubmit=async event=>{event.preventDefault();if(operationBusy)return;const input=document.querySelector('#comment-content');await performAction('comments',{content:input.value},'comment');};
@@ -281,7 +322,7 @@ function showActionForm(action,options) {
   };
 }
 async function performAction(action,fields,draftName) {
-  if(operationBusy||!detailState)return;saveCurrentInputs();operationBusy=true;
+  if(operationBusy||!detailState)return;saveCurrentInputs();clearSuccess();operationBusy=true;
   const id=detailState.ticket.id,version=detailState.ticket.version,actor=profile.user.id,run=routeRun;
   document.querySelectorAll('.detail-layout button').forEach(b=>b.disabled=true);
   try {
@@ -292,19 +333,23 @@ async function performAction(action,fields,draftName) {
       await loadDetail(id,run);
     }
   }catch(error){
-    if(profile&&location.pathname==='/tickets/'+id){
+    if(profile?.user.id===actor&&run===routeRun&&location.pathname==='/tickets/'+id){
+      clearSuccess();
       if(error.status===403){pageError(error,()=>renderRoute());}
-      else {const area=document.querySelector('#detail-error');if(area){area.hidden=false;area.textContent=errorText(error);}document.querySelectorAll('.detail-layout button').forEach(b=>b.disabled=false);}
+      else {const area=document.querySelector('#detail-error');if(area){area.hidden=false;area.replaceChildren(document.createTextNode(errorText(error)));if(error.code==='VERSION_CONFLICT'){const refresh=document.createElement('button');refresh.type='button';refresh.textContent='刷新最新状态';refresh.onclick=()=>{saveCurrentInputs();renderRoute();};area.append(' ',refresh);}}document.querySelectorAll('.detail-layout button').forEach(b=>b.disabled=false);}
     }
   }finally{operationBusy=false;}
 }
 async function renderRoute() {
   const run=++routeRun;operationBusy=false;detailState=null;
-  if(!profile){if(location.pathname!=='/login')history.replaceState({},'','/login');loginPage();return;}
-  if(location.pathname==='/'||location.pathname==='/login'){history.replaceState({},'','/workspace');}
+  if(!profile){if(location.pathname!=='/login'){const wanted=internalRoute(location.pathname+location.search,location.origin);history.replaceState({},'','/login'+(wanted?'?return_to='+encodeURIComponent(wanted):''));}loginPage();return;}
+  if(location.pathname==='/'||location.pathname==='/login'){history.replaceState({},'',internalRoute(new URL(location.href).searchParams.get('return_to'),location.origin)||defaultRoute(profile.user.role));}
   if(location.pathname==='/tickets/new'){createPage();return;}
   if(location.pathname==='/search'){await searchPage(run);return;}
   if(location.pathname==='/analytics'){await analyticsPage(run);return;}
+  if(location.pathname==='/automation'){await productPages.automationPage(run);return;}
+  if(location.pathname==='/automation/records'){await productPages.recordsPage(run);return;}
+  if(location.pathname==='/notifications'){await productPages.notificationsPage(run);return;}
   const match=location.pathname.match(/^\/tickets\/(\d+)$/);
   if(match){shell('<div class="loading">正在读取最新工单…</div>','工单详情');try{await loadDetail(Number(match[1]),run);}catch(error){if(run===routeRun&&profile)pageError(error,()=>renderRoute());}return;}
   if(location.pathname!=='/workspace')history.replaceState({},'','/workspace');
@@ -313,13 +358,14 @@ async function renderRoute() {
 document.addEventListener('click',event=>{
   const link=event.target.closest('a[data-nav]');
   const go=event.target.closest('[data-go]');
-  const view=event.target.closest('[data-view]');
-  if(link){event.preventDefault();saveCurrentInputs();navigate(link.getAttribute('href'));}
+  const view=event.target.closest('[data-workspace-path]');
+  if(link){event.preventDefault();saveCurrentInputs();const href=link.getAttribute('href');const ticketMatch=href.match(/^\/tickets\/(\d+)$/);if(ticketMatch&&location.pathname==='/search'&&profile)saveDraft('ticketpulse:detail-return:'+profile.user.id+':'+ticketMatch[1],location.pathname+location.search);else if(ticketMatch&&profile)removeDraft('ticketpulse:detail-return:'+profile.user.id+':'+ticketMatch[1]);navigate(href);}
   else if(go){saveCurrentInputs();navigate(go.dataset.go);}
-  else if(view){saveCurrentInputs();navigate('/workspace?view='+view.dataset.view);}
+  else if(view){saveCurrentInputs();navigate(view.dataset.workspacePath);}
 });
 window.addEventListener('popstate',()=>{saveCurrentInputs();renderRoute();});
 window.addEventListener('beforeunload',saveCurrentInputs);
 window.addEventListener('focus',async()=>{if(!profile)return;const session=profile.csrf_token;try{const me=await api('/me');if(profile?.csrf_token===session)setSession(me);}catch(error){if(profile?.csrf_token===session)toast(errorText(error));}});
-try {setSession(await api('/me',{auth:false}));}catch(error){const lastExpiry=readDraft('ticketpulse:last-expiry');if(error.code==='SESSION_EXPIRED'||(error.status===401&&lastExpiry&&new Date(lastExpiry)<=new Date()))history.replaceState({},'','/login?reason=expired');else if(error.status!==401)flash='暂时无法连接服务，请稍后重试。';}
+const productPages=createProductPages({api,shell,clearSuccess,profile:()=>profile,isManager,e,date,navigate,toast,errorText,currentRun:()=>routeRun,renderRoute,statusNames,priorityNames,categoryNames,readDraft,saveDraft,removeDraft});
+try {setSession(await api('/me',{auth:false}));}catch(error){const lastExpiry=readDraft('ticketpulse:last-expiry');if(error.code==='SESSION_EXPIRED'||(error.status===401&&lastExpiry&&new Date(lastExpiry)<=new Date())){const wanted=internalRoute(new URL(location.href).searchParams.get('return_to'),location.origin)||internalRoute(location.pathname+location.search,location.origin);history.replaceState({},'','/login?reason=expired'+(wanted?'&return_to='+encodeURIComponent(wanted):''));}else if(error.status!==401)flash='暂时无法连接服务，请稍后重试。';}
 renderRoute();

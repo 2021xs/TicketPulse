@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net"
@@ -35,6 +36,10 @@ type Capture struct {
 	Check          func(context.Context) error
 }
 
+// Startup source precheck, independent of optional projection control. It does
+// not fence an endpoint that changes after the probe connection closes.
+var ErrCaptureSourceMismatch = errors.New("CDC_SOURCE_MISMATCH")
+
 func (c *Capture) VerifySource(ctx context.Context, cp Checkpoint) error {
 	var uuid, format, image, metadata string
 	var enabled int
@@ -44,12 +49,13 @@ func (c *Capture) VerifySource(ctx context.Context, cp Checkpoint) error {
 	if uuid != cp.ServerUUID || enabled != 1 || format != "ROW" || image != "FULL" || metadata != "FULL" {
 		return fmt.Errorf("CDC source UUID/config differs from checkpoint; operator inspection required")
 	}
-	if c.Check != nil {
-		// The Binlog TCP address is configured separately from the status DB
-		// DSN. Verify the actual replication source before opening its stream.
-		if err := c.verifyCaptureEndpoint(ctx, cp.ServerUUID); err != nil {
-			return fmt.Errorf("%w: CDC source endpoint: %v", projection.ErrTargetMismatch, err)
+	// Probe and BinlogSyncer use the same address/user/password and, currently,
+	// plain TCP without TLS. Never substitute state-DSN credentials or security.
+	if err := c.verifyCaptureEndpoint(ctx, cp.ServerUUID); err != nil {
+		if c.Check != nil { // retain the managed-mode error contract
+			return fmt.Errorf("%w: CDC source endpoint: %w", projection.ErrTargetMismatch, err)
 		}
+		return fmt.Errorf("CDC source endpoint verification: %w", err)
 	}
 	rows, err := c.Store.DB.QueryContext(ctx, "SHOW BINARY LOGS")
 	if err != nil {
@@ -99,7 +105,7 @@ func (c *Capture) verifyCaptureEndpoint(ctx context.Context, expectedUUID string
 		return err
 	}
 	if uuid != expectedUUID {
-		return fmt.Errorf("actual Binlog server UUID differs from business source")
+		return fmt.Errorf("%w: actual Binlog server UUID differs from business source", ErrCaptureSourceMismatch)
 	}
 	return nil
 }
@@ -124,20 +130,26 @@ func (c *Capture) Run(ctx context.Context) (err error) {
 		}
 		_ = c.Store.Heartbeat(shutdown, "cdc", state, nil, err)
 	}()
-	var cp Checkpoint
-	if c.Check != nil {
-		cp, err = c.Store.Checkpoint(ctx)
-		if err == nil && !cp.BootstrapComplete {
-			err = fmt.Errorf("managed capture requires a completed existing bootstrap")
-		}
-	} else {
-		cp, err = Bootstrap(ctx, c.Store, c.Queue)
+	// Before Bootstrap can persist a checkpoint or publish a source snapshot,
+	// verify the actual replication endpoint against the original source UUID.
+	cp, err := c.Store.Checkpoint(ctx)
+	if c.Check == nil && errors.Is(err, sql.ErrNoRows) {
+		cp.Position, err = CurrentPosition(ctx, c.Store.DB)
 	}
 	if err != nil {
 		return err
 	}
+	if c.Check != nil && !cp.BootstrapComplete {
+		return fmt.Errorf("managed capture requires a completed existing bootstrap")
+	}
 	if err := c.VerifySource(ctx, cp); err != nil {
 		return err
+	}
+	if c.Check == nil {
+		cp, err = Bootstrap(ctx, c.Store, c.Queue)
+		if err != nil {
+			return err
+		}
 	}
 	var analyticsEnabled bool
 	if err := c.Store.DB.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM information_schema.tables WHERE table_schema=? AND table_name='sync_source_watermark')", c.Store.Schema).Scan(&analyticsEnabled); err != nil {
@@ -463,6 +475,12 @@ func decodeHistory(f map[string]any) (ticket.History, error) {
 		*field.target = n
 	}
 	h.Action = rowText(f["action"])
+	h.Origin = rowText(f["origin"])
+	if raw := f["causality"]; raw != nil {
+		if err := json.Unmarshal([]byte(rowText(raw)), &h.Cause); err != nil {
+			return h, fmt.Errorf("invalid History causality: %w", err)
+		}
+	}
 	var err error
 	h.OccurredAt, err = rowTime(f["occurred_at"])
 	if err != nil {

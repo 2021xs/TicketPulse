@@ -56,6 +56,12 @@ func newFixture(t *testing.T) *fixture {
 	}
 	switch cfg.Net {
 	case "unix":
+		if os.Getenv("TICKETPULSE_ISOLATED_SUITE") == "m6-final" {
+			if !strings.HasSuffix(cfg.Addr, "/ticketpulse/.local/m6-final/mysql/mysql.sock") {
+				t.Fatal("M6 prohibits all other sockets")
+			}
+			break
+		}
 		if !strings.HasSuffix(cfg.Addr, "/ticketpulse/.local/mysql.sock") && !strings.HasSuffix(cfg.Addr, "/ticketpulse/.local/m5-02-mysql/mysql.sock") && !strings.HasSuffix(cfg.Addr, "/ticketpulse/.local/m5-04/mysql/mysql.sock") && !strings.HasSuffix(cfg.Addr, "/ticketpulse/.local/m4-02/mysql/mysql.sock") && !strings.HasSuffix(cfg.Addr, "/ticketpulse/.local/m4-03a/mysql/mysql.sock") && !strings.HasSuffix(cfg.Addr, "/ticketpulse/.local/m4-03b/mysql/mysql.sock") && !strings.HasSuffix(cfg.Addr, "/ticketpulse/.local/m4-03c1/mysql/mysql.sock") && !strings.HasSuffix(cfg.Addr, "/ticketpulse/.local/m4-03c2/mysql/mysql.sock") && !strings.HasSuffix(cfg.Addr, "/ticketpulse/.local/m4-03c3/mysql/mysql.sock") {
 			t.Fatal("integration socket must belong to this isolated TicketPulse instance")
 		}

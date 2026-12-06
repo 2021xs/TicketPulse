@@ -73,12 +73,23 @@ func (a *API) list(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	for key, entries := range values {
-		if (key != "view" && key != "page" && key != "page_size") || len(entries) != 1 || entries[0] == "" {
-			a.fail(w, r, ticket.Invalid("只允许单值 view、page、page_size 参数"))
+		if key == "status" && len(entries) <= 4 {
+			continue // enumeration/duplicates are checked by ListRequest.Validate.
+		}
+		if (key != "view" && key != "page" && key != "page_size" && key != "unassigned") || len(entries) != 1 || entries[0] == "" {
+			a.fail(w, r, ticket.Invalid("只允许 view、page、page_size、unassigned 单值及最多4个status参数"))
 			return
 		}
 	}
 	request := ticket.ListRequest{View: ticket.ViewCreatedByMe, Page: 1, PageSize: 20}
+	request.Statuses = values["status"]
+	if text := values.Get("unassigned"); text != "" {
+		if text != "true" && text != "false" {
+			a.fail(w, r, ticket.Invalid("unassigned 必须为true或false"))
+			return
+		}
+		request.Unassigned = text == "true"
+	}
 	if view := values.Get("view"); view != "" {
 		request.View = view
 	}

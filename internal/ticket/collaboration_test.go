@@ -112,12 +112,12 @@ func TestTransferAndManagementRules(t *testing.T) {
 }
 
 func TestListInput(t *testing.T) {
-	for _, r := range []ListRequest{{"all", 1, 20}, {ViewCreatedByMe, 0, 20}, {ViewCreatedByMe, 10001, 20}, {ViewTeamPending, 1, 0}, {ViewAssignedToMe, 1, 101}} {
+	for _, r := range []ListRequest{{View: "all", Page: 1, PageSize: 20}, {View: ViewCreatedByMe, Page: 0, PageSize: 20}, {View: ViewCreatedByMe, Page: 10001, PageSize: 20}, {View: ViewTeamPending, Page: 1, PageSize: 0}, {View: ViewAssignedToMe, Page: 1, PageSize: 101}} {
 		if err := r.Validate(); err == nil {
 			t.Fatalf("invalid list accepted: %+v", r)
 		}
 	}
-	if err := (ListRequest{ViewTeamPending, 10000, 100}).Validate(); err != nil {
+	if err := (ListRequest{View: ViewTeamPending, Page: 10000, PageSize: 100}).Validate(); err != nil {
 		t.Fatal(err)
 	}
 }

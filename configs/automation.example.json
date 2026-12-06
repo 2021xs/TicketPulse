@@ -1,0 +1,39 @@
+{
+  "expected_revision": 0,
+  "enabled": true,
+  "rules": [
+    {
+      "id": 1,
+      "name": "创建后分配 IT 负责人",
+      "priority": 100,
+      "enabled": true,
+      "trigger": "created",
+      "condition": {
+        "category": "network",
+        "unassigned": true
+      },
+      "action": {
+        "kind": "assign",
+        "assignee_id": 3,
+        "weight": 1
+      }
+    },
+    {
+      "id": 2,
+      "name": "负责人变化后通知接手",
+      "priority": 100,
+      "enabled": true,
+      "trigger": "assignee_changed",
+      "condition": {
+        "team_id": 10
+      },
+      "action": {
+        "kind": "notify",
+        "recipient": "assignee",
+        "title": "请接手 {{ticket_no}}",
+        "content": "{{title}} 已分配给你，请开始或继续处理。",
+        "weight": 1
+      }
+    }
+  ]
+}

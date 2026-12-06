@@ -23,6 +23,7 @@ build:
 	go build -o bin/ticketpulse-sync ./cmd/ticketpulse-sync
 	go build -o bin/ticketpulse-rebuild ./cmd/ticketpulse-rebuild
 	go build -o bin/ticketpulse-control ./cmd/ticketpulse-control
+	go build -o bin/ticketpulse-auto ./cmd/ticketpulse-auto
 
 vet:
 	go vet $(GO_PACKAGES)
@@ -103,3 +104,22 @@ rebuild-check: build
 	python3 scripts/local_rebuild.py check
 integration-rebuild: build
 	python3 scripts/rebuild_integration.py
+
+.PHONY: m6-packages m6-environment m6-verify integration-auto m6-experiment m6-switch m6-static
+m6-packages:
+	python3 -B scripts/demo_environment.py packages
+	python3 -B scripts/m6_redis.py packages
+m6-environment:
+	python3 -B scripts/m6_environment.py start
+	python3 -B scripts/m6_redis.py start
+m6-verify:
+	python3 -B scripts/m6_environment.py verify
+	python3 -B scripts/m6_redis.py verify
+integration-auto:
+	python3 -B scripts/m6_suite.py m6
+m6-experiment:
+	python3 -B scripts/m6_suite.py experiment
+m6-switch:
+	python3 -B scripts/m6_suite.py switch
+m6-static:
+	python3 -B scripts/m6_suite.py static

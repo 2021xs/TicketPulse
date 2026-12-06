@@ -77,6 +77,10 @@ func (s *Store) updateAction(ctx context.Context, userID int64, request ticket.A
 	if err != nil {
 		return ticket.ActionResult{}, err
 	}
+	catalog, err := s.rootCatalog(ctx, tx, user.OrganizationID)
+	if err != nil {
+		return ticket.ActionResult{}, err
+	}
 	before, err := loadTicket(ctx, tx, user.OrganizationID, request.TicketID, true)
 	if err != nil {
 		return ticket.ActionResult{}, err
@@ -149,7 +153,11 @@ func (s *Store) updateAction(ctx context.Context, userID int64, request ticket.A
 	if comment != nil {
 		commentID = &comment.ID
 	}
-	if err := insertActionHistory(ctx, tx, user.ID, action, &state, after, historyReason, commentID); err != nil {
+	cause, err := rootCause(catalog, after)
+	if err != nil {
+		return ticket.ActionResult{}, err
+	}
+	if err := insertActionHistoryCause(ctx, tx, user.ID, action, &state, after, historyReason, commentID, cause); err != nil {
 		return ticket.ActionResult{}, fmt.Errorf("insert action history: %w", err)
 	}
 	if err := tx.Commit(); err != nil {

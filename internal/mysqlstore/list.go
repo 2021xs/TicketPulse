@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"strings"
 
 	"ticketpulse/internal/ticket"
 )
@@ -50,6 +51,18 @@ func (s *Store) List(ctx context.Context, userID int64, request ticket.ListReque
 		}
 	default:
 		return ticket.ListResult{}, ticket.Invalid("未知列表视图")
+	}
+	// The same authorized predicate feeds COUNT and LIMIT; never filter a paged result.
+	if len(request.Statuses) > 0 {
+		slots := make([]string, len(request.Statuses))
+		for i, status := range request.Statuses {
+			slots[i] = "?"
+			args = append(args, status)
+		}
+		where += " AND t.status IN (" + strings.Join(slots, ",") + ")"
+	}
+	if request.Unassigned {
+		where += " AND t.assignee_id IS NULL"
 	}
 	result := ticket.ListResult{Items: make([]ticket.TicketSummary, 0), View: request.View, Page: request.Page, PageSize: request.PageSize}
 	if err := tx.QueryRowContext(ctx, "SELECT COUNT(*) FROM tickets t WHERE "+where, args...).Scan(&result.Total); err != nil {
